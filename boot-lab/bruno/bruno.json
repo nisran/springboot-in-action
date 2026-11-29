@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "name": "spring-boot",
+  "name": "boot-lab",
   "type": "collection",
   "ignore": [
     "node_modules",

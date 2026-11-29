@@ -1,6 +1,6 @@
 # JWT 专题：令牌设计、签发与生命周期
 
-> 归属：`spring-boot/docs` · 类型：实现规格 · 更新：2026-11-17 · v2.0（去教程化瘦身）
+> 归属：`boot-lab/docs` · 类型：实现规格 · 更新：2026-11-17 · v2.0（去教程化瘦身）
 > 上游：[PRD 总纲](jwt-auth-design.md) · 文档地图：[README.md](README.md)
 > **本文职责**：Token 层 —— claims、签名密钥、签发/解析、TTL、旋转+复用检测、黑名单三张表、实现约束。
 > Filter 如何消费 token → [spring-security.md](spring-security.md)；roles 数据从哪来 → [jpa.md](jpa.md)。

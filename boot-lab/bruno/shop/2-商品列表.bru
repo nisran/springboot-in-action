@@ -1,0 +1,24 @@
+meta {
+  name: 商品列表
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/products
+  auth: none
+}
+
+docs {
+  GET /shop/products 返回种子商品（iPhone 17 Pro 库存 100、机械键盘 K870 库存 200）。
+  SlowCallAspect 的 execution() 切入点覆盖全部 com.esmile..service.. 方法。
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("包含种子商品", function() {
+    expect(res.getBody().map(p => p.name)).to.include("iPhone 17 Pro");
+  });
+}

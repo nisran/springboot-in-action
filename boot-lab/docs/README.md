@@ -1,4 +1,4 @@
-# spring-boot 模块 · 文档地图（docs as code）
+# boot-lab 模块 · 文档地图（docs as code）
 
 > 本目录文档与代码**同库同源**：改了代码或行为，必须同步更新对应文档（同一个 PR 内）。
 > 维护起点：2026-11-17
@@ -13,6 +13,7 @@
 | [jwt.md](jwt.md) | **JWT 专题** | **Token 层 How**：claims、签名密钥、签发/解析、TTL、旋转+复用检测、黑名单三张表、实现约束 | 动 TokenService、调 TTL、换 JWT 库 |
 | [spring-security.md](spring-security.md) | **Security 专题** | **认证授权层 How**：SecurityFilterChain 配置、JwtAuthenticationFilter、401/403 统一响应、方法级安全、全局取用户、实现约束 | 动安全链路、加接口、取当前用户 |
 | [jpa.md](jpa.md) | **JPA 专题** | **数据层 How**：users/user_roles 模型、Repository、用户加载、种子数据、ddl-auto、H2 测试替身、实现约束 | 动用户表、角色模型、DB 配置 |
+| [shop.md](shop.md) | **Shop 专题** | **业务骨架 How**：products/orders 模型、下单主链路、API 契约、种子数据、实现约束 | 动业务实体、下单流程、shop 接口 |
 
 ## 2. 职责边界（防止同一内容两处维护）
 
@@ -27,16 +28,17 @@
 
 ## 3. 同步路由表（改了什么 → 必须同步哪些文档）
 
-| 改动 | jwt.md | spring-security.md | jpa.md | PRD |
-|---|:---:|:---:|:---:|:---:|
-| claims 结构 / 签名算法 / 密钥策略 | ✅ | | | API 响应若变 |
-| TTL / 旋转 / 复用检测 / 黑名单策略 | ✅ | Filter 接入点说明 | | 错误码若变 |
-| 过滤器链 / 白名单 URL / 401·403 处理 | | ✅ | | 异常场景表 |
-| 全局取用户方式 / 方法级安全 | | ✅ | | |
-| 用户表结构 / 角色模型 / 种子账号 | roles 定义核对 | DetailsService 映射核对 | ✅ | |
-| 新增 / 修改接口 | | 鉴权注解核对 | | ✅ API 契约 |
-| 测试用例增删 | | | | ✅ 测试计划 |
-| 换 Redis（未来） | 黑名单策略不变，换实现类 | 无需改 | | ✅ 决策记录补记 |
+| 改动 | jwt.md | spring-security.md | jpa.md | shop.md | PRD |
+|---|:---:|:---:|:---:|:---:|:---:|
+| claims 结构 / 签名算法 / 密钥策略 | ✅ | | | | API 响应若变 |
+| TTL / 旋转 / 复用检测 / 黑名单策略 | ✅ | Filter 接入点说明 | | | 错误码若变 |
+| 过滤器链 / 白名单 URL / 401·403 处理 | | ✅ | | | 异常场景表 |
+| 全局取用户方式 / 方法级安全 | | ✅ | | | |
+| 用户表结构 / 角色模型 / 种子账号 | roles 定义核对 | DetailsService 映射核对 | ✅ | | |
+| 业务实体 / 下单流程 / shop 接口 | | | users 表相关核对 | ✅ | shop 接口契约变更记录 |
+| 新增 / 修改接口 | | 鉴权注解核对 | | shop 接口则 ✅ | ✅ API 契约 |
+| 测试用例增删 | | | | | ✅ 测试计划 |
+| 换 Redis（未来） | 黑名单策略不变，换实现类 | 无需改 | | | ✅ 决策记录补记 |
 
 ## 4. 变更铁律
 

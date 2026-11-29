@@ -1,6 +1,6 @@
 # JPA 专题：用户数据层
 
-> 归属：`spring-boot/docs` · 类型：实现规格 · 更新：2026-11-17 · v2.0（去教程化瘦身）
+> 归属：`boot-lab/docs` · 类型：实现规格 · 更新：2026-11-17 · v2.0（去教程化瘦身）
 > 上游：[PRD 总纲](jwt-auth-design.md) · 文档地图：[README.md](README.md)
 > **本文职责**：数据层 —— users/user_roles 模型、Repository、用户加载（UserDetailsService）、种子数据、ddl-auto 与 PG 配置、H2 测试替身、实现约束。
 > claims 里的 roles 怎么进 token → [jwt.md](jwt.md)；加载后的用户怎么被认证 → [spring-security.md](spring-security.md)。
@@ -16,7 +16,9 @@ users                       -- 注意：不是 user（§7 约束 1）
 ├── id          BIGSERIAL PK
 ├── username    VARCHAR(255) UNIQUE NOT NULL
 ├── password    VARCHAR(255) NOT NULL   -- BCrypt 摘要，永远不存明文
-└── enabled     BOOLEAN                 -- Spring Security 原生禁用开关
+├── enabled     BOOLEAN                 -- Spring Security 原生禁用开关
+├── phone       VARCHAR(11)             -- 可空；脱敏切面素材（2026-11-28 业务骨架扩列，shop.md）
+└── id_card     VARCHAR(18)             -- 可空；脱敏切面素材
 
 user_roles                  -- @ElementCollection 生成的从表
 ├── user_id     BIGINT FK → users.id
@@ -48,6 +50,13 @@ public class UserEntity {
     @Column(name = "role")
     @Enumerated(EnumType.STRING)                         // ⑥
     private Set<AppRole> roles;
+
+    /** 2026-11-28 业务骨架扩列：脱敏切面素材（shop.md），可空 */
+    @Column(length = 11)
+    private String phone;
+
+    @Column(name = "id_card", length = 18)
+    private String idCard;
 }
 
 public enum AppRole { ROLE_USER, ROLE_ADMIN }
@@ -120,20 +129,20 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        seed("admin", "ROLE_ADMIN");
-        seed("user",  "ROLE_USER");
+        seed("admin", "ROLE_ADMIN", "13800000001", "110101199001011234");
+        seed("user",  "ROLE_USER",  "13900000002", "110101199202022345");
     }
 
-    private void seed(String username, String role) {
+    private void seed(String username, String role, String phone, String idCard) {
         if (userRepository.existsByUsername(username)) return;      // 幂等：重启不重复插
         userRepository.save(new UserEntity(username,
                 passwordEncoder.encode("123456"),                   // 明文只在内存，落库即摘要
-                Set.of(AppRole.valueOf(role))));
+                Set.of(AppRole.valueOf(role)), phone, idCard));
     }
 }
 ```
 
-演示账号：`admin/123456`（ROLE_ADMIN）、`user/123456`（ROLE_USER）。
+演示账号：`admin/123456`（ROLE_ADMIN）、`user/123456`（ROLE_USER），均带手机号/身份证（脱敏切面素材，见 [shop.md §4](shop.md#4-种子数据幂等)）。商品种子由同一 DataInitializer 负责（shop.md）。
 
 用 `CommandLineRunner` 而非 `data.sql`：密码需经 `passwordEncoder.encode`（SQL 里只能写死 hash）；且 `data.sql` 与 `ddl-auto` 执行顺序随 Boot 版本有差异（2.5+ 需 `defer-datasource-initialization=true`）——代码式种子更稳。
 

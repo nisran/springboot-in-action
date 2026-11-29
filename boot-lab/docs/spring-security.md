@@ -1,6 +1,6 @@
 # Spring Security 专题：过滤器链与全局认证授权
 
-> 归属：`spring-boot/docs` · 类型：实现规格 · 更新：2026-11-17 · v2.0（去教程化瘦身）
+> 归属：`boot-lab/docs` · 类型：实现规格 · 更新：2026-11-17 · v2.0（去教程化瘦身）
 > 上游：[PRD 总纲](jwt-auth-design.md) · 文档地图：[README.md](README.md)
 > **本文职责**：认证授权层 —— SecurityFilterChain 配置、JwtAuthenticationFilter、登录认证路径、授权（URL/方法级）、SecurityContext 全局取用户、401/403 统一响应、实现约束。
 > Token 怎么签发怎么验 → [jwt.md](jwt.md)；用户数据从哪来 → [jpa.md](jpa.md)。

@@ -1,0 +1,34 @@
+meta {
+  name: 下单成功扣库存
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/orders
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "userId": 2,
+    "productId": 2,
+    "quantity": 1
+  }
+}
+
+docs {
+  POST /shop/orders：user(id=2) 买 机械键盘K870(id=2) ×1。
+  OrderService.placeOrder = @Transactional + @Loggable + SlowCall 覆盖。
+  控制台可见 [AOP日志] 进入/离开 placeOrder 与扣库存日志；库存 200 → 199。
+}
+
+tests {
+  test("status 201", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+  test("订单状态 CREATED", function() {
+    expect(res.getBody().status).to.equal("CREATED");
+  });
+}

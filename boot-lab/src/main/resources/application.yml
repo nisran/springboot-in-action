@@ -1,3 +1,14 @@
+spring:
+  datasource:
+    # jpa.md §5：连接信息全部支持环境变量覆盖
+    url: jdbc:postgresql://${PG_HOST:localhost}:5432/${PG_DB:springboot_in_action}
+    username: ${PG_USER:postgres}
+    password: ${PG_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: update          # 教学演示；生产必须 Flyway + validate（jpa.md §5.1）
+    open-in-view: false         # jpa.md §5.2：OSIV 关闭，连接不再占满整个请求周期
+
 # Actuator：本地练习全开；生产环境必须改成白名单按需暴露
 management:
   endpoints:
