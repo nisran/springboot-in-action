@@ -1,0 +1,25 @@
+meta {
+  name: 限流首次放行
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/aop/rate-limit?name=bruno
+  auth: none
+}
+
+docs {
+  基准现场：FailDemoService.guarded 带 @RateLimit(1次/2s) + @Loggable。
+  经代理调用 → 切面生效，第一次放行。
+  注意：必须紧跟 3-限流再次429 执行（滑动窗口 2 秒）。
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("返回 guarded", function() {
+    expect(res.getBody()).to.include("guarded:bruno");
+  });
+}

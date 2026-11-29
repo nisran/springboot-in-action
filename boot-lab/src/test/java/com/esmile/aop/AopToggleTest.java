@@ -2,6 +2,7 @@ package com.esmile.aop;
 
 import com.esmile.aop.aspect.LogAspect;
 import com.esmile.aop.aspect.MaskAspect;
+import com.esmile.aop.aspect.RateLimitAspect;
 import com.esmile.aop.aspect.SlowCallAspect;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +20,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(properties = {
         "app.aop.log.enabled=false",
         "app.aop.slow-call.enabled=false",
-        "app.aop.mask.enabled=false"})
+        "app.aop.mask.enabled=false",
+        "app.aop.rate-limit.enabled=false"})
 class AopToggleTest {
 
     @Autowired
@@ -30,5 +32,6 @@ class AopToggleTest {
         assertThat(ctx.getBeanNamesForType(LogAspect.class)).isEmpty();
         assertThat(ctx.getBeanNamesForType(SlowCallAspect.class)).isEmpty();
         assertThat(ctx.getBeanNamesForType(MaskAspect.class)).isEmpty();
+        assertThat(ctx.getBeanNamesForType(RateLimitAspect.class)).isEmpty();
     }
 }
