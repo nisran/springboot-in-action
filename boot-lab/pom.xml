@@ -36,6 +36,12 @@
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
 
+        <!--AOP 切面（aop.md）：Boot 4 无 starter-aop 壳，直接 aspectjweaver-->
+        <dependency>
+            <groupId>org.aspectj</groupId>
+            <artifactId>aspectjweaver</artifactId>
+        </dependency>
+
         <!--业务骨架（shop.md）：JPA + PG；连接约定见 jpa.md §5-->
         <dependency>
             <groupId>org.springframework.boot</groupId>

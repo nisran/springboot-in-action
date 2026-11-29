@@ -1,5 +1,6 @@
 package com.esmile.shop.service.impl;
 
+import com.esmile.aop.annotation.Loggable;
 import com.esmile.shop.entity.OrderEntity;
 import com.esmile.shop.entity.ProductEntity;
 import com.esmile.shop.enums.ErrorCode;
@@ -32,6 +33,7 @@ public class OrderServiceImpl implements OrderService {
     private final OrderRepository orderRepository;
 
     @Override
+    @Loggable
     @Transactional
     public OrderVO placeOrder(Long userId, Long productId, int quantity) {
         userRepository.findById(userId)
