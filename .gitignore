@@ -23,3 +23,7 @@ target/
 
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
+
+# 功能块停车区：逐块 review 后搬回原位提交（见 AGENTS.md 协作方式）
+.blocks/
+
