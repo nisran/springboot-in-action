@@ -42,7 +42,7 @@
 - 自定义注解 `@RateLimit(limit, windowSeconds)` 打在方法上，**放行/拒绝在进目标方法前决定**（@Around 先计数再 proceed）；
 - 实现：`ConcurrentHashMap<类名#方法名, Deque<时间戳>>` 滑动窗口——每次调用先淘汰滑出窗口的时间戳，再判窗口内数量是否达上限；
 - 超限抛 `RateLimitExceededException` → 控制器 `@ExceptionHandler` 转 **429** + `{code: RATE_LIMITED, message}`（错误码统一在 `enums/ErrorCode`）；
-- 演示端点：`GET /aop/rate-limit?name=x`（FailDemoService.guarded，1次/2秒），连打第二次 429；
+- 演示端点：`GET /aop/rate-limit?name=x`（FailDemoService.guarded，1次/2秒）。**默认开关关闭**（`app.aop.rate-limit.enabled=false`）→ 连打不 429；把开关改 `true` 重启后，第二次调用返回 429；
 - **注意**：窗口状态在切面实例内存里，跨调用共享——所以限流演示故意不挂在 `placeOrder` 上（会让业务测试同窗口内互相污染）。
 
 ### 5.1 教学版定位与生产替代（重要）
@@ -70,7 +70,27 @@
 
 典型布局：**网关挡总量 + 应用内核心接口业务级限流（Redis 共享计数）+ 兜底降级**。
 
-## 6. 开关（application.yml，启动期生效）
+## 6. 失效场景与代理指纹（文档声明，无专用代码/端点）
+
+> 一句话：切面逻辑在**代理对象**上；自调用走 `this`（原始对象），没过代理就没有切面。
+
+| 失效 | 说明 | 解法 |
+|---|---|---|
+| ①自调用 | 同类方法 A 调 B：`this.b()` 走原始对象，B 上的 @Transactional/@Cacheable/@Async/@Loggable 全部失效。对照 `/aop/rate-limit`（经代理会 429），若在 service 内 `this.guarded()` 则不会被限流 | 注入自身 / `AopContext.currentProxy()` / 拆到另一个 Bean |
+| ②非 public | 代理只拦 public；private/protected 上的注解静默失效（不报错、无日志） | 改 public |
+| ③final/static | CGLIB 靠子类覆写，final/static 覆写不了 → 不被拦截；final 方法体读实例字段还有 NPE 风险 | 去 final / 改实例方法 |
+| ④内部 new | `new` 出来的对象不是容器 Bean，根本就没有代理 | 交给容器管理 |
+| ⑤catch 吞异常 | 对 AOP 本身无碍，但会改变事务通知可见的异常传播（该回滚不回滚） | 见 03 事务章 |
+
+**代理怎么验证（无需自建端点）**：
+
+1. `GET /actuator/beans` → 查 `orderServiceImpl` 的 `type`，应为 `OrderServiceImpl$$SpringCGLIB$$0`（Boot 2+ 默认 `spring.aop.proxy-target-class=true`，全 CGLIB）；
+2. 代码里 `AopUtils.isCglibProxy(bean)` / `isJdkDynamicProxy(bean)`（`org.springframework.aop.support.AopUtils`）；
+3. 启动日志：`logging.level.org.springframework.aop.framework: debug` → 每个被代理的 bean 打 `Creating CGLIB proxy: …`。
+
+补充：未被任何切面命中的 bean 不代理（getClass() 是原始类）；想看 JDK 代理需 `spring.aop.proxy-target-class=false` 且 bean 有接口，无接口自动回退 CGLIB。
+
+## 7. 开关（application.yml，启动期生效）
 
 ```yaml
 app:
@@ -82,19 +102,21 @@ app:
     mask:
       enabled: true          # 数据脱敏（@Mask）
     rate-limit:
-      enabled: true          # 限流（@RateLimit）
+      enabled: false         # 限流（@RateLimit）——默认关闭，改 true 演示 429
 ```
+
+> `rate-limit` 是唯一默认关闭的开关：限流会干扰连续调试（第二次就 429），所以默认关、需要时开。
 
 - 实现：`@ConditionalOnProperty(prefix=..., name="enabled", matchIfMissing=true)`——属性缺失时默认开启，配 `false` 则对应切面 Bean 不注册（服务不再被该切面增强，代理可能仅剩事务等其他切面）；
 - **启动期生效**：改配置需重启；不要用 `spring.aop.auto=false` 全局关（会把所有 AOP 包括事务一起关掉）；
 - 测试：`AopToggleTest` 验证 false 时四个切面 Bean 均不存在。
 
-## 7. 实现约束（MUST）
+## 8. 实现约束（MUST）
 
-1. 新切面必须 `@Aspect @Component` + `@ConditionalOnProperty` 开关，并更新 §1/§6；需要排序时显式 `@Order`；
+1. 新切面必须 `@Aspect @Component` + `@ConditionalOnProperty` 开关，并更新 §1/§7；需要排序时显式 `@Order`；
 2. 切面只拦 public 非 final 方法——给方法加 private/final 前先想清楚切面要不要跟；
 3. Boot 4 无 starter-aop 壳：直接依赖 `org.aspectj:aspectjweaver`（**compile scope**，runtime 会把 AspectJ API 挡在编译类路径外）；自动配置 AopAutoConfiguration 仍在 spring-boot-autoconfigure，依赖进 classpath 即生效。
 
-## 8. 改动同步提醒
+## 9. 改动同步提醒
 
-- 切面/注解/切入点/开关变化 → 本文 §1–§6 与 bruno 断言（同一 PR）。
+- 切面/注解/切入点/开关变化 → 本文 §1–§7 与 bruno 断言（同一 PR）。

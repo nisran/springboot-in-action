@@ -11,8 +11,9 @@ get {
 
 docs {
   基准现场：FailDemoService.guarded 带 @RateLimit(1次/2s) + @Loggable。
-  经代理调用 → 切面生效，第一次放行。
-  注意：必须紧跟 3-限流再次429 执行（滑动窗口 2 秒）。
+  经代理调用，第一次放行。
+  注意：默认开关关闭（app.aop.rate-limit.enabled=false），本请求不会有 429；
+  开启开关后，紧跟 3-限流再次调用 应得到 429（见该文件 docs）。
 }
 
 tests {

@@ -13,7 +13,7 @@
 
 ## 工程约定
 
-- **RESTful 铁律**（2026-11-29 立，细则见 boot-lab/docs/shop.md §3.1）：业务接口一律资源复数名词、`/api/**` 前缀、一资源一 Controller；POST 创建返 201，资源不存在 404，参数/业务规则违规 400 带 `{code,message}`。JVM/AOP 教学演示端点（`/oom` `/cpu` `/aop/fail`）属排查现场，不受此约束。
+- **RESTful 铁律**（2026-11-29 立，细则见 boot-lab/docs/shop.md §3.1）：业务接口一律资源复数名词、`/api/**` 前缀、一资源一 Controller；POST 创建返 201，资源不存在 404，参数/业务规则违规 400 带 `{code,message}`。JVM/AOP 教学演示端点（`/oom` `/cpu` `/aop/rate-limit`）属排查现场，不受此约束。
 - **Service 接口化**：`service` 包放接口、`service.impl` 放 `*Impl`，`@Service` 打在实现上。
 - **枚举独立包**：枚举放 `enums` 包，entity 包只放表映射。
 - **注释简约**：Javadoc/行注释一两行说清职责与关键 why；不复述 AGENTS.md/文档已有的规矩，不写教程散文。

@@ -9,17 +9,17 @@ spring:
       ddl-auto: update          # 教学演示；生产必须 Flyway + validate（jpa.md §5.1）
     open-in-view: false         # jpa.md §5.2：OSIV 关闭，连接不再占满整个请求周期
 
-# AOP 切面开关（启动期生效，@ConditionalOnProperty；默认全开）
+# AOP 切面开关（启动期生效，@ConditionalOnProperty；默认全开，rate-limit 例外默认关）
 app:
   aop:
     log:
-      enabled: true          # 日志切面（@Loggable）
+      enabled: true           # 日志切面（@Loggable）
     slow-call:
-      enabled: true          # 慢调用监控（>200ms WARN）
+      enabled: true           # 慢调用监控（>200ms WARN）
     mask:
-      enabled: true          # 数据脱敏（@Mask）
+      enabled: true           # 数据脱敏（@Mask）
     rate-limit:
-      enabled: false          # 限流（@RateLimit）
+      enabled: false          # 限流（@RateLimit）——默认关闭；改 true 后 /aop/rate-limit 第二次 429
 
 # Actuator：本地练习全开；生产环境必须改成白名单按需暴露
 management:

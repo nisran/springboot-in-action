@@ -1,0 +1,27 @@
+meta {
+  name: 限流再次调用（默认不限流）
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/aop/rate-limit?name=bruno
+  auth: none
+}
+
+docs {
+  默认配置 app.aop.rate-limit.enabled=false → RateLimitAspect 不注册，
+  同接口 2 秒内第二次调用仍 200（本用例断言）。
+  想看限流本身：把开关改 true 重启 → 第二次返回 429 RATE_LIMITED，
+  届时本断言需临时改为 429（或直接 curl 观察）。
+  切面原理：滑动窗口命中上限 → RateLimitExceededException → @ExceptionHandler 返 429。
+}
+
+tests {
+  test("status 200（开关关闭时不限流）", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("返回 guarded", function() {
+    expect(res.getBody()).to.include("guarded:bruno");
+  });
+}
