@@ -1,0 +1,24 @@
+meta {
+  name: 日志切面现场
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/products
+  auth: none
+}
+
+docs {
+  本文件夹按切面块生长；本条验证 LogAspect/SlowCallAspect 的切入点覆盖。
+  GET /api/products 走 ProductService.list → 命中 SlowCallAspect 的 execution() 切点。
+  ProductService.list 没有 @Loggable，所以控制台不会有 [AOP日志]——这正是两种切入点
+  风格的对照：execution() 按包全切（监控类），@annotation 精确标记（业务类）。
+  想看 [AOP日志]：用 shop/3-下单成功（placeOrder 带 @Loggable）。
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

@@ -5,13 +5,14 @@ import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
 
 /**
- * @Description 日志切面：入参/出参/耗时/异常。@Order(2) 在 SlowCall 内层
+ * @Description 日志切面：入参/出参/耗时/异常。@Order(2) 在 SlowCall 内层；app.aop.log.enabled=false 可关
  * @Date 11/28/2026
  * @Created by nisran
  */
@@ -19,6 +20,7 @@ import java.util.Arrays;
 @Order(2)
 @Aspect
 @Component
+@ConditionalOnProperty(prefix = "app.aop.log", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class LogAspect {
 
     @Around("@annotation(com.esmile.aop.annotation.Loggable)")

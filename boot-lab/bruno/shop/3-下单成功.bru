@@ -19,9 +19,11 @@ body:json {
 }
 
 docs {
-  POST /shop/orders：user(id=2) 买 机械键盘K870(id=2) ×1。
-  OrderService.placeOrder = @Transactional + @Loggable + SlowCall 覆盖。
-  控制台可见 [AOP日志] 进入/离开 placeOrder 与扣库存日志；库存 200 → 199。
+  POST /api/orders：user(id=2) 买 机械键盘K870(id=2) ×1。
+  OrderServiceImpl.placeOrder = @Transactional + @Loggable + SlowCall 覆盖。
+  控制台可见 [AOP日志] 进入/离开 placeOrder；耗时 >200ms 才出 [AOP监控] 慢调用告警
+  （想手动看到 WARN：临时把 SlowCallAspect.THRESHOLD_MS 改成 0）。
+  库存 200 → 199。
 }
 
 tests {

@@ -8,21 +8,46 @@
 
 | 切面 | Advice 类型 | 切入点 | 行为 |
 |---|---|---|---|
-| LogAspect | @Around | `@annotation(Loggable)` | 入参/出参/耗时/异常 INFO 日志 |
+| SlowCallAspect | @Around | `execution(* com.esmile..service..*(..))` | >200ms 打 WARN 慢调用告警（@Order(1)） |
+| LogAspect | @Around | `@annotation(Loggable)` | 入参/出参/耗时/异常 INFO 日志（@Order(2)） |
+
+**洋葱序**：SlowCall(@Order=1 外) → Log(@Order=2 内) → 目标方法。外层计时含内层切面开销，才是真实耗时。
 
 ## 2. 日志切面
 
 - 自定义注解 `@Loggable`（RUNTIME retention，供切面运行期反射读取），打在想被记录的方法上；
 - LogAspect 以 `@annotation(com.esmile.aop.annotation.Loggable)` 精确切入——业务方法只标注解，不写日志代码；
-- 控制台指纹：`[AOP日志] 进入/离开/异常 <方法签名> 耗时=…ms`；
-- 洋葱序（随切面增多更新）：LogAspect → 目标方法。
+- 控制台指纹：`[AOP日志] 进入/离开/异常 <方法签名> 耗时=…ms`。
 
-## 3. 实现约束（MUST）
+## 3. 性能监控切面
 
-1. 新切面必须 `@Aspect @Component`；需要排序时显式 `@Order` 并更新 §1；
+- SlowCallAspect 用 `execution()` 按包切**全部** `com.esmile..service..` 方法——与 @Loggable 的按注解切形成两种切入点风格对照：
+  - `execution()`：批量覆盖，适合监控类需求（不想逐个方法改代码）；
+  - `@annotation`：精确标记，适合业务类需求（只记录关心的调用）。
+- 阈值 `THRESHOLD_MS = 200`；超阈值打 WARN：`[AOP监控] 慢调用告警 <方法签名> 耗时=…ms`；
+- 验证技巧：服务调用通常远快于 200ms，想手动看到告警可临时把 `THRESHOLD_MS` 改为 0 跑一次测试。
+
+## 4. 开关（application.yml，启动期生效）
+
+```yaml
+app:
+  aop:
+    log:
+      enabled: true          # 日志切面（@Loggable）
+    slow-call:
+      enabled: true          # 慢调用监控（>200ms WARN）
+```
+
+- 实现：`@ConditionalOnProperty(prefix=..., name="enabled", matchIfMissing=true)`——属性缺失时默认开启，配 `false` 则对应切面 Bean 不注册（服务不再被该切面增强，代理可能仅剩事务等其他切面）；
+- **启动期生效**：改配置需重启；不要用 `spring.aop.auto=false` 全局关（会把所有 AOP 包括事务一起关掉）；
+- 测试：`AopToggleTest` 验证 false 时两个切面 Bean 均不存在。
+
+## 5. 实现约束（MUST）
+
+1. 新切面必须 `@Aspect @Component` + `@ConditionalOnProperty` 开关，并更新 §1/§4；需要排序时显式 `@Order`；
 2. 切面只拦 public 非 final 方法——给方法加 private/final 前先想清楚切面要不要跟；
 3. Boot 4 无 starter-aop 壳：直接依赖 `org.aspectj:aspectjweaver`（**compile scope**，runtime 会把 AspectJ API 挡在编译类路径外）；自动配置 AopAutoConfiguration 仍在 spring-boot-autoconfigure，依赖进 classpath 即生效。
 
-## 4. 改动同步提醒
+## 6. 改动同步提醒
 
-- 切面/注解/切入点变化 → 本文 §1/§2 与 bruno 断言（同一 PR）。
+- 切面/注解/切入点/开关变化 → 本文 §1–§4 与 bruno 断言（同一 PR）。
