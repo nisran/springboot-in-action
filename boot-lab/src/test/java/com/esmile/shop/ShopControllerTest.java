@@ -43,6 +43,8 @@ class ShopControllerTest {
         mockMvc.perform(get("/api/users/" + id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value("admin"))
+                .andExpect(jsonPath("$.phone").value("138****0001"))
+                .andExpect(jsonPath("$.idCard").value("110101********1234"))
                 .andExpect(jsonPath("$.roles[0]").value("ROLE_ADMIN"));
     }
 
