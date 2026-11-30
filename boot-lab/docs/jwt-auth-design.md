@@ -175,7 +175,7 @@ sequenceDiagram
 
 ## 6. 包结构总览
 
-新增代码收敛在 `com.esmile.auth`，与既有 `event`、`validation` 包并列；主类追加 `@ConfigurationPropertiesScan`。
+新增代码收敛在 `com.esmile.auth`，与既有 `shop` 等包并列；主类追加 `@ConfigurationPropertiesScan`。
 
 ```
 com.esmile.auth/

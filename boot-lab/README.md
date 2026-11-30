@@ -7,27 +7,6 @@
 - 单元测试
 - 继承测试
 
-## Spring Boot Validator
-
-常见的validator
-
-- hibernate column validate
-
-- spring notnull 注解：这应该是解释性注解，用于生成文档和idea
-
-- 方法注解：springboot IO
-
-- controller注解
-
-    
-
-引入：
-
-```xml
-```
-
-
-
 ## Spring Boot Actuator
 
 document: [Production-ready Features (spring.io)](https://docs.spring.io/spring-boot/4.1/reference/actuator/index.html)
