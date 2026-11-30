@@ -30,7 +30,7 @@ AuthenticationManager（实现为 ProviderManager）
 ## 2. SecurityContext 与异步
 
 - `SecurityContextHolder` 默认 ThreadLocal 存储：同请求内 Controller / Service / Repository 随取随用，零传参。`SecurityContextHolderFilter` 在请求结束时**强制清除**——线程池复用时不清会串号（下一请求读到上一用户身份）；
-- **`@Async` 里取不到**：本模块 `EventAsyncConfig` 的线程池是另一批线程，ThreadLocal 不跨线程。解法——`DelegatingSecurityContextAsyncTaskExecutor` 包装（提交时捕获 Context、子线程执行前恢复、执行后清除）：
+- **`@Async` 里取不到**：异步线程池是另一批线程，ThreadLocal 不跨线程。解法——`DelegatingSecurityContextAsyncTaskExecutor` 包装（提交时捕获 Context、子线程执行前恢复、执行后清除）：
 
 ```java
 @Bean
