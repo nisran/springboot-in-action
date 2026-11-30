@@ -23,7 +23,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserVO getUser(Long id) {
         return userRepository.findById(id)
-                .map(u -> new UserVO(u.getId(), u.getUsername(), u.getPhone(), u.getIdCard(), u.getRoles()))
+                .map(u -> new UserVO(u.getId(), u.getUsername(), u.getPhone(), u.getIdCard(), u.getRoles(), u.getPoints()))
                 .orElseThrow(() -> new BizException(ErrorCode.USER_NOT_FOUND, "用户不存在: id=" + id, HttpStatus.NOT_FOUND));
     }
 }

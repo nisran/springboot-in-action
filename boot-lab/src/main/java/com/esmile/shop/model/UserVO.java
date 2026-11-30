@@ -30,4 +30,6 @@ public class UserVO {
     private String idCard;
 
     private Set<AppRole> roles;
+
+    private int points;
 }

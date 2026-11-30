@@ -16,6 +16,7 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -58,6 +59,11 @@ public class UserEntity {
     /** 身份证号（脱敏素材） */
     @Column(name = "id_card", length = 18)
     private String idCard;
+
+    /** 积分余额（point_records 是账本，这里冗余便于查询） */
+    @Column(nullable = false)
+    @ColumnDefault("0")
+    private int points;
 
     public UserEntity(String username, String password, Set<AppRole> roles, String phone, String idCard) {
         this.username = username;

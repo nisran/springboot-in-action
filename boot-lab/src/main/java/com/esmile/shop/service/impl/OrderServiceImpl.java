@@ -10,6 +10,7 @@ import com.esmile.shop.repository.OrderRepository;
 import com.esmile.shop.repository.ProductRepository;
 import com.esmile.shop.repository.UserRepository;
 import com.esmile.shop.service.OrderService;
+import com.esmile.shop.service.PointsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 /**
  * @Description 下单主链路：查用户→查商品→校验库存→扣库存→落订单
@@ -31,10 +33,11 @@ public class OrderServiceImpl implements OrderService {
     private final UserRepository userRepository;
     private final ProductRepository productRepository;
     private final OrderRepository orderRepository;
+    private final PointsService pointsService;
 
     @Override
     @Loggable
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public OrderVO placeOrder(Long userId, Long productId, int quantity) {
         userRepository.findById(userId)
                 .orElseThrow(() -> new BizException(ErrorCode.USER_NOT_FOUND, "用户不存在: id=" + userId, HttpStatus.NOT_FOUND));
@@ -53,8 +56,12 @@ public class OrderServiceImpl implements OrderService {
                 userId, productId, product.getName(), quantity,
                 product.getPrice().multiply(BigDecimal.valueOf(quantity))));
 
-        log.info("下单成功 orderId={} productId={} 扣库存后剩余={}",
-                order.getId(), productId, product.getStock());
+        // Phase 1：与下单同事务；Phase 2 再迁到 after-commit 异步
+        int points = order.getTotalAmount().setScale(0, RoundingMode.DOWN).intValue();
+        pointsService.award(order.getId(), userId, points);
+
+        log.info("下单成功 orderId={} productId={} 扣库存后剩余={} 积分={}",
+                order.getId(), productId, product.getStock(), points);
         return new OrderVO(order.getId(), order.getProductName(), order.getQuantity(),
                 order.getTotalAmount(), order.getStatus(), order.getCreatedAt());
     }

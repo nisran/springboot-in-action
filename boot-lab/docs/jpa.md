@@ -1,6 +1,6 @@
 # JPA 专题：用户数据层
 
-> 归属：`boot-lab/docs` · 类型：实现规格 · 更新：2026-11-17 · v2.0（去教程化瘦身）
+> 归属：`boot-lab/docs` · 类型：实现规格 · 更新：2026-11-30 · v2.0（去教程化瘦身）
 > 上游：[PRD 总纲](jwt-auth-design.md) · 文档地图：[README.md](README.md)
 > **本文职责**：数据层 —— users/user_roles 模型、Repository、用户加载（UserDetailsService）、种子数据、ddl-auto 与 PG 配置、H2 测试替身、实现约束。
 > claims 里的 roles 怎么进 token → [jwt.md](jwt.md)；加载后的用户怎么被认证 → [spring-security.md](spring-security.md)。
@@ -18,7 +18,8 @@ users                       -- 注意：不是 user（§7 约束 1）
 ├── password    VARCHAR(255) NOT NULL   -- BCrypt 摘要，永远不存明文
 ├── enabled     BOOLEAN                 -- Spring Security 原生禁用开关
 ├── phone       VARCHAR(11)             -- 可空；脱敏切面素材（2026-11-28 业务骨架扩列，shop.md）
-└── id_card     VARCHAR(18)             -- 可空；脱敏切面素材
+├── id_card     VARCHAR(18)             -- 可空；脱敏切面素材
+└── points      INT NOT NULL DEFAULT 0  -- 积分余额（point_records 是账本，shop.md）
 
 user_roles                  -- @ElementCollection 生成的从表
 ├── user_id     BIGINT FK → users.id
@@ -57,6 +58,11 @@ public class UserEntity {
 
     @Column(name = "id_card", length = 18)
     private String idCard;
+
+    /** 2026-11-30 积分余额：冗余列，账本在 point_records（shop.md） */
+    @Column(nullable = false)
+    @ColumnDefault("0")
+    private int points;
 }
 
 public enum AppRole { ROLE_USER, ROLE_ADMIN }

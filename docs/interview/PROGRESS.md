@@ -14,7 +14,7 @@
   - 实体链路：更名 boot-lab（30ac6b3）→ 规矩落库（dbfee7b）→ 业务骨架基线（06dd8af）→ 日志切面（0a05097）→ 慢调用监控+开关（f9720b0）→ 数据脱敏（9ee6680）→ 限流+429（3cf6bfe）→ 失效场景纯文档化（b48abec）；
   - 规格：`boot-lab/docs/aop.md`（四切面 + 洋葱序 + 失效场景§6 文档声明 + 开关§7 + 生产替代§5.1）；业务载体见 `shop.md`；
   - 约定：切面全部带 `@ConditionalOnProperty(app.aop.*.enabled)`；**rate-limit 默认关闭**（限流干扰连续调试），其余默认开；失效场景/代理指纹**不写演示端点**，只在文档声明（用户 2026-11-30 拍板），验证走 `/actuator/beans` 看 `$$SpringCGLIB$$0`。
-- **下一步：03-事务章**（@Transactional 载体已摆在 OrderServiceImpl，回滚/传播/失效深挖；缓存 @Cacheable+Caffeine 约定随事务章一起做）。
+- **03-事务章 · 积分 Phase 1 已实现（2026-11-30）**：下单同事务发积分（1 元 = 1 分）；`point_records` 账本（`order_id` 唯一幂等）+ `users.points` 余额（原子累加）；`GET /api/users/{id}` 返回 `points`；`OrderPointsTest` 三例（成功/回滚/幂等）。Phase 2：迁 after-commit 异步（路线 A/B 待定）。缓存 @Cacheable+Caffeine 仍随后。
 - **JVM 排查线（03-jvm/07）已闭环**：黑匣子参数（-Xms256m -Xmx512m + HeapDumpOnOutOfMemoryError + gc.log 5×20M 轮转）→ jstat -gcutil → jmap -histo → jmap dump（473M）→ IDEA/MAT 实锤（88B controller retained 461MB，static LEAK）→ gc.log 三问判读（频率/箭头/成本）+ gc,ergo / gc,cpu / heap / metaspace 子标签 → GC 空转事故复盘（FGC≈170 次/秒烧 CPU；kill -TERM 无效、须 -9，因 shutdown hook 抢不到时间片）。
 - **CPU 高死循环指纹已闭环**：ps -M 99% R 纯用户态 → jstack RUNNABLE 栈顶业务帧 → jstack 头部 cpu/elapsed≈99.5% 数学互证单核吃满；判据 = 三次快照停同一行（死循环）vs 行号跳但出不了同一方法（低效算法）；RUNNABLE≠一定烧 CPU。
 - **概念课已讲**：无终端排查四层骨架（Actuator threaddump/heapdump/metrics = HTTP 版 jstack/jmap/jstat）、优雅重启（server.shutdown=graceful，尚未进 application.yml）、P99/黄金四指标、Arthas（概念 + thread -n 3 三步动线剧本，未实战）、jstat/jps 列名判读三板斧、jps grep esmile / pgrep 动线。

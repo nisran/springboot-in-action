@@ -12,6 +12,7 @@ get {
 docs {
   GET /api/users/{id} 返回 UserVO。种子 admin id=1（13800000001 / 110101199001011234）。
   MaskAspect（@AfterReturning）就地掩码：手机号 138****0001、身份证 110101********1234。
+  UserVO 含 points（积分余额，积分流水见 point_records）。
   控制台同时输出 [AOP脱敏] 与 [AOP日志]/[AOP监控]（洋葱：SlowCall → Log → Mask → 目标）。
 }
 
@@ -24,5 +25,8 @@ tests {
   });
   test("身份证已掩码", function() {
     expect(res.getBody().idCard).to.equal("110101********1234");
+  });
+  test("积分字段存在", function() {
+    expect(res.getBody().points).to.be.a("number");
   });
 }

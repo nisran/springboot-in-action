@@ -45,7 +45,8 @@ class ShopControllerTest {
                 .andExpect(jsonPath("$.username").value("admin"))
                 .andExpect(jsonPath("$.phone").value("138****0001"))
                 .andExpect(jsonPath("$.idCard").value("110101********1234"))
-                .andExpect(jsonPath("$.roles[0]").value("ROLE_ADMIN"));
+                .andExpect(jsonPath("$.roles[0]").value("ROLE_ADMIN"))
+                .andExpect(jsonPath("$.points").value(greaterThanOrEqualTo(0)));
     }
 
     @Test
