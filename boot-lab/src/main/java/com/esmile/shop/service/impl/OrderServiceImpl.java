@@ -4,15 +4,16 @@ import com.esmile.aop.annotation.Loggable;
 import com.esmile.shop.entity.OrderEntity;
 import com.esmile.shop.entity.ProductEntity;
 import com.esmile.shop.enums.ErrorCode;
+import com.esmile.shop.event.OrderPlacedEvent;
 import com.esmile.shop.exception.BizException;
 import com.esmile.shop.model.OrderVO;
 import com.esmile.shop.repository.OrderRepository;
 import com.esmile.shop.repository.ProductRepository;
 import com.esmile.shop.repository.UserRepository;
 import com.esmile.shop.service.OrderService;
-import com.esmile.shop.service.PointsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,7 +34,7 @@ public class OrderServiceImpl implements OrderService {
     private final UserRepository userRepository;
     private final ProductRepository productRepository;
     private final OrderRepository orderRepository;
-    private final PointsService pointsService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     @Loggable
@@ -56,11 +57,11 @@ public class OrderServiceImpl implements OrderService {
                 userId, productId, product.getName(), quantity,
                 product.getPrice().multiply(BigDecimal.valueOf(quantity))));
 
-        // Phase 1：与下单同事务；Phase 2 再迁到 after-commit 异步
+        // 事务内发布；OrderPointsListener 在 AFTER_COMMIT 异步发放（回滚不触发）
         int points = order.getTotalAmount().setScale(0, RoundingMode.DOWN).intValue();
-        pointsService.award(order.getId(), userId, points);
+        eventPublisher.publishEvent(new OrderPlacedEvent(order.getId(), userId, points));
 
-        log.info("下单成功 orderId={} productId={} 扣库存后剩余={} 积分={}",
+        log.info("下单成功 orderId={} productId={} 扣库存后剩余={} 积分={}（提交后异步发放）",
                 order.getId(), productId, product.getStock(), points);
         return new OrderVO(order.getId(), order.getProductName(), order.getQuantity(),
                 order.getTotalAmount(), order.getStatus(), order.getCreatedAt());

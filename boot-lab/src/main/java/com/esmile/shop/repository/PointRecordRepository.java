@@ -15,4 +15,6 @@ public interface PointRecordRepository extends JpaRepository<PointRecordEntity, 
     boolean existsByOrderId(Long orderId);          // 幂等快路径（唯一键兜底）
 
     Optional<PointRecordEntity> findByOrderId(Long orderId);
+
+    long countByUserId(Long userId);                // 测试断言：某用户是否产生过流水
 }

@@ -2,6 +2,8 @@ package com.esmile.shop;
 
 import com.esmile.shop.entity.PointRecordEntity;
 import com.esmile.shop.entity.ProductEntity;
+import com.esmile.shop.entity.UserEntity;
+import com.esmile.shop.enums.AppRole;
 import com.esmile.shop.exception.BizException;
 import com.esmile.shop.model.OrderVO;
 import com.esmile.shop.repository.PointRecordRepository;
@@ -14,14 +16,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.math.BigDecimal;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * @Classname OrderPointsTest
- * @Description 积分：下单加分 / 回滚不加 / 同单幂等
+ * @Description 积分：提交后异步加分 / 回滚不加 / 同单幂等
  * @Date 11/30/2026
  * @Created by nisran
  */
@@ -39,28 +43,44 @@ class OrderPointsTest {
     @Autowired
     private PointRecordRepository pointRecordRepository;
 
+    private UserEntity newUser() {
+        return userRepository.save(new UserEntity(
+                "points-user-" + UUID.randomUUID(), "x", Set.of(AppRole.ROLE_USER), null, null));
+    }
+
     private ProductEntity newProduct(int stock) {
         return productRepository.save(new ProductEntity(
                 "points-prod-" + UUID.randomUUID(), new BigDecimal("10.00"), stock));
-    }
-
-    private Long userId() {
-        return userRepository.findByUsername("user").orElseThrow().getId();
     }
 
     private int pointsOf(Long userId) {
         return userRepository.findById(userId).orElseThrow().getPoints();
     }
 
+    private void awaitPoints(Long userId, int expected) {
+        long deadline = System.currentTimeMillis() + 2_000;
+        while (System.currentTimeMillis() < deadline) {
+            if (pointsOf(userId) == expected) {
+                return;
+            }
+            try {
+                Thread.sleep(20);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+        fail("积分未在 2s 内达到 " + expected + "，当前=" + pointsOf(userId));
+    }
+
     @Test
-    void orderAwardsPoints() {
+    void orderAwardsPointsAfterCommit() {
+        UserEntity user = newUser();
         ProductEntity product = newProduct(10);
-        Long userId = userId();
-        int before = pointsOf(userId);
 
-        OrderVO order = orderService.placeOrder(userId, product.getId(), 3);
+        OrderVO order = orderService.placeOrder(user.getId(), product.getId(), 3);
 
-        assertThat(pointsOf(userId)).isEqualTo(before + 30);
+        awaitPoints(user.getId(), 30);
         assertThat(pointRecordRepository.findByOrderId(order.id()))
                 .get()
                 .extracting(PointRecordEntity::getPoints)
@@ -68,29 +88,30 @@ class OrderPointsTest {
     }
 
     @Test
-    void rollbackDoesNotAwardPoints() {
+    void rollbackDoesNotAwardPoints() throws InterruptedException {
+        UserEntity user = newUser();
         ProductEntity product = newProduct(5);
-        Long userId = userId();
-        int beforePoints = pointsOf(userId);
-        long beforeRecords = pointRecordRepository.count();
 
         assertThrows(BizException.class,
-                () -> orderService.placeOrder(userId, product.getId(), 99));
+                () -> orderService.placeOrder(user.getId(), product.getId(), 99));
 
-        assertThat(pointsOf(userId)).isEqualTo(beforePoints);
-        assertThat(pointRecordRepository.count()).isEqualTo(beforeRecords);
+        // 负向断言：给可能的异步任务一个窗口，期间积分必须一直为 0
+        for (int i = 0; i < 15; i++) {
+            assertThat(pointsOf(user.getId())).isZero();
+            assertThat(pointRecordRepository.countByUserId(user.getId())).isZero();
+            Thread.sleep(20);
+        }
     }
 
     @Test
     void awardIsIdempotentByOrderId() {
-        Long userId = userId();
+        UserEntity user = newUser();
         Long orderId = 9_000_000_000L + (long) (Math.random() * 1_000_000_000L);
-        int before = pointsOf(userId);
 
-        pointsService.award(orderId, userId, 25);
-        pointsService.award(orderId, userId, 25);
+        pointsService.award(orderId, user.getId(), 25);
+        pointsService.award(orderId, user.getId(), 25);
 
-        assertThat(pointsOf(userId)).isEqualTo(before + 25);
+        assertThat(pointsOf(user.getId())).isEqualTo(25);
         assertThat(pointRecordRepository.findByOrderId(orderId)).isPresent();
     }
 }

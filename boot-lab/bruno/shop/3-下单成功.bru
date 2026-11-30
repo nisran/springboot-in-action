@@ -24,6 +24,8 @@ docs {
   控制台可见 [AOP日志] 进入/离开 placeOrder；耗时 >200ms 才出 [AOP监控] 慢调用告警
   （想手动看到 WARN：临时把 SlowCallAspect.THRESHOLD_MS 改成 0）。
   库存 200 → 199。
+  积分在事务提交后异步发放（日志线程 task-N），响应返回时可能还没到账；
+  稍后 GET /api/users/{id} 看 points（1 元 = 1 分，本单 399 分）。
 }
 
 tests {

@@ -44,7 +44,7 @@ point_records                   -- 积分流水（账本：一单一条）
 | 价格/金额用 `NUMERIC` + `BigDecimal` | 浮点算钱是经典事故 |
 | OrderStatus `@Enumerated(STRING)` | jpa.md MUST 2：ORDINAL 是定时炸弹 |
 | users 不建注册端点 | 注册=密码流，属 JWT M1（PRD）范畴；本轮用户来自种子数据，同时为脱敏切面备好 phone/id_card 素材 |
-| 积分 = 流水账本 + 余额列 | `point_records.order_id` 唯一键做幂等；`users.points` 冗余余额便于详情页直读 |
+| 积分 = 流水账本 + 余额列 | `point_records.order_id` 唯一键做幂等；`users.points` 冗余余额便于详情页直读；发放走事务提交后异步（`AFTER_COMMIT`） |
 
 ## 2. 下单主链路（OrderServiceImpl.placeOrder）
 
@@ -53,11 +53,11 @@ Service 一律接口先行（`service` 包）+ 实现落 `service.impl`（2026-1
 ```java
 // com.esmile.shop.service.impl.OrderServiceImpl
 @Loggable          // 02-AOP 场景②：日志切面（aop.md）
-@Transactional(rollbackFor = Exception.class)   // 03 事务章：回滚规则；积分 Phase 1 同事务
+@Transactional(rollbackFor = Exception.class)   // 03 事务章：回滚规则；积分提交后异步发放
 public OrderVO placeOrder(Long userId, Long productId, int quantity)
 ```
 
-流程：查用户 → 查商品 → 校验库存（不足抛 `OUT_OF_STOCK`，事务回滚库存原样）→ 扣库存 → 落订单（含商品名快照 + 总额）→ 发积分（`PointsService.award`：1 元 = 1 分，流水 + 余额）。
+流程：查用户 → 查商品 → 校验库存（不足抛 `OUT_OF_STOCK`，事务回滚库存原样）→ 扣库存 → 落订单（含商品名快照 + 总额）→ 发布 `OrderPlacedEvent`（事务内）→ 事务提交 → `OrderPointsListener` 异步发积分（1 元 = 1 分，流水 + 余额）；回滚则不触发。
 
 ## 3. API 契约（RESTful，2026-11-29 起为全仓库铁律）
 
@@ -98,10 +98,12 @@ PG 连接 / ddl-auto / OSIV：见 [jpa.md §5](jpa.md#5-配置详解)，本模�
 7. 业务异常走 `BizException(ErrorCode, message, status)`；错误码统一在 `enums/ErrorCode` 定义，禁止散落裸字符串；handler 放资源 Controller 内，全局 advice 留 05 章；
 8. users 表结构改动 → 同步 [jpa.md](jpa.md)（路由表）；
 9. 积分规则：1 元 = 1 分（`totalAmount` 向下取整）；`point_records.order_id` 唯一键是幂等底线，禁止去掉；
-10. 积分余额用原子 `UPDATE users SET points = points + ?`，禁止"读出来再 set"。
+10. 积分余额用原子 `UPDATE users SET points = points + ?`，禁止"读出来再 set"；
+11. 积分发放必须 `@TransactionalEventListener(AFTER_COMMIT)` + `@Async`（启动类 `@EnableAsync`）；回滚不触发，异步失败不回滚订单（记日志/补偿），禁止改回事务内同步发分。
 
 ## 7. 改动同步提醒
 
 - 实体/下单流程/API 契约变化 → 本文 + PRD（API 契约如与认证相关）
 - 下单链路上的切面变化 → [aop.md](aop.md)
 - 积分规则/表结构变化 → 本文 §1/§2 + [jpa.md](jpa.md)（users.points）
+- 积分触发时机/异步配置变化 → 本文 §2/§6
