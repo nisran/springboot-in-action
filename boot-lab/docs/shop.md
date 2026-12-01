@@ -66,13 +66,15 @@ public OrderVO placeOrder(Long userId, Long productId, int quantity)
 | GET | `/api/users/{id}` | 路径 id | 200 `UserVO`（phone/idCard 已掩码，含 `points` 积分余额） | 404 `USER_NOT_FOUND` |
 | GET | `/api/products` | — | 200 `List<ProductEntity>` | — |
 | GET | `/api/products/{id}` | 路径 id | 200 `ProductEntity` | 404 `PRODUCT_NOT_FOUND` |
-| POST | `/api/orders` | `{userId, productId, quantity}`（`@Valid`，quantity≥1） | **201** `OrderVO` | 404 `USER_NOT_FOUND`/`PRODUCT_NOT_FOUND`；400 `OUT_OF_STOCK` / 参数校验 |
+| POST | `/api/orders` | `{userId, productId, quantity}`（`@Valid`，quantity≥1） | **201** `OrderVO` | 404 `USER_NOT_FOUND`/`PRODUCT_NOT_FOUND`；400 `OUT_OF_STOCK` / `VALIDATION_FAILED` |
+
+所有响应带 `X-Request-Id`；错误体维持 `{code,message}`，不重复放 requestId（2026-12-01 定）。
 
 ### 3.1 RESTful 约定（以后新接口一律遵守）
 
 1. 资源名词用**复数**，URL 前缀 `/api/**`（对齐 PRD 的 `/api/auth/**`）；每个资源一个 Controller（UserController/ProductController/OrderController）；
 2. 语义看 HTTP 方法：GET 查 / POST 建资源返 **201** / PUT 改 / DELETE 删——URL 里不出现动词；
-3. 状态码分层：资源不存在 **404**；参数校验失败、业务规则违规（OUT_OF_STOCK 等）**400** 带 `{code,message}`；BizException 自带 HttpStatus（`BizException(code, message, status)`）；
+3. 状态码分层：资源不存在 **404**；参数校验失败、业务规则违规（OUT_OF_STOCK 等）**400** 带 `{code,message}`；BizException 自带 HttpStatus（`BizException(code, message, status)`）；错误体统一由 `com.esmile.web.advice.GlobalExceptionHandler` 产出（校验 400 `VALIDATION_FAILED`、框架 4xx 保留原状态码且 code=`INVALID_REQUEST`、未处理异常 500 `INTERNAL_ERROR`）；
 4. Service 一律**接口 + 实现**：`service` 包放接口、`service.impl` 放 `*Impl`（`@Service` 打在实现上）；
 5. 枚举一律独立 `enums` 包（AppRole/OrderStatus），不与 entity 混放——entity 包只放表映射。
 
@@ -95,7 +97,7 @@ PG 连接 / ddl-auto / OSIV：见 [jpa.md §5](jpa.md#5-配置详解)，本模�
 4. 金额一律 `BigDecimal` + `NUMERIC`，禁 double；
 5. 新枚举一律 `@Enumerated(STRING)`（继承 jpa.md MUST 2）；
 6. 种子必须幂等（exists 判断，jpa.md MUST 8）；
-7. 业务异常走 `BizException(ErrorCode, message, status)`；错误码统一在 `enums/ErrorCode` 定义，禁止散落裸字符串；handler 放资源 Controller 内，全局 advice 留 05 章；
+7. 业务异常走 `BizException(ErrorCode, message, status)`；错误码统一在 `enums/ErrorCode` 定义，禁止散落裸字符串；错误响应统一由 `com.esmile.web.advice.GlobalExceptionHandler` 产出（`@RestControllerAdvice` 限定 shop 控制器，避免吞掉静态资源 404；只接 `Exception` 不接 `Error`，OOM 交给容器）；Controller 内禁止再写局部 `@ExceptionHandler`；
 8. users 表结构改动 → 同步 [jpa.md](jpa.md)（路由表）；
 9. 积分规则：1 元 = 1 分（`totalAmount` 向下取整）；`point_records.order_id` 唯一键是幂等底线，禁止去掉；
 10. 积分余额用原子 `UPDATE users SET points = points + ?`，禁止"读出来再 set"；

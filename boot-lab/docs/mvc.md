@@ -28,6 +28,8 @@
 | 清理 | `afterCompletion`：`MDC.remove("requestId")` |
 | `/error` | 从 request attribute 复用，不重复生成 |
 
+错误体维持 `{code,message}`，不重复放 `requestId`；链路 ID 一律看响应头 `X-Request-Id`（2026-12-01 拍板）。
+
 为什么叫 requestId 不叫 traceId：`traceId` 是 Micrometer/OTel 的保留 MDC key，格式受 W3C 约束；requestId 要全量、可被客户端透传、写响应头，语义是请求关联。
 
 | 形态 | 做法 | 适用 |
