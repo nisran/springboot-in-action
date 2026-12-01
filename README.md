@@ -37,5 +37,6 @@ mvn -f boot-lab/pom.xml test
 
 - 仓库规矩与工程约定：[AGENTS.md](AGENTS.md)
 - boot-lab 模块规格与文档地图：[boot-lab/docs/README.md](boot-lab/docs/README.md)（JWT、Security、JPA、Shop、MVC、AOP 各专题）
+- Boot 4 迁移配方（spring-batch / springboot-webflux）：[docs/boot4-migration.md](docs/boot4-migration.md)
 - 教学进度与待办：[docs/interview/PROGRESS.md](docs/interview/PROGRESS.md)
 - 面试笔记总目录：[docs/interview/README.html](docs/interview/README.html)
