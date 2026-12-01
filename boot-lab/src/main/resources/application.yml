@@ -21,6 +21,11 @@ app:
     rate-limit:
       enabled: false          # 限流（@RateLimit）——默认关闭；改 true 后 /aop/rate-limit 第二次 429
 
+# 日志：MDC requestId 进日志行（无请求上下文时为空）
+logging:
+  pattern:
+    level: "%5p [%X{requestId:-}]"
+
 # Actuator：本地练习全开；生产环境必须改成白名单按需暴露
 management:
   endpoints:

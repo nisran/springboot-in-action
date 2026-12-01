@@ -14,6 +14,7 @@
 | [spring-security.md](spring-security.md) | **Security 专题** | **认证授权层 How**：SecurityFilterChain 配置、JwtAuthenticationFilter、401/403 统一响应、方法级安全、全局取用户、实现约束 | 动安全链路、加接口、取当前用户 |
 | [jpa.md](jpa.md) | **JPA 专题** | **数据层 How**：users/user_roles 模型、Repository、用户加载、种子数据、ddl-auto、H2 测试替身、实现约束 | 动用户表、角色模型、DB 配置 |
 | [shop.md](shop.md) | **Shop 专题** | **业务骨架 How**：products/orders 模型、下单主链路、API 契约、种子数据、实现约束 | 动业务实体、下单流程、shop 接口 |
+| [mvc.md](mvc.md) | **MVC 专题** | **请求级拦截器 How**：requestId、访问日志、注册顺序、边界与 MUST | 动拦截器、加请求上下文 |
 
 ## 2. 职责边界（防止同一内容两处维护）
 
@@ -39,6 +40,8 @@
 | 新增 / 修改接口 | | 鉴权注解核对 | | shop 接口则 ✅ | ✅ API 契约 |
 | 测试用例增删 | | | | | ✅ 测试计划 |
 | 换 Redis（未来） | 黑名单策略不变，换实现类 | 无需改 | | | ✅ 决策记录补记 |
+
+> **MVC 拦截器线（2026-12-01 新增）**：requestId / 访问日志 / 注册顺序 / 路径排除变化 → [mvc.md](mvc.md)；涉及接口契约（幂等 header、409）时同时改 [shop.md](shop.md)。
 
 ## 4. 变更铁律
 

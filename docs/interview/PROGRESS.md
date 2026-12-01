@@ -8,12 +8,13 @@
 - 章节引用："3-4" = `03-jvm/04-垃圾收集器.html`（章-文件两级），"0302" 同义；04 章 = `04-spring/`。
 - Git 状态：01-java (58468f9)、02-concurrency (0c8a1f8)、03-jvm (7094d39) 已 commit+push；04–18 章未跟踪。
 
-## 当前进度（2026-11-30）
+## 当前进度（2026-12-01）
 
 - **当前章：04-spring**——04-01 IoC 与 Bean（三好处 / Aware / 生命周期六步 / 三级缓存）已讲完；**04-02 AOP 已完整落地（2026-11-29/30）**：
   - 实体链路：更名 boot-lab（30ac6b3）→ 规矩落库（dbfee7b）→ 业务骨架基线（06dd8af）→ 日志切面（0a05097）→ 慢调用监控+开关（f9720b0）→ 数据脱敏（9ee6680）→ 限流+429（3cf6bfe）→ 失效场景纯文档化（b48abec）；
   - 规格：`boot-lab/docs/aop.md`（四切面 + 洋葱序 + 失效场景§6 文档声明 + 开关§7 + 生产替代§5.1）；业务载体见 `shop.md`；
   - 约定：切面全部带 `@ConditionalOnProperty(app.aop.*.enabled)`；**rate-limit 默认关闭**（限流干扰连续调试），其余默认开；失效场景/代理指纹**不写演示端点**，只在文档声明（用户 2026-11-30 拍板），验证走 `/actuator/beans` 看 `$$SpringCGLIB$$0`。
+- **04-05 SpringMVC · requestId 块已落地（2026-12-01）**：`RequestIdInterceptor`（`X-Request-Id` 透传/生成 32hex、MDC `requestId`、响应头、afterCompletion 清理；`/error` 复用 request attribute）+ `WebMvcConfig`（order 0，`/**` 排除 `/actuator/**`）；`logging.pattern.level` 带 `%X{requestId:-}`；测试 `RequestIdInterceptorTest`(3) + `RequestIdIntegrationTest`(2)；规格 `boot-lab/docs/mvc.md`；教学口径补在 05 章 §04.1（HTML 未跟踪）。**访问日志下一块；幂等顺延到后续章节**。
 - **03-事务章 · 积分 Phase 2 已落地（2026-11-30）**：积分改为 `OrderPlacedEvent` + `@TransactionalEventListener(AFTER_COMMIT)` + `@Async`（线程池异步，日志线程 `task-N`）；启动类 `@EnableAsync`；回滚不触发、异步失败不回滚订单；`OrderPointsTest` 改异步等待（成功/回滚/幂等）。Phase 1 的账本与余额不变（`point_records` + `users.points`）。缓存 @Cacheable+Caffeine 仍随后。
 - **JVM 排查线（03-jvm/07）已闭环**：黑匣子参数（-Xms256m -Xmx512m + HeapDumpOnOutOfMemoryError + gc.log 5×20M 轮转）→ jstat -gcutil → jmap -histo → jmap dump（473M）→ IDEA/MAT 实锤（88B controller retained 461MB，static LEAK）→ gc.log 三问判读（频率/箭头/成本）+ gc,ergo / gc,cpu / heap / metaspace 子标签 → GC 空转事故复盘（FGC≈170 次/秒烧 CPU；kill -TERM 无效、须 -9，因 shutdown hook 抢不到时间片）。
 - **CPU 高死循环指纹已闭环**：ps -M 99% R 纯用户态 → jstack RUNNABLE 栈顶业务帧 → jstack 头部 cpu/elapsed≈99.5% 数学互证单核吃满；判据 = 三次快照停同一行（死循环）vs 行号跳但出不了同一方法（低效算法）；RUNNABLE≠一定烧 CPU。
@@ -35,6 +36,7 @@
 - 03-jvm/03-对象与内存：Mark Word"复用为什么成立"推导层（三互斥关系 + 分代年龄 + 8B 单 CAS）。
 - 02-concurrency/03：轻量级锁"Lock Record 为什么放栈上"三原因。
 - 术语定性（已讲、未入文档）：Major GC = 非正式社区说法，G1 后已过时，面试建议说"老年代收集"或"Full GC"；G1 让类卸载搭并发 Remark 便车（元空间不足在 G1 下日志带 `(initial-mark)`）。
+- 链路追踪（traceId / Micrometer Tracing）：**不自建 04a 页**（2026-11-30 定，tracing 不属 Boot 主题）。递进落点：06-SpringCloud（Feign traceId 透传扩一小节）→ 08-HLD/17 可观测性（设计层，待写）→ 18-devops/08（落地层）→ boot-lab 演示跟 Cloud/可观测性一起做。18-devops/08 与 18-devops/README 指向 08-HLD/17 处已标"待写"（2026-11-30）。
 
 ## 教学风格（对任何讲课的 AI 工具）
 
@@ -45,5 +47,5 @@
 
 ## 相关链接
 
-- 实战代码规格：`boot-lab/docs/shop.md`、`boot-lab/docs/aop.md`
+- 实战代码规格：`boot-lab/docs/shop.md`、`boot-lab/docs/aop.md`、`boot-lab/docs/mvc.md`
 - 工程规矩与环境：仓库根 `AGENTS.md`
