@@ -2,7 +2,7 @@
 
 > 归属：`boot-lab/docs` · 类型：实现规格 · 更新：2026-12-01
 > 上游：[文档地图](README.md) · 业务载体：[shop.md](shop.md) · 笔记口径：`docs/interview/04-spring/05-SpringMVC.html`
-> **本文随功能块增量生长**：requestId（块 1）→ 访问日志（下一块）→ 幂等（后续章节）。
+> **本文随功能块增量生长**：requestId（块 1）→ 访问日志（块 2）→ 幂等（后续章节）。
 
 ## 1. 拦截器清单
 
@@ -11,7 +11,7 @@
 | 拦截器 | order | 路径 | 行为 | 状态 |
 |---|---|---|---|---|
 | RequestIdInterceptor | 0 | `/**`，排除 `/actuator/**` | 透传/生成 `X-Request-Id`，写 MDC + 响应头；结束时清 MDC | 块 1 |
-| AccessLogInterceptor | 10 | `/**`，排除 `/actuator/**`、`/error` | 每请求一行 `[API] METHOD URI -> status in Nms` | 下一块（待实施） |
+| AccessLogInterceptor | 10 | `/**`，排除 `/actuator/**`、`/error` | 每请求一行 `[API] METHOD URI -> status in Nms` | 块 2 |
 | IdempotencyInterceptor | 20 | `POST /api/orders` | `Idempotency-Key` 抢键，重复 409 | 后续章节（待实施） |
 
 `order` 留间隔（0/10/20）：新增拦截器插中间不用改号。
@@ -38,9 +38,7 @@
 
 后续接 Micrometer Tracing：只增 `traceId/spanId`，不改本拦截器；**明确不做** traceparent 解析与 `@Async` MDC 跨线程（后续用 TaskDecorator 补）。
 
-## 3. 访问日志（下一块，待实施）
-
-> 本节先定规格，实施随下一块代码进场；当前代码只有 requestId。
+## 3. 访问日志
 
 - 一行一请求，INFO：`method + URI + status + 耗时`；**不落库**——访问日志进日志系统（ELK/Loki/云日志），审计（谁改了什么）才建表，两者别混；
 - 状态码取 `response.getStatus()`，不靠 `ex` 参数：`afterCompletion` 的 ex 只带未被异常解析器处理的异常，被 `@ExceptionHandler` 处理掉的是 `null`；
@@ -53,7 +51,8 @@
 ```java
 registry.addInterceptor(requestIdInterceptor)
         .addPathPatterns("/**").excludePathPatterns("/actuator/**").order(0);
-// 下一块：accessLogInterceptor，order(10)，排除 /actuator/** 与 /error
+registry.addInterceptor(accessLogInterceptor)
+        .addPathPatterns("/**").excludePathPatterns("/actuator/**", "/error").order(10);
 ```
 
 - `afterCompletion` **逆序**执行：accessLog(10) 先、requestId(0) 后 → 日志还能拿到 MDC，最后由 requestId 清理；
@@ -80,13 +79,12 @@ registry.addInterceptor(requestIdInterceptor)
 3. 新增/删除/调整顺序、路径 → 同步本文 §1/§4 与 `docs/README.md` 路由；
 4. requestId 不信任客户端：必须长度/字符集校验，非法重新生成；
 5. `afterCompletion` 必须清理本拦截器写入的 MDC/ThreadLocal，禁止只 put 不 remove；
-6. 访问日志不落库（下一块实施时生效）；审计另建表走业务；
+6. 访问日志不落库；审计另建表走业务；
 7. `logging.pattern.level` 与 requestId 输出耦合（`%X{requestId:-}`），改动同步本文；
 8. 幂等键存储走 `IdempotencyStore` 接口（后续章节实施），内存实现只用于教学，生产换 Redis 不动拦截器。
 
 ## 7. 未实施（只文档）
 
-- 访问日志（下一块）：每请求一行 `[API] METHOD URI -> status in Nms`，Console/日志文件，不落库。
 - 幂等（后续章节）：`Idempotency-Key`，键 = `method + path + key`，TTL 10 分钟，重复 409 `IDEMPOTENT_REPLAY`，失败（status >= 400）释放；不重放上次响应体。
 - 鉴权/权限/租户/限流/灰度：归 Security / 网关 / Sentinel，本模块不落代码（理由见 05 章 §04.1）。
 
