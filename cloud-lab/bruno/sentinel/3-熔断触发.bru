@@ -1,0 +1,25 @@
+meta {
+  name: 熔断触发
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/cloud/sentinel/res/flaky?fail=true
+  auth: none
+}
+
+docs {
+  熔断演示第一步：业务异常被 fallback 兜住（200 "fallback..."），异常照常计数。
+  10s 窗口内请求数 >=4 且异常比例 >50% 时熔断 Open。
+  演示脚本：本请求连打 4 次 → 立即跑 4-熔断恢复（会走 blockHandler）→ 等 6s 再跑恢复（ok）。
+}
+
+tests {
+  test("status 200（fallback 兜底不冒 500）", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("fallback 或已熔断", function() {
+    expect(res.getBody()).to.match(/fallback|breaker open/);
+  });
+}

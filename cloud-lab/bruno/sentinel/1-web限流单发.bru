@@ -1,0 +1,22 @@
+meta {
+  name: web限流单发
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/cloud/sentinel/web/flow
+  auth: none
+}
+
+docs {
+  拦截器埋点：资源名 = 请求路径，FlowRule QPS=2。
+  单发基准应是 200；本秒内已打过 2 次则 429 {code:"SENTINEL_BLOCKED"}。
+  连打 6 次可复现"前 2 放行、后 4 拦截"。
+}
+
+tests {
+  test("200 放行或 429 限流", function() {
+    expect([200, 429]).to.include(res.getStatus());
+  });
+}

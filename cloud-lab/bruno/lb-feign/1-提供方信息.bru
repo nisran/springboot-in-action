@@ -1,0 +1,24 @@
+meta {
+  name: 提供方信息
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/cloud/stock/info
+  auth: none
+}
+
+docs {
+  提供方基准现场：响应 port = 当前实例端口（8081/8082 由启动参数决定）。
+  LB 轮询的验证锚点就是这个 port 字段。
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("服务名 stock-service", function() {
+    expect(res.getBody().service).to.equal("stock-service");
+  });
+}

@@ -1,0 +1,24 @@
+meta {
+  name: RestTemplate轮询
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/cloud/lb/rest
+  auth: none
+}
+
+docs {
+  手动 LB 对照路径：@LoadBalanced RestTemplate，URL 里 host 位写服务名。
+  与 2-Feign轮询 行为一致——差别在装配（Feign 自动 vs 注解手动），不在调用代码。
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("返回 stock-service", function() {
+    expect(res.getBody().service).to.equal("stock-service");
+  });
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Feign轮询
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/cloud/feign/call
+  auth: none
+}
+
+docs {
+  Feign 声明式调用：@FeignClient(name="stock-service") 自动集成 LoadBalancer，
+  RoundRobin 在静态实例表（8081/8082）间轮询。连打几次 port 会交替，
+  所以这里只断言服务名，不断言具体端口。
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("返回 stock-service", function() {
+    expect(res.getBody().service).to.equal("stock-service");
+  });
+}

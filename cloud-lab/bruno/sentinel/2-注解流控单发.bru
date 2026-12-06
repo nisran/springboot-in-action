@@ -1,0 +1,24 @@
+meta {
+  name: 注解流控单发
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/cloud/sentinel/res/order
+  auth: none
+}
+
+docs {
+  @SentinelResource 埋点：资源 order，FlowRule QPS=2，被挡走 blockHandler。
+  两种结果都是 200：放行 "ok"，被挡 "blocked by flow rule..."。
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("ok 或 blocked", function() {
+    expect(res.getBody()).to.match(/^(ok|blocked)/);
+  });
+}

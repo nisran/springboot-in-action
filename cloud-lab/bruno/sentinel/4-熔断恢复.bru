@@ -1,0 +1,26 @@
+meta {
+  name: 熔断恢复
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/cloud/sentinel/res/flaky
+  auth: none
+}
+
+docs {
+  熔断演示第二步：不带 fail 的探测请求。
+  熔断 Open 期间（5s 窗口）走 blockHandler "breaker open..."；
+  等 6s 后这是 Half-Open 的唯一探测，成功即恢复 Closed 返回 "ok"。
+  注意：规则状态在应用内存里，单跑本请求多次也只算普通请求。
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("ok 或仍在熔断", function() {
+    expect(res.getBody()).to.match(/^(ok|breaker open)/);
+  });
+}
