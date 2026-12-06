@@ -1,0 +1,15 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: cloud-lab
+  cloud:
+    discovery:
+      client:
+        simple:
+          # 静态实例表替代注册中心：同一 jar 起两份（--server.port=8081/8082）即两个 stock-service 实例
+          instances:
+            stock-service:
+              - uri: http://localhost:8081
+              - uri: http://localhost:8082
