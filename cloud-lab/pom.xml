@@ -17,6 +17,7 @@
 
     <properties>
         <java.version>25</java.version>
+        <sentinel.version>1.8.10</sentinel.version>
     </properties>
 
     <dependencyManagement>
@@ -47,6 +48,19 @@
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
+
+        <!--原生 Sentinel（非 SCA starter）：@SentinelResource 切面 + core；规则代码初始化，无 Dashboard-->
+        <dependency>
+            <groupId>com.alibaba.csp</groupId>
+            <artifactId>sentinel-annotation-aspectj</artifactId>
+            <version>${sentinel.version}</version>
+        </dependency>
+
+        <!--Boot 4 无 starter-aop：切面处理直接依赖 aspectjweaver（scope 必须 compile）-->
+        <dependency>
+            <groupId>org.aspectj</groupId>
+            <artifactId>aspectjweaver</artifactId>
         </dependency>
     </dependencies>
 
