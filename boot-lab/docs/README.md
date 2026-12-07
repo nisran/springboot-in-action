@@ -13,6 +13,7 @@
 | [jwt.md](jwt.md) | **JWT 专题** | **Token 层 How**：claims、签名密钥、签发/解析、TTL、旋转+复用检测、黑名单三张表、实现约束 | 动 TokenService、调 TTL、换 JWT 库 |
 | [spring-security.md](spring-security.md) | **Security 专题** | **认证授权层 How**：SecurityFilterChain 配置、JwtAuthenticationFilter、401/403 统一响应、方法级安全、全局取用户、实现约束 | 动安全链路、加接口、取当前用户 |
 | [jpa.md](jpa.md) | **JPA 专题** | **数据层 How**：users/user_roles 模型、Repository、用户加载、种子数据、ddl-auto、H2 测试替身、实现约束 | 动用户表、角色模型、DB 配置 |
+| [jpa-lab.md](jpa-lab.md) | **JPA 实验记录** | **08 章实现线**：按笔记 §02 逐块实现，每块 = 代码 + 测试 + 记录（独立 commit） | 查某教学块的实现与结论 |
 | [shop.md](shop.md) | **Shop 专题** | **业务骨架 How**：products/orders 模型、下单主链路、API 契约、种子数据、实现约束 | 动业务实体、下单流程、shop 接口 |
 | [mvc.md](mvc.md) | **MVC 专题** | **请求级拦截器 How**：requestId、访问日志、注册顺序、边界与 MUST | 动拦截器、加请求上下文 |
 
