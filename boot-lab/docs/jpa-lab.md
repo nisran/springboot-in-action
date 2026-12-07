@@ -17,3 +17,14 @@
   - 接口投影（closed）由 Spring Data 按 getter 名生成 `select u.id, u.username, u.points`，类型层面就拿不到 password——省带宽 + 敏感列不出仓库层；
   - 构造器表达式 `select new 全限定名(...)` 是 @Query 路线的 DTO 投影，record 构造器直接可用（Boot 4.1 / Hibernate 7 验证通过）；
   - 两种形态对应笔记口径"接口投影 / DTO 构造表达式"。
+
+### Specification（动态查询）· 2026-12-07
+
+- **载体**：UserEntity（同块 A）——`enabled / usernameContains / pointsAtLeast` 三个谓词自由组合。
+- **代码**：`UserRepository` 追加 `JpaSpecificationExecutor`（接口零实现代码，代理自动配齐 `findAll(spec)` 等方法）；`repository/UserSpecs` 静态工厂返回 `Specification<UserEntity>` lambda。
+- **测试**：`UserSpecificationTest`——单条件、and 组合排除禁用用户、**括号实验**：造一个 points 达标但 `enabled=false` 的用户，`enabled().and(username or points)` 不含它，`enabled().and(username).or(points)` 含它——同一组谓词，括号挪一位成员集就变，正是笔记卖点 "where a and (b or c)" 的活演示。
+- **要点**：
+  - Specification = Criteria API 的函数式包装，适合"条件个数/组合运行时才定"的列表筛选；简单固定条件仍用方法名派生，别为派生查询套 Specification；
+  - 已知短板（笔记口径：QueryDSL 更现代）：属性名是字符串（`root.get("username")` 拼错要到运行时才炸），无类型安全；
+  - 动态拼法惯例：每个工厂方法各自返回谓词，调用方 `.and/.or` 组合，条件不传就少拼一段。
+

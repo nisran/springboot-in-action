@@ -3,6 +3,7 @@ package com.esmile.shop.repository;
 import com.esmile.shop.entity.UserEntity;
 import com.esmile.shop.projection.UserSummaryRecord;
 import com.esmile.shop.projection.UserSummaryView;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -16,7 +17,8 @@ import java.util.Optional;
  * @Date 11/28/2026
  * @Created by nisran
  */
-public interface UserRepository extends JpaRepository<UserEntity, Long> {
+public interface UserRepository extends JpaRepository<UserEntity, Long>,
+        JpaSpecificationExecutor<UserEntity> {
 
     Optional<UserEntity> findByUsername(String username);
 
