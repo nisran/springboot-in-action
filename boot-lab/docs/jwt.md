@@ -142,6 +142,8 @@ public AccessClaims parseAccessToken(String token) {
 | `IncorrectClaimException` | iss / token_type 不符 | `TOKEN_TYPE_MISMATCH` / `TOKEN_INVALID` |
 | `IllegalArgumentException` | token 为 null/空串 | `TOKEN_INVALID` |
 
+> `TokenService` **原样抛出** jjwt 异常，不依赖 Web 层；错误码由 Filter（业务访问路径）与 AuthController（刷新/登出路径）按上表映射——落点见 [spring-security.md §4](spring-security.md#4-jwtauthenticationfilter)。
+
 ---
 
 ## 3. 生命周期：刷新、撤销与黑名单
