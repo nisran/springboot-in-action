@@ -7,3 +7,10 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop     # 每个测试上下文全新建表
+
+# 本文件整体覆盖主 application.yml（同名同路径），jwt 段必须在这里再给一份
+jwt:
+  secret: dGVzdC1vbmx5LXNlY3JldC1rZXktbXVzdC1iZS0yNTYtYml0cy1sb25n
+  issuer: springboot-in-action-test
+  access-token-ttl: 30m
+  refresh-token-ttl: 7d

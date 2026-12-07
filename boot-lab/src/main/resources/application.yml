@@ -9,6 +9,13 @@ spring:
       ddl-auto: update          # 教学演示；生产必须 Flyway + validate（jpa.md §5.1）
     open-in-view: false         # jpa.md §5.2：OSIV 关闭，连接不再占满整个请求周期
 
+# JWT（jwt-auth-design.md §7）：secret 必须 Base64 且解码后 ≥32 字节，否则启动失败
+jwt:
+  secret: ${JWT_SECRET:ZGV2LW9ubHktc2VjcmV0LWtleS1tdXN0LWJlLTI1Ni1iaXRzLWxvbmch}
+  issuer: springboot-in-action
+  access-token-ttl: 30m
+  refresh-token-ttl: 7d
+
 # AOP 切面开关（启动期生效，@ConditionalOnProperty；默认全开，rate-limit 例外默认关）
 app:
   aop:
