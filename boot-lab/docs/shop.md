@@ -16,7 +16,8 @@ products
 ├── id          BIGSERIAL PK
 ├── name        VARCHAR(255) UNIQUE NOT NULL
 ├── price       NUMERIC(10,2) NOT NULL
-└── stock       INT NOT NULL
+├── stock       INT NOT NULL
+└── version     BIGINT NOT NULL DEFAULT 0   -- @Version 乐观锁（§06，并发扣库存丢更新兜底）
 
 orders                          -- 快照列模式：不建实体关联
 ├── id            BIGSERIAL PK
@@ -58,6 +59,7 @@ changelog                       -- 通用字段级变更账本（只追加；idx
 | OrderStatus `@Enumerated(STRING)` | jpa.md MUST 2：ORDINAL 是定时炸弹 |
 | orders 挂 Auditing 四注解（`@EntityListeners(AuditingEntityListener)`） | 创建/修改留痕是订单的真实需求；`createdAt` 从手搓 `now()` 升级为 `@CreatedDate`（08 笔记 §03），填值入口 `JpaAuditingConfig`，无认证体系暂落 `"system"` |
 | changelog 通用账本（`type`+`biz_id` 判别，不建实体关联） | 字段级变更审计是各业务线公共需求，一张表判别复用；订单的 `@PreUpdate` diff 产生，**同事务落账**（与业务变更原子提交，回滚即不留痕） |
+| products 挂 `@Version` 乐观锁 | 扣库存是"查出来改"（OrderServiceImpl 脏检查路径），并发后提交会**静默覆盖**前笔扣减（丢更新）；加版本后后者抛乐观锁异常，业务层转重试/提示。注意：批量 JPQL update **不触发**版本比对，需手动带 where version |
 | users 不建注册端点 | 注册=密码流，属 JWT M1（PRD）范畴；本轮用户来自种子数据，同时为脱敏切面备好 phone/id_card 素材 |
 | 积分 = 流水账本 + 余额列 | `point_records.order_id` 唯一键做幂等；`users.points` 冗余余额便于详情页直读；发放走事务提交后异步（`AFTER_COMMIT`） |
 

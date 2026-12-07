@@ -6,9 +6,11 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.math.BigDecimal;
 
@@ -36,6 +38,12 @@ public class ProductEntity {
 
     @Column(nullable = false)
     private int stock;
+
+    /** 乐观锁版本：并发扣库存丢更新兜底（§06）；批量 JPQL update 不触发，需手动带 where version */
+    @Version
+    @Column(nullable = false)
+    @ColumnDefault("0")
+    private Long version;
 
     public ProductEntity(String name, BigDecimal price, int stock) {
         this.name = name;

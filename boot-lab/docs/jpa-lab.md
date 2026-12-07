@@ -67,6 +67,19 @@
   8. 同一 JPQL 发两遍：`queryExecutionCount=2`（查询必打库，不走一级缓存）但 `isSameAs`——Identity Map 把两行装配成同一对象。
   与 1 合起来一句话：**一级缓存 = 事务内按主键去重**——findById/em.find 查它，JPQL 不查但结果进它，clear 清它，事务关它亡。
 
+### @Version 乐观锁（§06，挂库存行）· 2026-12-07
+
+- **真实发现**：`OrderServiceImpl` 扣库存 = 查出来 `setStock` + 脏检查自动 update（查改路径），并发两笔后提交**静默覆盖**前笔扣减（丢更新，库存少扣）。本块给 `ProductEntity` 加 `@Version`（`@ColumnDefault("0")`，真库 ALTER 加列对旧行成立）。
+- **测试**：`OptimisticLockTest` 5 用例——
+  1. 双副本并发扣减，第二笔 save 抛 `ObjectOptimisticLockingFailureException`（repository 代理做的异常翻译；EM 直出 jakarta `OptimisticLockException`）；
+  2. 失败方 reload 最新版本再改成功——库存两笔都落地（10→8，无版本丢更新会变 9），version=2；
+  3. 更新成功 version 0→1 自增；
+  4. **批量 JPQL update 绕过版本**（笔记注意点实锤）：`update set stock=stock-1` 生效但 version 不动；
+  5. 悲观锁对位：`em.find(id, PESSIMISTIC_WRITE)` 生成 `select ... for update`（SQL DEBUG + OutputCapture 抓指纹），锁随事务释放。
+- **行为变化**：并发下单第二单从"静默覆盖"变"抛异常"——Controller 层转 400/重试不在本块（仅 Repository+测试 scope），shop.md 决策行已声明。
+- **要点**：merge 路径下 @Version 随 detached 状态一起拷贝，旧版本 flush 比对命中 0 行即异常；乐观锁适合冲突少的更新，热点行（秒杀库存）该用悲观锁——两者在本块都有指纹。
+
+
 
 
 
