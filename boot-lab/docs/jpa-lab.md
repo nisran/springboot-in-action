@@ -38,4 +38,17 @@
   - 新增审计列**故意可空**：真库已有行时 `ALTER TABLE ADD COLUMN NOT NULL`（无默认值）直接失败，`ddl-auto: update` 加不出列；
   - 审计靠 `AuditingEntityListener`（@PrePersist/@PreUpdate 钩子）+ `AuditorAware` 供人——不开 `@EnableJpaAuditing` 四注解全是摆设。
 
+### 实体七钩子 + 通用 changelog 账本（订单线）· 2026-12-07
+
+- **载体**：OrderEntity 挂第二个监听 `OrderLifecycleListener`（Spring `@Component`，`@EntityListeners` 引用 Spring bean 可注入——实测生效）。
+- **结构**：`@PostLoad` 快照（status/quantity/totalAmount → 实体 `@Transient` 字段）→ `@PreUpdate` diff 发 `ChangelogEvent` → `ChangelogListener` 落通用账本 `changelog`（`type`+`biz_id` 判别业务线，ORDER 先用，其他线加枚举值即可）；`changed_by` 复用 `AuditorAware`。其余五钩子各一行指纹日志（测试开 DEBUG 看）。
+- **测试**：`OrderChangelogTest` 5 用例——改 1 字段 1 行 / 改 2 字段 2 行 / insert 不落行 / delete 不落行 / **回滚不留痕**（TransactionTemplate + setRollbackOnly 整体回滚后断言空）。
+- **本块最大发现（坑）**：**AFTER_COMMIT 投递陷阱**——`@PreUpdate` 在提交期 flush 里触发，此时发的事件赶不上 `@TransactionalEventListener(AFTER_COMMIT)` 的投递快照，**静默丢弃**（首版 5 测试挂 2 就是它）。OrderPointsListener 不踩雷，因为它的事件在 Service 业务代码里发，不在 flush 当口。解法：changelog 改 `@EventListener` **同事务落账**——审计语义反而更优（账本与业务变更原子提交，回滚即不留痕）。
+- **要点**：
+  - `@Transient` 快照字段不入库、也不参与 merge 拷贝——merge 路径下新副本靠自己的 `@PostLoad` 重新快照，旧值一定正确；
+  - `@PostUpdate` 里滚动快照，同事务二次修改的 diff 才对；
+  - 同事务 persist 后再改的极端路径快照为 null，`@PreUpdate` 防御跳过；
+  - orders 真实系统不物理删（@PreRemove 日志注明，演示用钩子）。
+
+
 

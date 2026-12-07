@@ -37,6 +37,16 @@ point_records                   -- 积分流水（账本：一单一条）
 ├── order_id      BIGINT NOT NULL UNIQUE  -- 幂等键：一单只加一次
 ├── points        INT NOT NULL            -- 1 元 = 1 分（向下取整）
 └── created_at    TIMESTAMP NOT NULL
+
+changelog                       -- 通用字段级变更账本（只追加；idx: type+biz_id）
+├── id          BIGSERIAL PK
+├── type        VARCHAR(32) NOT NULL    -- ChangelogType：ORDER（其他业务线接入加值）
+├── biz_id      BIGINT NOT NULL         -- 业务主键，不建实体关联
+├── field       VARCHAR(64) NOT NULL    -- 变更字段名
+├── old_value   VARCHAR(255)            -- 旧值字符串化
+├── new_value   VARCHAR(255)
+├── changed_by  VARCHAR(64)             -- AuditorAware 同源，暂落 "system"
+└── changed_at  TIMESTAMP NOT NULL
 ```
 
 ### 1.2 关键设计决策
@@ -47,6 +57,7 @@ point_records                   -- 积分流水（账本：一单一条）
 | 价格/金额用 `NUMERIC` + `BigDecimal` | 浮点算钱是经典事故 |
 | OrderStatus `@Enumerated(STRING)` | jpa.md MUST 2：ORDINAL 是定时炸弹 |
 | orders 挂 Auditing 四注解（`@EntityListeners(AuditingEntityListener)`） | 创建/修改留痕是订单的真实需求；`createdAt` 从手搓 `now()` 升级为 `@CreatedDate`（08 笔记 §03），填值入口 `JpaAuditingConfig`，无认证体系暂落 `"system"` |
+| changelog 通用账本（`type`+`biz_id` 判别，不建实体关联） | 字段级变更审计是各业务线公共需求，一张表判别复用；订单的 `@PreUpdate` diff 产生，**同事务落账**（与业务变更原子提交，回滚即不留痕） |
 | users 不建注册端点 | 注册=密码流，属 JWT M1（PRD）范畴；本轮用户来自种子数据，同时为脱敏切面备好 phone/id_card 素材 |
 | 积分 = 流水账本 + 余额列 | `point_records.order_id` 唯一键做幂等；`users.points` 冗余余额便于详情页直读；发放走事务提交后异步（`AFTER_COMMIT`） |
 

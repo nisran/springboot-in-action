@@ -1,6 +1,7 @@
 package com.esmile.shop.entity;
 
 import com.esmile.shop.enums.OrderStatus;
+import com.esmile.shop.listener.OrderLifecycleListener;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
@@ -10,6 +11,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -21,6 +23,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Map;
 
 /**
  * @Description 订单实体（快照列模式，不建实体关联）
@@ -32,7 +35,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @Entity
 @Table(name = "orders")
-@EntityListeners(AuditingEntityListener.class)
+@EntityListeners({AuditingEntityListener.class, OrderLifecycleListener.class})
 public class OrderEntity {
 
     @Id
@@ -73,6 +76,10 @@ public class OrderEntity {
     @LastModifiedBy
     @Column(length = 64)
     private String lastModifiedBy;
+
+    /** changelog 快照：@PostLoad 写、@PreUpdate diff 消费；@Transient 不入库也不参与 merge 拷贝 */
+    @Transient
+    private Map<String, String> snapshot;
 
     public OrderEntity(Long userId, Long productId, String productName, int quantity, BigDecimal totalAmount) {
         this.userId = userId;
