@@ -28,3 +28,14 @@
   - 已知短板（笔记口径：QueryDSL 更现代）：属性名是字符串（`root.get("username")` 拼错要到运行时才炸），无类型安全；
   - 动态拼法惯例：每个工厂方法各自返回谓词，调用方 `.and/.or` 组合，条件不传就少拼一段。
 
+### Auditing 四注解（订单线）· 2026-12-07
+
+- **载体**：OrderEntity——创建/修改留痕是订单的真实需求；`createdAt` 从手搓 `now()` 升级为 `@CreatedDate`（手搓→框架的真实改造故事）。
+- **代码**：`OrderEntity` 加 `@EntityListeners(AuditingEntityListener.class)` + 四注解字段（`createdBy/lastModifiedAt/lastModifiedBy` 新列，createdAt 复用）；`config/JpaAuditingConfig` 开 `@EnableJpaAuditing(auditorAwareRef)`，`AuditorAware<String>` 占位落 `"system"`（boot-lab 无 spring-security-core，SecurityContext 取真人留第 09 章）。
+- **测试**：`OrderAuditingTest`——insert 填满四件套；改状态后 lastModified* 更新、createdAt 原值不动（断言值取自重查，规避 H2 微秒截断）。老订单链路（OrderServiceTest/OrderPointsTest/ShopControllerTest）回归全绿。
+- **要点 / 坑**：
+  - `@LastModifiedDate` insert 时也会填（不是只有 update 才有值）；
+  - 新增审计列**故意可空**：真库已有行时 `ALTER TABLE ADD COLUMN NOT NULL`（无默认值）直接失败，`ddl-auto: update` 加不出列；
+  - 审计靠 `AuditingEntityListener`（@PrePersist/@PreUpdate 钩子）+ `AuditorAware` 供人——不开 `@EnableJpaAuditing` 四注解全是摆设。
+
+

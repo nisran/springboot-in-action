@@ -26,7 +26,10 @@ orders                          -- 快照列模式：不建实体关联
 ├── quantity      INT NOT NULL
 ├── total_amount  NUMERIC(12,2) NOT NULL
 ├── status        VARCHAR(20) NOT NULL    -- OrderStatus 枚举名字符串
-└── created_at    TIMESTAMP NOT NULL
+├── created_at    TIMESTAMP NOT NULL      -- @CreatedDate（auditing 接管，原手搓 now()）
+├── created_by    VARCHAR(64)             -- @CreatedBy，无认证体系暂落 "system"
+├── last_modified_at  TIMESTAMP           -- @LastModifiedDate（列可空：真库对旧行 ALTER ADD NOT NULL 会失败）
+└── last_modified_by  VARCHAR(64)         -- @LastModifiedBy
 
 point_records                   -- 积分流水（账本：一单一条）
 ├── id            BIGSERIAL PK
@@ -43,6 +46,7 @@ point_records                   -- 积分流水（账本：一单一条）
 | orders 不用 `@ManyToOne`，存快照列 | 电商订单要的是"下单那一刻"的不可变快照；顺带免疫 `open-in-view: false` 后的 LAZY 坑（jpa.md §5.2） |
 | 价格/金额用 `NUMERIC` + `BigDecimal` | 浮点算钱是经典事故 |
 | OrderStatus `@Enumerated(STRING)` | jpa.md MUST 2：ORDINAL 是定时炸弹 |
+| orders 挂 Auditing 四注解（`@EntityListeners(AuditingEntityListener)`） | 创建/修改留痕是订单的真实需求；`createdAt` 从手搓 `now()` 升级为 `@CreatedDate`（08 笔记 §03），填值入口 `JpaAuditingConfig`，无认证体系暂落 `"system"` |
 | users 不建注册端点 | 注册=密码流，属 JWT M1（PRD）范畴；本轮用户来自种子数据，同时为脱敏切面备好 phone/id_card 素材 |
 | 积分 = 流水账本 + 余额列 | `point_records.order_id` 唯一键做幂等；`users.points` 冗余余额便于详情页直读；发放走事务提交后异步（`AFTER_COMMIT`） |
 
