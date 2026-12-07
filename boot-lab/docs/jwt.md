@@ -1,6 +1,6 @@
 # JWT 专题：令牌设计、签发与生命周期
 
-> 归属：`boot-lab/docs` · 类型：实现规格 · 更新：2026-11-17 · v2.0（去教程化瘦身）
+> 归属：`boot-lab/docs` · 类型：实现规格 · 更新：2026-12-07 · v2.1（jjwt 0.13.0 对齐）
 > 上游：[PRD 总纲](jwt-auth-design.md) · 文档地图：[README.md](README.md)
 > **本文职责**：Token 层 —— claims、签名密钥、签发/解析、TTL、旋转+复用检测、黑名单三张表、实现约束。
 > Filter 如何消费 token → [spring-security.md](spring-security.md)；roles 数据从哪来 → [jpa.md](jpa.md)。
@@ -68,21 +68,23 @@ Refresh 走自定义头而非 `Authorization`：物理隔离两类凭证，误�
 <dependency>
     <groupId>io.jsonwebtoken</groupId>
     <artifactId>jjwt-api</artifactId>
-    <version>0.11.5</version>
+    <version>0.13.0</version>
 </dependency>
 <dependency>
     <groupId>io.jsonwebtoken</groupId>
     <artifactId>jjwt-impl</artifactId>
-    <version>0.11.5</version>
+    <version>0.13.0</version>
     <scope>runtime</scope>
 </dependency>
 <dependency>
     <groupId>io.jsonwebtoken</groupId>
     <artifactId>jjwt-jackson</artifactId>
-    <version>0.11.5</version>
+    <version>0.13.0</version>
     <scope>runtime</scope>
 </dependency>
 ```
+
+> 0.13.0 是当前最新且最后一个 Java 7 分支；`jjwt-jackson` 内部走 Jackson 2（`com.fasterxml`），与 Boot 4 的 Jackson 3（`tools.jackson`）并存不冲突。
 
 ### 2.2 密钥管理
 
@@ -100,15 +102,15 @@ SecretKey key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
 public String generateAccessToken(LoginUser user) {
     Instant now = Instant.now();
     return Jwts.builder()
-            .setIssuer(jwtProps.getIssuer())
-            .setSubject(user.getUserId())
+            .issuer(jwtProps.getIssuer())
+            .subject(user.getUserId())
             .claim("username", user.getUsername())
             .claim("roles", user.getRoles())
             .claim("token_type", "access")
-            .setId(UUID.randomUUID().toString())             // jti
-            .setIssuedAt(Date.from(now))
-            .setExpiration(Date.from(now.plus(jwtProps.getAccessTokenTtl())))
-            .signWith(key, SignatureAlgorithm.HS256)         // 显式算法
+            .id(UUID.randomUUID().toString())             // jti
+            .issuedAt(Date.from(now))                     // 0.13 仍收 java.util.Date
+            .expiration(Date.from(now.plus(jwtProps.getAccessTokenTtl())))
+            .signWith(key, Jwts.SIG.HS256)                // 显式算法（0.12+ 算法注册表）
             .compact();
 }
 // generateRefreshToken：去掉 roles，token_type=refresh，TTL 换 refresh-token-ttl
@@ -118,14 +120,13 @@ public String generateAccessToken(LoginUser user) {
 
 ```java
 public AccessClaims parseAccessToken(String token) {
-    Claims claims = Jwts.parserBuilder()
-            .setSigningKey(key)                          // 验签密钥
+    Claims claims = Jwts.parser()
+            .verifyWith(key)                             // 验签密钥（SecretKey，锁死 HMAC 家族）
             .requireIssuer(jwtProps.getIssuer())         // iss 校验
-            .setAllowedClockSkewSeconds(60)              // 时钟容差
-            .setAllowedAlgorithms(...)                   // 显式限定 HS256
+            .clockSkewSeconds(60)                        // 时钟容差
             .build()
-            .parseClaimsJws(token)                       // ← 会验签
-            .getBody();
+            .parseSignedClaims(token)                    // ← 0.12+：会验签（替代 parseClaimsJws）
+            .getPayload();
     if (!"access".equals(claims.get("token_type", String.class))) {
         throw new IncorrectClaimException(...);          // token_type 强校验
     }
@@ -135,7 +136,7 @@ public AccessClaims parseAccessToken(String token) {
 
 | 异常 | 含义 | 错误码（契约见 [PRD §5](jwt-auth-design.md#5-异常场景契约)） |
 |---|---|---|
-| `SignatureException` | 签名不符（篡改/密钥不对） | `TOKEN_INVALID` |
+| `io.jsonwebtoken.security.SignatureException` | 签名不符（篡改/密钥不对） | `TOKEN_INVALID` |
 | `ExpiredJwtException` | 过期 | `TOKEN_EXPIRED` |
 | `MalformedJwtException` | 格式坏（非三段/编码错） | `TOKEN_INVALID` |
 | `IncorrectClaimException` | iss / token_type 不符 | `TOKEN_TYPE_MISMATCH` / `TOKEN_INVALID` |
@@ -193,10 +194,10 @@ public AccessClaims parseAccessToken(String token) {
 ## 4. 实现约束（MUST）
 
 1. claims 只放鉴权必需、可容忍过期的字段（userId / username / roles / token_type / jti / iat / exp）；JWT 不加密（Base64 即可读），绝不放手机号/邮箱/密码哈希等敏感信息；
-2. 解析必须用 `parseClaimsJws()`（会验签）；`parseClaims()`（旧版 `parse()`）不验签，禁止用于鉴权路径；
-3. 解析显式限定算法集合 HS256，不读 token 自带 `alg`（防 `alg:none` / RS→HS 混淆攻击）；
+2. 解析必须用 `parseSignedClaims()`（0.12+ 替代 `parseClaimsJws`，会验签）；未验签的 `parseUnsecuredClaims()`/`parse()` 禁止用于鉴权路径；
+3. 防算法混淆靠 0.13 的 `verifyWith(SecretKey)`：只接受 HMAC 家族签名，`alg:none` 与 RSA/EC 令牌直接被拒；签发侧固定 `Jwts.SIG.HS256`，不读 token 自带 `alg`；
 4. 验签后必须强校验 `token_type`——两类 token 同一密钥签出，不校验即互通；
-5. exp 单位：claims 里是秒级 epoch，jjwt `setExpiration(Date)` 收毫秒——手工构造测试 token 时别搞混；
+5. exp 单位：claims 里是秒级 epoch，jjwt `expiration(Date)`/`issuedAt(Date)` 收毫秒——手工构造测试 token 时别搞混；
 6. 时钟容差 `clockSkewSeconds=60`；
 7. claims 不塞大对象（token 每请求随 Header 传输，体积即带宽）；
 8. 手写解码 JWT 必须用 Base64Url decoder（`+/=` 已被替换为 `-_`）；

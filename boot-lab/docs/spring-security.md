@@ -1,6 +1,6 @@
 # Spring Security 专题：过滤器链与全局认证授权
 
-> 归属：`boot-lab/docs` · 类型：实现规格 · 更新：2026-11-17 · v2.0（去教程化瘦身）
+> 归属：`boot-lab/docs` · 类型：实现规格 · 更新：2026-12-07 · v2.1（Q9 保护范围 + Q10 错误体）
 > 上游：[PRD 总纲](jwt-auth-design.md) · 文档地图：[README.md](README.md)
 > **本文职责**：认证授权层 —— SecurityFilterChain 配置、JwtAuthenticationFilter、登录认证路径、授权（URL/方法级）、SecurityContext 全局取用户、401/403 统一响应、实现约束。
 > Token 怎么签发怎么验 → [jwt.md](jwt.md)；用户数据从哪来 → [jpa.md](jpa.md)。
@@ -59,7 +59,9 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))  // ③
             .authorizeHttpRequests(auth -> auth                          // ④ URL 授权规则（顺序敏感）
                 .requestMatchers("/api/auth/login", "/api/auth/refresh").permitAll()
-                .anyRequest().authenticated())
+                .requestMatchers("/oom/**", "/cpu/**", "/aop/**").permitAll()  // 排查现场（JVM/AOP 教学演示）
+                .requestMatchers("/actuator/health").permitAll()
+                .anyRequest().authenticated())                       // 业务接口全锁（Q9）
             .exceptionHandling(ex -> ex
                 .authenticationEntryPoint(authenticationEntryPoint)      // ⑤ 未认证 → 401 JSON
                 .accessDeniedHandler(accessDeniedHandler))               //    权限不足 → 403 JSON
@@ -86,6 +88,9 @@ public class SecurityConfig {
 | ④ | 规则顺序 | `requestMatchers` 自上而下**首个匹配生效**，`anyRequest()` 永远最后 |
 | ⑤ | 两个 Handler | 全站 401/403 收敛为统一 JSON（§8） |
 | ⑥ | 插入位置 | 认证 Filter 区段之前，保证授权判定时 Authentication 已就位 |
+
+> **Q9（2026-12-07）**：业务接口全部 `authenticated`，白名单仅登录/刷新/排查现场/health；actuator 其余端点也需认证。既有 shop 测试补 `@WithMockUser`，Bruno shop/actuator 请求先跑 auth 登录取 token。
+> **Security 7 注意**：`requestMatchers` 的 pattern 必须以 `/` 开头（Boot 4 升级坑）。
 
 > **`permitAll` ≠ Filter 跳过该请求**。Filter 永远运行（有 token 就翻译）；`permitAll` 只是"翻译不翻译都放行"——公开接口带脏 token 不报错正是依赖这一点。
 
@@ -151,9 +156,9 @@ public TokenResponse login(@Valid @RequestBody LoginRequest req) {
         LoginUser user = (LoginUser) auth.getPrincipal();
         return authService.issueTokens(user);                                  // 签发双 token（jwt.md §2.3）
     } catch (BadCredentialsException e) {
-        throw new ApiException(HttpStatus.UNAUTHORIZED, "BAD_CREDENTIALS", "用户名或密码错误");
+        throw new AuthApiException(HttpStatus.UNAUTHORIZED, "BAD_CREDENTIALS", "用户名或密码错误");
     } catch (DisabledException e) {
-        throw new ApiException(HttpStatus.UNAUTHORIZED, "USER_DISABLED", "账号已禁用");
+        throw new AuthApiException(HttpStatus.UNAUTHORIZED, "USER_DISABLED", "账号已禁用");
     }
 }
 ```
@@ -167,7 +172,6 @@ public TokenResponse login(@Valid @RequestBody LoginRequest req) {
 ```java
 .authorizeHttpRequests(auth -> auth
     .requestMatchers("/api/auth/login", "/api/auth/refresh").permitAll()
-    .requestMatchers(HttpMethod.GET, "/api/public/**").permitAll()
     .requestMatchers("/api/admin/**").hasRole("ADMIN")     // URL 层粗粒度
     .anyRequest().authenticated())
 ```
@@ -201,7 +205,7 @@ public final class AuthContext {
     }
     public static LoginUser requireCurrentUser() {             // 未认证 → 直接 401
         LoginUser u = currentUser();
-        if (u == null) throw new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "未认证");
+        if (u == null) throw new AuthApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "未认证");
         return u;
     }
     public static boolean hasRole(String role) {               // 内部补 ROLE_ 前缀
@@ -218,7 +222,7 @@ public final class AuthContext {
 
 ## 8. 401 / 403 统一响应
 
-| 出口 | 触发条件 | HTTP | `error` |
+| 出口 | 触发条件 | HTTP | `code` |
 |---|---|:---:|---|
 | `RestAuthenticationEntryPoint` | 到达授权环节时**没有** Authentication（未登录/翻译失败/黑名单拒绝） | 401 | attribute 里的细分码（缺省 `UNAUTHORIZED`） |
 | `RestAccessDeniedHandler` | **已认证**但权限不足 | 403 | `ACCESS_DENIED` |
@@ -230,14 +234,16 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
     public void commence(HttpServletRequest req, HttpServletResponse res, AuthenticationException e)
             throws IOException {
         String code = (String) req.getAttribute(AuthErrorAttributes.ATTR);
-        ApiError.write(res, HttpStatus.UNAUTHORIZED,
-                code != null ? code : "UNAUTHORIZED", req.getRequestURI());
+        AuthErrorResponseWriter.write(res, HttpStatus.UNAUTHORIZED,
+                code != null ? code : "UNAUTHORIZED");
     }
 }
 // RestAccessDeniedHandler 同构：403 ACCESS_DENIED
 ```
 
-响应体契约见 [PRD §5](jwt-auth-design.md#5-异常场景契约)。
+响应体（Q10 统一，与业务错误同形）：`{ "code": "TOKEN_EXPIRED", "message": "..." }`。错误码全表见 [PRD §5](jwt-auth-design.md#5-异常场景契约)。
+
+登录/刷新抛出的 `AuthApiException`（`BAD_CREDENTIALS` / `USER_DISABLED` / `REFRESH_INVALID` / `REFRESH_REUSE_DETECTED`）走 auth 专属 `AuthExceptionHandler`（`@RestControllerAdvice(basePackages = "com.esmile.auth")`），**不扩 shop `GlobalExceptionHandler` 的包范围**，两者输出同形。
 
 > **匿名访问 admin 接口 → 401 不是 403**：无 token 时框架判"未认证"而非"权限不足"，走 EntryPoint。测 403 必须先带有效 token 认证成功、仅角色不够（T13 用例的设计原因）。
 

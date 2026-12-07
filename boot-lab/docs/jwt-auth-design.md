@@ -1,6 +1,6 @@
 # Spring Boot 模块 JWT 认证方案（PRD 总纲）
 
-> 状态：**✅ 已确认（2026-11-16 评审通过，按 M1→M5 实施）** · v2.0（2026-11-17 瘦身重组）
+> 状态：**✅ 已确认（2026-11-16 评审通过，按 M1→M5 实施）** · v2.1（2026-12-07 增量决策：jjwt 0.13.0 · Q9 保护范围 · Q10 错误体）
 > 文档地图：**[README.md](README.md)** —— 本文只回答 **Why 与范围**；实现细节在三份专题文档：
 > Token 层 → [jwt.md](jwt.md) · 认证授权层 → [spring-security.md](spring-security.md) · 数据层 → [jpa.md](jpa.md)
 
@@ -45,13 +45,15 @@
 | 项目 | 选择 | 版本 | 说明 |
 |------|------|------|------|
 | 安全框架 | Spring Security | 随 Boot 4.1.3 → 7.0.x | SecurityFilterChain + Lambda DSL |
-| JWT 库 | **jjwt**（api/impl/jackson） | 0.11.5 | ✅ 决策 Q1 |
+| JWT 库 | **jjwt**（api/impl/jackson） | **0.13.0** | ✅ 决策 Q1（2026-12-07 由 0.11.5 修订） |
 | 签名算法 | **HS256**，密钥 ≥ 256 bit | — | ✅ 决策 Q5 |
 | 黑名单缓存 | **Caffeine**（本期）/ Redis（未来） | 随 Boot 管理 | ✅ 决策 Q3 |
 | 用户存储 | **JPA + PostgreSQL** | 随 Boot 管理 | ✅ 决策 Q4（本期引入数据库） |
 | 测试数据库 | H2（PG 兼容模式，test scope） | 随 Boot 管理 | [jpa.md §6](jpa.md#6-测试h2-替身) |
 | 密码存储 | BCrypt | — | Spring Security 事实标准 |
 | 会话策略 | STATELESS | — | 不创建/使用 HttpSession |
+
+> **jjwt 0.13.0 口径**：0.12+ 新 API（`Jwts.parser().verifyWith(key)…parseSignedClaims()`）；时间参数仍收 `java.util.Date`（用 `Date.from(instant)` 转换）。jjwt-jackson 内部走 Jackson 2，与 Boot 4 的 Jackson 3（`tools.jackson`）并存无冲突；官方 Jackson 3 适配尚未发布（jwtk/jjwt#1029）。
 
 ```
 客户端                        boot-lab 模块
@@ -156,7 +158,7 @@ sequenceDiagram
 
 > 错误的产生与转换逻辑 → [spring-security.md](spring-security.md)；对外格式以此表为准。
 
-| 场景 | HTTP | `error` | 触发点 |
+| 场景 | HTTP | `code` | 触发点 |
 |---|:---:|---|---|
 | 未携带 token 访问受保护接口 | 401 | `UNAUTHORIZED` | EntryPoint |
 | Access Token 过期 | 401 | `TOKEN_EXPIRED` | Filter → EntryPoint |
@@ -169,13 +171,15 @@ sequenceDiagram
 | Refresh Token 复用（盗用信号） | 401 | `REFRESH_REUSE_DETECTED` | AuthController → 链撤销 |
 | 已认证但权限不足 | 403 | `ACCESS_DENIED` | AccessDeniedHandler |
 
-统一响应体：`{ "code": 401, "error": "TOKEN_EXPIRED", "message": "...", "path": "/api/xxx", "timestamp": "..." }`
+统一响应体（Q10，与业务错误同形）：`{ "code": "TOKEN_EXPIRED", "message": "..." }` —— `code` 为大写错误码字符串，HTTP 状态码单独表达 401/403。旧五字段样例（数字 code + `error`/`path`/`timestamp`）已废弃。
 
 ---
 
 ## 6. 包结构总览
 
 新增代码收敛在 `com.esmile.auth`，与既有 `shop` 等包并列；主类追加 `@ConfigurationPropertiesScan`。
+
+**用户体系复用 shop（Q8，2026-11-28 提前落地）**：`UserEntity`（含 password/enabled/phone/id_card）、`UserRepository`、`AppRole`、种子 `DataInitializer`、`PasswordEncoderConfig` 均留在 `com.esmile.shop`，auth 包不复制、不搬移，只做桥接。
 
 ```
 com.esmile.auth/
@@ -184,11 +188,13 @@ com.esmile.auth/
 ├── controller/dto/  LoginRequest · TokenResponse · UserInfo
 ├── filter/    JwtAuthenticationFilter    # spring-security.md §4
 ├── handler/   RestAuthenticationEntryPoint · RestAccessDeniedHandler   # spring-security.md §8
-├── model/     LoginUser · AppRole        # jpa.md §3（映射来源）
+│             AuthExceptionHandler        # auth 专属 @RestControllerAdvice（不扩 shop advice 包范围）
+├── model/     LoginUser · AccessClaims   # LoginUser 映射来源 jpa.md §3
 ├── service/   AuthService · TokenService(jwt.md §2)
 │             TokenBlacklistService · CaffeineTokenBlacklist(jwt.md §3)
-├── user/      UserEntity · UserRepository · DatabaseUserDetailsService · DataInitializer(jpa.md §1–4)
-└── support/   AuthContext(spring-security.md §7) · ApiError · AuthErrorAttributes
+├── user/      DatabaseUserDetailsService # 桥接 shop.UserRepository，jpa.md §3
+└── support/   AuthContext(spring-security.md §7) · AuthErrorCode · AuthApiException
+               AuthErrorAttributes · AuthErrorResponseWriter
 ```
 
 **分层原则**：只有 `TokenService` 直接依赖 jjwt；黑名单只经 `TokenBlacklistService` 接口；用户只经 `UserDetailsService`/`UserRepository`——替换任何底层实现只动对应一个类。
@@ -281,15 +287,18 @@ jwt:
 
 ---
 
-## 11. 实施步骤
+## 11. 实施步骤（执行清单 · 2026-12-07）
 
-| 里程碑 | 内容 | 验证方式 |
-|---|---|---|
-| M1 依赖与配置 | security / jjwt / caffeine / data-jpa / postgresql / h2(test) 依赖；JwtProperties + datasource | 启动连上 PG，配置绑定成功 |
-| M2 用户体系 | UserEntity / UserRepository / DatabaseUserDetailsService / 种子 | 登录链路查 PG 用户并 BCrypt 校验 |
-| M3 Token 与黑名单 | TokenService + CaffeineTokenBlacklist（黑名单/已用表/链撤销） | 单测：往返一致、异常映射、按剩余寿命淘汰 |
-| M4 安全链路与接口 | SecurityConfig / Filter(含黑名单) / 401·403 Handler / AuthController | curl 全链路：登录→访问→刷新→登出→旧 token 全灭 |
-| M5 全局权限与测试 | AuthContext / @PreAuthorize 演示 / 异步上下文传递 | T1–T15 全绿 |
+> **交接约定**：一次只做一块，完成停下等 review，通过后 commit 再进下一块；文档与实际不符 → 停下报告，不自行改设计。每块结束按 [README §3](README.md#3-同步路由表改了什么--必须同步哪些文档) 同步文档。
+> 环境：mvn 用绝对路径 `~/.sdkman/candidates/maven/current/bin/mvn -f boot-lab/pom.xml ...`；测试一律 H2；Bruno 只按文件夹跑，绝不跑全集合（`jvm/` 的 OOM 请求会把应用打死）；8081 临时实例用完必停。
+
+| 块 | 任务 | 新增文件 | 验证 | 停点 |
+|---|---|---|---|---|
+| **M1 依赖与配置** | pom 加 `starter-security` / jjwt 0.13.0 三件套 / `caffeine` / `spring-security-test`(test)；`JwtProperties`（绑定期校验 secret Base64 解码 ≥32 字节）；application.yml 增 `jwt:` 段；主类补 `@ConfigurationPropertiesScan`；**同块落最小 SecurityConfig（STATELESS + CSRF off + 全 permitAll），否则 starter-security 默认链会让既有测试全红**（锁紧推迟到 M4） | `auth/config/JwtProperties`、`auth/config/SecurityConfig`（临时全放行） | `mvn test` 全绿；应用启动连上 PG | review → commit |
+| **M2 用户体系** | `LoginUser`（implements UserDetails，userId 字符串化进 sub）+ `DatabaseUserDetailsService`（桥接 `shop.UserRepository`，查无抛 `UsernameNotFoundException`）；`DataInitializer` 追加 disabled 种子（enabled=false，密码同 123456，幂等） | `auth/model/LoginUser`、`auth/user/DatabaseUserDetailsService` | H2 集成测试：admin 加载角色/密码正确；disabled 账号 `isEnabled=false` | review → commit |
+| **M3 Token 与黑名单** | `TokenService`（**全模块唯一直接依赖 jjwt 的类**）+ `AccessClaims`；`TokenBlacklistService` 接口 + `CaffeineTokenBlacklist` 三张表（revokedJti / usedRefresh 按剩余寿命淘汰、userCutoff 固定 8 天、maximumSize 100_000） | `auth/model/AccessClaims`、`auth/service/TokenService`、`auth/service/TokenBlacklistService`、`auth/service/CaffeineTokenBlacklist` | 单测：往返一致、过期（负 TTL 构造不 sleep）、篡改、token_type、iss；黑名单淘汰（注入假 Ticker） | review → commit |
+| **M4 安全链路与接口** | SecurityConfig 完整版（Q9 白名单 + `anyRequest().authenticated()` + `addFilterBefore(UsernamePasswordAuthenticationFilter.class)` + `@EnableWebSecurity` + `@EnableMethodSecurity` + AuthenticationManager bean）；`JwtAuthenticationFilter`（只翻译不拦截）；两个 401/403 Handler 输出 `{code,message}`；`AuthController` 四接口 + `AuthExceptionHandler`；既有 shop 测试补 `@WithMockUser`；Bruno 新增 `auth/` 文件夹 + `environments/Lab.bru`（baseUrl=8081） | `auth/filter/JwtAuthenticationFilter`、`auth/handler/RestAuthenticationEntryPoint`、`auth/handler/RestAccessDeniedHandler`、`auth/handler/AuthExceptionHandler`、`auth/AuthController`、`auth/controller/dto/*`、`auth/support/AuthErrorCode`、`auth/support/AuthApiException`、`auth/support/AuthErrorAttributes`、`auth/support/AuthErrorResponseWriter` | `mvn test` 全绿；8081 实例 + `bruno run auth --env Lab` 全链路（登录→访问→刷新→复用检测→登出→旧 token 全灭），完事停实例 | review → commit（太大可拆 4a 链路 / 4b 接口两个 commit） |
+| **M5 全局权限与测试** | `/api/admin/dashboard` `@PreAuthorize("hasRole('ADMIN')")` 演示；`AuthContext` 工具类；异步取用户（`DelegatingSecurityContextAsyncTaskExecutor` 包装）；T1–T15 落齐 | `auth/support/AuthContext`、测试类 | T1–T15 全绿；Bruno auth 文件夹全绿；shop/jvm 行为不回退 | review → commit |
 
 ---
 
@@ -297,7 +306,7 @@ jwt:
 
 | # | 决策点 | 结论 | 备注 |
 |---|---|---|---|
-| Q1 | JWT 库 | **jjwt 0.11.5** | 生成/解析透明，适合教学仓库 |
+| Q1 | JWT 库 | **jjwt 0.13.0** | 2026-12-07 修订（原 0.11.5）；0.12+ 新 API，生成/解析透明，适合教学仓库 |
 | Q2 | 刷新策略 | **旋转 + 复用检测 + 链撤销** | Caffeine 支撑，完整方案 |
 | Q3 | 登出黑名单 | **本期就做，Caffeine 本地缓存** | 未来引入 Redis，接口已预留 |
 | Q4 | 用户数据源 | **JPA + PostgreSQL（本期引入）** | 种子账号 admin/user；测试 H2 替身 |
@@ -305,5 +314,7 @@ jwt:
 | Q6 | 错误码风格 | 大写字符串枚举 | 按推荐执行 |
 | Q7 | Refresh 头名 | `Refresh-Token` | 按推荐执行 |
 | Q8 | users 表落地时机 | **随业务骨架提前落地（2026-11-28），扩列 phone/id_card** | 脱敏切面素材；M1 直接复用，详见 shop.md |
+| Q9 | 既有接口保护范围 | **业务全锁 + 排查现场白名单**（2026-12-07） | `anyRequest().authenticated()`；白名单仅 `/api/auth/login`、`/api/auth/refresh`、`/oom/**`、`/cpu/**`、`/aop/**`、`/actuator/health`；既有 shop 测试补 `@WithMockUser` |
+| Q10 | 401/403 错误体 | **统一 `{code,message}`**（2026-12-07） | `code` 存大写错误码字符串；废弃旧五字段样例（`error`/`path`/`timestamp`/数字 code） |
 
-> 推翻 Q1–Q8 任一决策时，在本表补记新决策与日期（备选方案：oauth2-resource-server、RS256，评审时已否决）。
+> 推翻 Q1–Q10 任一决策时，在本表补记新决策与日期（备选方案：oauth2-resource-server、RS256，评审时已否决）。
