@@ -50,5 +50,24 @@
   - 同事务 persist 后再改的极端路径快照为 null，`@PreUpdate` 防御跳过；
   - orders 真实系统不物理删（@PreRemove 日志注明，演示用钩子）。
 
+### 持久化上下文四指纹（§04 实验组）· 2026-12-07
+
+- **零生产代码**：只加 `PersistenceContextTest`（4 用例），复用 OrderEntity；`generate_statistics=true` 只在测试配置开，SQL 计数用 Hibernate `Statistics`。
+- **四指纹**（各自证明一个面试考点）：
+  1. 同事务两次 `findById`：`prepareStatementCount=1` + `assertSame` 同一对象——一级缓存 = Identity Map；
+  2. 脏检查：查出来**不调 save** 只改字段，`entityUpdateCount=1`，提交后库里已是新值——"你没写 update，SQL 却发了"；
+  3. 查询前自动 flush：改完直接用 EntityManager 发 JPQL，`entityUpdateCount=1`（flush 刷的）+ `queryExecutionCount=1`，查询结果已含新值——flush mode AUTO；
+  4. detach：`em.contains=false` 后改字段，`entityUpdateCount=0`、库里不变——事务边界 = 持久化上下文生命周期。
+- **计数器选择教训**：裸 `prepareStatementCount` 被块 D 的 changelog 同事务 insert 污染（dirtyCheck 窗口 prepare=3 = select + update + **insert changelog**）——语义计数器（`entityUpdateCount` / `queryExecutionCount`）才是稳指纹。反向价值：这正好是块 D"同事务落账"活的跨块实锤。
+- **呼应**：块 C/D 测试里"reload 后 save"走的是 merge 路径（detached → 管理副本）；本组走 managed 路径（同事务查出即改，提交自动 update）——两条路径都到齐了。
+- **一级缓存扩展组（同文件 +4 用例）**：
+  5. `em.clear()` 后再 findById：`prepare=2`、`em.contains(first)=false`、两对象不同——缓存可主动清空，清空即全部脱管；
+  6. 跨事务两次 findById（repo 隐式事务）：`prepare=2`、对象不同——一级缓存跟事务走，**不是全局缓存**；
+  7. `em.persist` 后 `em.find`：`prepare=1`（只有 insert，IDENTITY 立即执行）、`isSameAs`——insert 也进缓存，find 不发 select；
+  8. 同一 JPQL 发两遍：`queryExecutionCount=2`（查询必打库，不走一级缓存）但 `isSameAs`——Identity Map 把两行装配成同一对象。
+  与 1 合起来一句话：**一级缓存 = 事务内按主键去重**——findById/em.find 查它，JPQL 不查但结果进它，clear 清它，事务关它亡。
+
+
+
 
 
