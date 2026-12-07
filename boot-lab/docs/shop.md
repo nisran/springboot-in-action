@@ -99,7 +99,7 @@ public OrderVO placeOrder(Long userId, Long productId, int quantity)
 
 `DataInitializer`（CommandLineRunner，exists 判断防重启撞 unique）：
 
-- 用户：`admin`(id=1, ROLE_ADMIN, 13800000001, 110101199001011234)、`user`(id=2, ROLE_USER, 13900000002, 110101199202022345)，密码均 123456（BCrypt）
+- 用户：`admin`(id=1, ROLE_ADMIN, 13800000001, 110101199001011234)、`user`(id=2, ROLE_USER, 13900000002, 110101199202022345)、`disabled`(id=3, ROLE_USER, enabled=false, 13700000003, 110101199303033456)，密码均 123456（BCrypt）
 - 商品：`iPhone 17 Pro`(id=1, 8999.00, 库存 100)、`机械键盘 K870`(id=2, 399.00, 库存 200)
 
 ## 5. 配置

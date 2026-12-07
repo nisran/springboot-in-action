@@ -121,6 +121,7 @@ public class DatabaseUserDetailsService implements UserDetailsService {
 - `UsernameNotFoundException` 会被 Provider 隐藏成 `BadCredentialsException`（防用户枚举）——**不**为它定义专门错误码；
 - `enabled=false` → `DisabledException` → 401 `USER_DISABLED`；
 - **刷新路径同样经过这里**：refresh 按 `sub`(userId) 重查最新角色/禁用状态——"改角色最迟下次刷新生效"的落点。
+- **实现落点（2026-12-07，M2）**：`com.esmile.auth.user.DatabaseUserDetailsService`（桥接 shop 的 `UserRepository`）；`LoginUser` 在 `com.esmile.auth.model`（record，实现 `UserDetails`）。
 
 ---
 
@@ -148,7 +149,7 @@ public class DataInitializer implements CommandLineRunner {
 }
 ```
 
-演示账号：`admin/123456`（ROLE_ADMIN）、`user/123456`（ROLE_USER），均带手机号/身份证（脱敏切面素材，见 [shop.md §4](shop.md#4-种子数据幂等)）。商品种子由同一 DataInitializer 负责（shop.md）。
+演示账号：`admin/123456`（ROLE_ADMIN）、`user/123456`（ROLE_USER），均带手机号/身份证（脱敏切面素材，见 [shop.md §4](shop.md#4-种子数据幂等)）；另种 `disabled/123456`（enabled=false，T3 禁用账号用例）。商品种子由同一 DataInitializer 负责（shop.md）。
 
 用 `CommandLineRunner` 而非 `data.sql`：密码需经 `passwordEncoder.encode`（SQL 里只能写死 hash）；且 `data.sql` 与 `ddl-auto` 执行顺序随 Boot 版本有差异（2.5+ 需 `defer-datasource-initialization=true`）——代码式种子更稳。
 

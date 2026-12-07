@@ -30,19 +30,22 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        seedUser("admin", "ROLE_ADMIN", "13800000001", "110101199001011234");
-        seedUser("user", "ROLE_USER", "13900000002", "110101199202022345");
+        seedUser("admin", "ROLE_ADMIN", "13800000001", "110101199001011234", true);
+        seedUser("user", "ROLE_USER", "13900000002", "110101199202022345", true);
+        seedUser("disabled", "ROLE_USER", "13700000003", "110101199303033456", false); // T3 禁用账号用例
         seedProduct("iPhone 17 Pro", "8999.00", 100);
         seedProduct("机械键盘 K870", "399.00", 200);
     }
 
-    private void seedUser(String username, String role, String phone, String idCard) {
+    private void seedUser(String username, String role, String phone, String idCard, boolean enabled) {
         if (userRepository.existsByUsername(username)) {
             return;
         }
-        userRepository.save(new UserEntity(username,
+        UserEntity user = new UserEntity(username,
                 passwordEncoder.encode("123456"),          // 明文只在内存，落库即摘要
-                Set.of(AppRole.valueOf(role)), phone, idCard));
+                Set.of(AppRole.valueOf(role)), phone, idCard);
+        user.setEnabled(enabled);
+        userRepository.save(user);
         log.info("种子用户已写入: {}", username);
     }
 
