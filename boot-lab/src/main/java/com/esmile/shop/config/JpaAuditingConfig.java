@@ -1,11 +1,13 @@
 package com.esmile.shop.config;
 
+import java.util.Optional;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.domain.AuditorAware;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
-
-import java.util.Optional;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 
 /**
  * @Description 开启 JPA Auditing：四注解的填值入口
@@ -16,9 +18,17 @@ import java.util.Optional;
 @EnableJpaAuditing(auditorAwareRef = "auditorProvider")
 public class JpaAuditingConfig {
 
-    /** 无认证体系暂落 "system"；Security 进场后改为 SecurityContextHolder 取当前人（08 笔记链第 09 章） */
+    /**
+     * 审计人 = 当前认证 principal（UserDetails.username）；无认证上下文 fallback "system"。
+     * 异步线程（DelegatingSecurityContext 包装的池）传播的上下文同样生效——身份仅用于审计归因。
+     */
     @Bean
     public AuditorAware<String> auditorProvider() {
-        return () -> Optional.of("system");
+        return () -> {
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            return auth != null && auth.getPrincipal() instanceof UserDetails user
+                    ? Optional.of(user.getUsername())
+                    : Optional.of("system");
+        };
     }
 }

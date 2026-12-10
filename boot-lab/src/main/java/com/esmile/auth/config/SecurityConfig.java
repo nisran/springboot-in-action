@@ -15,8 +15,10 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.task.DelegatingSecurityContextAsyncTaskExecutor;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 /**
  * 正式安全链（spring-security.md §3 + Q9）：业务全锁，只放认证端点/排查现场/health。
@@ -55,5 +57,19 @@ public class SecurityConfig {
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config)
             throws Exception {
         return config.getAuthenticationManager();
+    }
+
+    /**
+     * 异步专用执行器（spring-security.md §2）：Delegating 包装在提交时捕获调用方
+     * SecurityContext、子线程执行前恢复、执行后清除——@Async 里 AuthContext 才有值。
+     * 使用方式：@Async("eventExecutor")；不带名字的 @Async 仍走 Boot 默认执行器。
+     */
+    @Bean
+    public DelegatingSecurityContextAsyncTaskExecutor eventExecutor() {
+        ThreadPoolTaskExecutor delegate = new ThreadPoolTaskExecutor();
+        delegate.setCorePoolSize(4);
+        delegate.setThreadNamePrefix("sec-async-");
+        delegate.initialize();
+        return new DelegatingSecurityContextAsyncTaskExecutor(delegate);
     }
 }

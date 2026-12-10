@@ -253,7 +253,14 @@ jwt:
 
 ### 8.5 权限演示 `GET /api/admin/dashboard`（`@PreAuthorize("hasRole('ADMIN')")`）
 
-`ROLE_USER` → 403 `ACCESS_DENIED`；`ROLE_ADMIN` → 200。
+`ROLE_USER` → 403 `ACCESS_DENIED`；`ROLE_ADMIN` → 200，body：
+
+```json
+{ "username": "admin", "asyncUsername": "admin" }
+```
+
+`username` = `AuthContext.requireCurrentUser()` 同步取值；`asyncUsername` = `@Async("eventExecutor")`
+（`DelegatingSecurityContextAsyncTaskExecutor` 传播上下文）在异步线程取值。匿名 → 401 `UNAUTHORIZED`。
 
 ---
 

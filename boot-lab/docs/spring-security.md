@@ -30,17 +30,22 @@ AuthenticationManager（实现为 ProviderManager）
 ## 2. SecurityContext 与异步
 
 - `SecurityContextHolder` 默认 ThreadLocal 存储：同请求内 Controller / Service / Repository 随取随用，零传参。`SecurityContextHolderFilter` 在请求结束时**强制清除**——线程池复用时不清会串号（下一请求读到上一用户身份）；
-- **`@Async` 里取不到**：异步线程池是另一批线程，ThreadLocal 不跨线程。解法——`DelegatingSecurityContextAsyncTaskExecutor` 包装（提交时捕获 Context、子线程执行前恢复、执行后清除）：
+- **`@Async` 里取不到**：异步线程池是另一批线程，ThreadLocal 不跨线程。解法——`DelegatingSecurityContextAsyncTaskExecutor` 包装（提交时捕获 Context、子线程执行前恢复、执行后清除）。已落地为 `SecurityConfig#eventExecutor`，用法 `@Async("eventExecutor")`；不带名字的 `@Async` 仍走 Boot 默认执行器（无传播）：
 
 ```java
 @Bean
-public ThreadPoolTaskExecutor eventExecutor() {
+public DelegatingSecurityContextAsyncTaskExecutor eventExecutor() {
     ThreadPoolTaskExecutor delegate = new ThreadPoolTaskExecutor();
     delegate.setCorePoolSize(4);
+    delegate.setThreadNamePrefix("sec-async-");
     delegate.initialize();
     return new DelegatingSecurityContextAsyncTaskExecutor(delegate);  // ← 包装
 }
 ```
+
+> ⚠️ Security 7 包名：该类已从 `org.springframework.security.concurrent` **挪到 `org.springframework.security.task`**（同批还有 `DelegatingSecurityContextTaskExecutor`），旧 import 编译不过。
+
+- **快照语义与红线（MUST）**：传播捕获的是提交那一刻 Context 的**对象引用**——请求结束后池线程仍可用（清的是各线程槽位，对象由任务持有），且**不可撤销**（登出/链撤销只作废 token 的未来使用，快照里没有 token）。因此异步线程里的用户身份**仅用于审计归因/日志，禁止参与授权判断**（拿过期快照做权限检查 = 安全洞）。落点：`pointsExecutor`（审计归属下单用户）+ `auditorProvider`（`JpaAuditingConfig`，读不到 fallback `"system"`）。
 
 ---
 
@@ -216,15 +221,15 @@ public UserInfo me(@AuthenticationPrincipal LoginUser user) {
     return new UserInfo(user.getUserId(), user.getUsername(), user.getRoles());
 }
 
-// ② 任意代码位置（Service/异步）：AuthContext 工具类
+// ② 任意代码位置（Service/异步）：AuthContext 工具类（实现见 auth/support/AuthContext）
 public final class AuthContext {
-    public static LoginUser currentUser() {                    // 未认证 → null
+    public static LoginUser currentUser() {                    // 未认证或 principal 非 LoginUser（匿名）→ null
         var auth = SecurityContextHolder.getContext().getAuthentication();
         return (auth != null && auth.getPrincipal() instanceof LoginUser u) ? u : null;
     }
     public static LoginUser requireCurrentUser() {             // 未认证 → 直接 401
         LoginUser u = currentUser();
-        if (u == null) throw new AuthApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "未认证");
+        if (u == null) throw new AuthApiException(HttpStatus.UNAUTHORIZED, AuthErrorCode.UNAUTHORIZED);
         return u;
     }
     public static boolean hasRole(String role) {               // 内部补 ROLE_ 前缀

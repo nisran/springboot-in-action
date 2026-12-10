@@ -36,6 +36,8 @@
 - **Boot 4 无 starter-aop**：`org.aspectj:aspectjweaver` 直接依赖，scope 必须 compile（runtime 会把 AspectJ API 挡在编译类路径外）；AopAutoConfiguration 仍在 spring-boot-autoconfigure。
 - **Boot 4 升级史坑**（原 agent.md 内容救回）：Security 7 的 pattern 必须 `/` 开头；Batch 6 包名大挪移 + JobOperator；starter-batch 不带 jdbc；R2DBC 表名要加引号；MockMvc 测试注解换新包（`org.springframework.boot.webmvc.test.autoconfigure`）；Jackson 3 包名 `tools.jackson`；JDK 23+ 编译需 `<proc>full</proc>`（否则 lombok 全项目"找不到符号"）。
 - **Boot 4 安全测试独立 starter**：`@WithMockUser` + MockMvc 的安全上下文自动配置不再随 `starter-test`，必须单独加 `spring-boot-starter-security-test`（test scope）；只加裸 `spring-security-test` 会 401。
+- **Security 7 异步包装类挪包**：`DelegatingSecurityContextAsyncTaskExecutor` 从 `org.springframework.security.concurrent` 搬到 `org.springframework.security.task`（同批 `DelegatingSecurityContextTaskExecutor` 等），旧 import 编译不过。
+- **自定义任意 Executor bean → Boot 默认 `applicationTaskExecutor` 退避**（`@ConditionalOnMissingBean(Executor.class)`）：裸 `@Async` 解析降级——多 bean 歧义 + 无 `taskExecutor` 名 → 兜底 `SimpleAsyncTaskExecutor`（每任务新线程，无池化）。实证：M5 加 `eventExecutor` 后积分监听线程从 `task-N` 变 `cTaskExecutor-N`。裸 `@Async` 一律点名执行器（如 `@Async("pointsExecutor")`）。
 - **测试 yml 整体覆盖主配置**：`src/test/resources/application.yml` 与主配置同名时测试类路径优先、**整份替换**（不是合并），主 yml 的 `jwt:` 等自定义段必须在测试 yml 再写一遍。
 - **搬包/删类后必须 `mvn clean`**：增量编译不删源码已搬走的孤儿 .class，会报 ConflictingBeanDefinitionException 全测试挂；IDEA 对应动作是 Rebuild Project。
 - **Bruno**：只能在集合根（`boot-lab/bruno`）跑、且按文件夹跑（`run shop --env Local`）——**绝不能跑全集合**，`jvm/` 的 OOM 请求会把应用打到挂住；`res.getBody()` 对 JSON 返回**已解析对象**，断言按字段取；测试块名是 `tests` 不是 `test`（写错→解析失败只显示 File Info）；新增端点同步加 .bru，别另起 curl/Postman。**JWT 上线后**：先跑 `auth/1-登录`（脚本把双 token 存进环境变量），再跑 shop/actuator；这两个文件夹的请求已引用 `{{accessToken}}`。

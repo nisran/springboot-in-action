@@ -58,6 +58,11 @@ public class AuthService {
                     Instant.now().truncatedTo(ChronoUnit.SECONDS));
             throw new AuthApiException(HttpStatus.UNAUTHORIZED, AuthErrorCode.REFRESH_REUSE_DETECTED);
         }
+        if (blacklist.revokedBefore(claims.userId(), claims.issuedAt())) {
+            // 链撤销后签发于 cutoff 之前的 RT 同样拦下：否则攻击者用撤销前偷到的 RT
+            // 刷新即换出 iat>cutoff 的全新令牌对，整链撤销被绕过（复用检测须在其前，警报优先）
+            throw new AuthApiException(HttpStatus.UNAUTHORIZED, AuthErrorCode.REFRESH_INVALID);
+        }
         blacklist.markRefreshUsed(claims.jti(), claims.expiresAt());
         return issueTokens(reloadForRefresh(claims));
     }

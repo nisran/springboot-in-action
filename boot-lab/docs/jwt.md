@@ -160,7 +160,7 @@ public AccessClaims parseAccessToken(String token) {
 
 - **旋转**：每次刷新同时签发新 AT + 新 RT（TTL 重置完整 7 天）——RT 单次使用，价值随使用即刻转移给下一代；
 - **复用检测**：正常客户端只保存最新一代；**旧 RT 再现 = 盗用信号**（备份/泄露/中间人才会让旧 token 复活）；
-- **链撤销**：检测到复用时登记用户级截止时刻 `userCutoff[userId] = now`，此后该用户所有 `iat < now` 的 token 一律拒绝——攻击者与正常用户手里的 token 全部作废，强制重新登录。宁错杀一次登录，不放过一条被盗链。
+- **链撤销**：检测到复用时登记用户级截止时刻 `userCutoff[userId] = now`，此后该用户所有 `iat < now` 的 token 一律拒绝（Filter 每请求查 `revokedBefore`；**刷新链路同样拦截**——签发于 cutoff 之前的 RT 再刷新直接拒绝，否则旧 RT 刷新一次即换出 `iat > cutoff` 的全新令牌对，整链撤销被绕过）——攻击者与正常用户手里的 token 全部作废，强制重新登录。宁错杀一次登录，不放过一条被盗链。
 
 ### 3.3 黑名单三类记录（PG 落库）
 
@@ -168,7 +168,7 @@ public AccessClaims parseAccessToken(String token) {
 |---|---|---|---|---|
 | ① 登出吊销 | `token_blacklist` 行（id = `jti#REVOKED`） | `expires_at` = token 过期时刻 | logout | Filter 每请求 |
 | ② 已用 RT | `token_blacklist` 行（id = `jti#USED_REFRESH`） | 同上 | refresh（首次使用） | refresh（复用检测） |
-| ③ 用户级链撤销 | `users.tokens_valid_after` 列 | 永久（token 纪元） | refresh（检测到复用） | Filter 每请求 |
+| ③ 用户级链撤销 | `users.tokens_valid_after` 列 | 永久（token 纪元） | refresh（检测到复用） | Filter 每请求 + refresh（cutoff 拦截） |
 
 - **为什么落 PG（Q3，2026-12-08 修订）**：Caffeine 是 JVM 内存态，重启即丢——已登出的 RT 会复活最长 7 天，登出与链撤销语义整个塌掉；黑名单只有单一消费方，不值得为此引入 Redis。PG 已在跑，重启不丢、多实例天然共享；
 - **主键 = `jti + "#" + kind`**：logout 时同一个 RT 要同时写 ① 与 ② 两行，只用 jti 做主键会冲突；

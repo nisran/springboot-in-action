@@ -27,3 +27,6 @@ hs_err_pid*
 # 功能块停车区：逐块 review 后搬回原位提交（见 AGENTS.md 协作方式）
 .blocks/
 
+# AI 工具本地目录（会话 plan 等）
+.zcode/
+

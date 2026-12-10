@@ -1,0 +1,32 @@
+meta {
+  name: 权限演示
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/admin/dashboard
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+docs {
+  承接 1-登录（admin token）：@PreAuthorize("hasRole('ADMIN')") 放行 ADMIN → 200；
+  body 的 username / asyncUsername 分别来自 AuthContext 同步取值与
+  eventExecutor（DelegatingSecurityContext 包装）异步线程取值。
+  若登录的是 user（ROLE_USER）→ 403 ACCESS_DENIED；
+  不带 token → 401 UNAUTHORIZED（EntryPoint）。
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("同步与异步取到的都是 admin", function() {
+    expect(res.getBody().username).to.equal("admin");
+    expect(res.getBody().asyncUsername).to.equal("admin");
+  });
+}

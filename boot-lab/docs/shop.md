@@ -118,7 +118,7 @@ PG 连接 / ddl-auto / OSIV：见 [jpa.md §5](jpa.md#5-配置详解)，本模�
 8. users 表结构改动 → 同步 [jpa.md](jpa.md)（路由表）；
 9. 积分规则：1 元 = 1 分（`totalAmount` 向下取整）；`point_records.order_id` 唯一键是幂等底线，禁止去掉；
 10. 积分余额用原子 `UPDATE users SET points = points + ?`，禁止"读出来再 set"；
-11. 积分发放必须 `@TransactionalEventListener(AFTER_COMMIT)` + `@Async`（启动类 `@EnableAsync`）；回滚不触发，异步失败不回滚订单（记日志/补偿），禁止改回事务内同步发分。
+11. 积分发放必须 `@TransactionalEventListener(AFTER_COMMIT)` + `@Async("pointsExecutor")`（启动类 `@EnableAsync`，专用池见 `shop/config/PointsAsyncConfig`：core 2/max 4/队列 200/CallerRuns，已包 DelegatingSecurityContext → 积分审计归属下单用户，身份仅审计）；回滚不触发，异步失败不回滚订单（记日志/补偿），禁止改回事务内同步发分。
 
 ## 7. 改动同步提醒
 
