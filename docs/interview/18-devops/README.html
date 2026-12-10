@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>18 · DevOps 与云原生 — Java 后端面试知识地图</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .chapters{list-style:none;padding:0;margin:16px 0}
+  .chapters li{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;margin:8px 0}
+  .chapters .ch-no{display:inline-block;min-width:46px;font-weight:700;color:var(--primary)}
+  .chapters .ch-title{font-weight:600}
+  .chapters .ch-desc{color:var(--muted);font-size:14px;margin-top:2px}
+  .tag{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+  .tag.plan{background:var(--amber-soft);color:var(--amber)}
+  .tag.exist{background:var(--green-soft);color:var(--green)}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="../README.html">⬅ Java 面试知识地图</a></div>
+  <a href="#why">板块定位</a>
+  <a href="#sources">资料来源</a>
+  <a href="#toc">章节目录</a>
+  <a href="#splits">与其他板块分工</a>
+  <a href="#checklist">面试自查清单</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">相邻板块</div>
+  <a href="../17-business/README.html">← 17 业务领域知识</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>18 · DevOps 与云原生</h1>
+    <div class="sub">Docker · Kubernetes · CI/CD · 可观测性 —— 7 年后端绕不开的"我怎么把服务发布到生产、怎么让它活着"的那一环</div>
+    <div class="meta">
+      <span>8 章：理念 → Docker → K8s → 流水线 → 可观测性</span>
+      <span>蓝本：无（自建目录 · 对标高级后端 JD 与面经）</span>
+      <span class="tag exist">✅ 8 章内容已写完</span>
+    </div>
+  </div>
+</header>
+
+<section id="why">
+  <h2><span class="no">01</span>板块定位：为什么 Java 后端要会 DevOps</h2>
+  <ul>
+    <li><strong>面试真实性越来越高</strong>：云原生时代没有"我只写代码"。高级岗面试常问"你们的发布流程是什么样的""滚动发布怎么保证不断流量""Pod 频繁重启怎么排查"——答不出部署链路，"7 年经验"的可信度直接打折。</li>
+    <li><strong>它是许多已有板块的"最后一公里"</strong>：02-concurrency/06 讲了线程池怎么优雅关闭，但真正触发关闭的是 K8s 的 SIGTERM；08-HLD 讲了部署策略选型，但落地靠 maxSurge 和金丝雀发布；03-jvm 讲了内存，但容器里 JVM 看到的内存是 cgroup 限制——本板块把这些链条接完。</li>
+    <li><strong>考察形式</strong>：社招高级岗一般不出 DevOps 专场算法题，而是<strong>项目深挖型追问</strong>（你怎么打包、怎么发布、怎么排查线上问题）+ 少量概念题（容器和虚拟机的区别、Deployment 和 Pod 的关系）。所以每章都按"概念 → 落地 → 事故排查"三层组织。</li>
+    <li><strong>深度预期分层</strong>：不需要会写 K8s Operator，但要知道架构组件和调谐循环；不需要运维 Prometheus 集群，但要看得懂自己的 RED 指标。按 JD 权重取舍：一般公司 01/02/05/06 章 + 07 章概念即可；云原生重度公司（字节/阿里云原生团队等）04/08 也要扎实。</li>
+  </ul>
+  <div class="box note">
+    <p>本板块 2026-11-10 新建，<strong>无 AlgoMaster 蓝本</strong>（其 21 门课程不含 Docker/K8s），章节目录自建：对标高级 Java 后端 JD 高频要求（"熟悉 Docker/K8s""了解 CI/CD""有云原生经验"）与牛客面经真题，来源见下节。</p>
+  </div>
+</section>
+
+<section id="sources">
+  <h2><span class="no">02</span>资料来源（写内容时按此取材）</h2>
+  <table>
+    <thead><tr><th>来源</th><th>类型</th><th>用它补什么</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://docs.docker.com/">Docker 官方文档</a></td><td>官方 Docs</td><td><strong>Docker 主场</strong>：Dockerfile 指令语义、镜像分层/存储驱动、网络模式、多阶段构建的权威口径（02/03 章）</td></tr>
+      <tr><td><a href="https://kubernetes.io/zh-cn/docs/home/">Kubernetes 官方中文文档</a></td><td>官方 Docs</td><td><strong>K8s 主场</strong>：架构与组件、各资源对象概念、探针/Pod 生命周期、调度与排障（04/05/06 章）——概念口径一律以它为准</td></tr>
+      <tr><td><a href="https://sre.google/books/">Google SRE 系列书</a></td><td>免费在线书</td><td>可观测性、告警哲学、SLO/错误预算的出处（08 章口径 + 01 章文化层）</td></tr>
+      <tr><td><a href="https://dora.dev/">DORA（DevOps 研究与评估）</a></td><td>研究报告</td><td>四项关键指标、高效能团队的量化口径（01 章）；State of DevOps 报告结论</td></tr>
+      <tr><td><a href="https://12factor.net/zh_cn/">十二要素应用（12-Factor）</a></td><td>方法论</td><td>配置与代码分离、无状态进程、日志当事件流——DevOps 面试的高频"理论骨架"</td></tr>
+      <tr><td><a href="https://argo-rollouts.readthedocs.io/">Argo Rollouts</a> / <a href="https://argo-cd.readthedocs.io/">Argo CD</a></td><td>官方 Docs</td><td>金丝雀发布与 GitOps 的落地实现（07 章）</td></tr>
+      <tr><td><a href="https://prometheus.io/docs/">Prometheus</a> / <a href="https://grafana.com/docs/">Grafana</a> / <a href="https://micrometer.io/">Micrometer</a></td><td>官方 Docs</td><td>可观测性落地三件套（08 章）：指标模型、PromQL、Java 侧埋点</td></tr>
+      <tr><td><a href="https://man7.org/linux/man-pages/man7/namespaces.7.html">namespaces(7)</a> / <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">cgroup v2 内核文档</a></td><td>Linux 手册 / 内核文档</td><td>容器底层机制的权威依据（03 章；内核机制深挖主场在 <a href="../12-os/README.html">12-os/11</a>）</td></tr>
+      <tr><td>牛客面经 + 模型知识</td><td>面试经验帖</td><td>真题收口（"你们怎么发布""Pod 一直重启怎么办"）与概念兜底</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="toc">
+  <h2><span class="no">03</span>章节目录</h2>
+  <ul class="chapters">
+    <li><span class="ch-no">01</span><a class="ch-title" href="01-DevOps与CI-CD理念.html">DevOps 与 CI/CD 理念</a><div class="ch-desc">DevOps 三层（文化·实践·工具）/ CI·持续交付·持续部署三段 ⭐ / 流水线解剖与质量门禁 / Git 工作流三流派 ⭐ / 语义化版本与制品管理 / 12-Factor / DORA 四指标 ⭐</div></li>
+    <li><span class="ch-no">02</span><a class="ch-title" href="02-Docker核心.html">Docker 核心：镜像与容器</a> ⭐<div class="ch-desc">镜像/容器/仓库三概念 ⭐ / Dockerfile 指令与层缓存 ⭐ / CMD vs ENTRYPOINT ⭐⭐ / 多阶段构建 ⭐ / 镜像瘦身 / 数据卷 / 网络模式 / Compose 速览</div></li>
+    <li><span class="ch-no">03</span><a class="ch-title" href="03-Docker底层原理.html">Docker 底层原理</a> ⭐<div class="ch-desc">容器本质是受限进程 ⭐⭐ / Namespace 六种（内核深挖在 12-os）/ Cgroups 资源限制 ⭐ / overlay2 联合文件系统与写时复制 ⭐ / OCI 与 containerd·runc ⭐ / docker run 全链路 / 容器里 JVM 的坑</div></li>
+    <li><span class="ch-no">04</span><a class="ch-title" href="04-K8s架构与组件.html">K8s 架构与组件</a> ⭐<div class="ch-desc">为什么需要编排 / 控制面四组件（API Server·etcd·Scheduler·Controller Manager）⭐⭐ / 节点三组件（kubelet·kube-proxy·容器运行时）/ 声明式 API 与调谐循环 ⭐⭐ / List-Watch 与 Informer ⭐ / kubectl apply 之后发生了什么</div></li>
+    <li><span class="ch-no">05</span><a class="ch-title" href="05-K8s核心对象.html">K8s 核心资源对象</a> ⭐⭐<div class="ch-desc">Pod（为什么最小单位是 Pod）/ Deployment→ReplicaSet→Pod ⭐ / Service 四类型与 Service 发现 ⭐⭐ / Ingress / ConfigMap·Secret ⭐ / StatefulSet·DaemonSet·Job / HPA ⭐ / 完整 YAML 逐行精读</div></li>
+    <li><span class="ch-no">06</span><a class="ch-title" href="06-K8s生产实践.html">K8s 生产实践</a> ⭐⭐<div class="ch-desc">三种探针 ⭐⭐ / requests·limits 与 QoS ⭐⭐ / OOMKilled 与 CPU 节流 / <strong>优雅停机全链路（preStop→SIGTERM→PID 1→宽限期，联动线程池优雅关闭）⭐⭐</strong> / JVM 容器感知 / 日志采集 / kubectl 排障套路与 Pod 异常状态表 ⭐ / 三则事故复盘</div></li>
+    <li><span class="ch-no">07</span><a class="ch-title" href="07-CICD流水线与部署策略.html">CI/CD 流水线与部署策略</a> ⭐<div class="ch-desc">流水线解剖 / Jenkins·GitLab CI·GitHub Actions 选型 / 构建缓存与镜像 tag 策略 / 质量门禁 / 滚动·蓝绿·金丝雀在 K8s 的落地 ⭐⭐（选型权衡在 08-HLD/16）/ 回滚的真相 / GitOps 与 Argo CD ⭐</div></li>
+    <li><span class="ch-no">08</span><a class="ch-title" href="08-可观测性.html">可观测性：指标·日志·告警</a> ⭐<div class="ch-desc">三支柱 / Prometheus 架构与 pull 模型 ⭐ / PromQL 常用（P99）/ USE·RED 指标方法论 ⭐ / Java 侧 Micrometer·Actuator 落地 / Grafana / ELK vs Loki / 告警分级与疲劳 / SLO 错误预算速览（概念主场计划 08-HLD/17，待写）</div></li>
+  </ul>
+  <div class="box tip">
+    <p><strong>复习优先级</strong>（时间紧时）：06（生产实践，事故题主场）&gt; 05 &gt; 02（Docker）&gt; 07（流水线，能讲清自己项目怎么发布的程度）&gt; 04 &gt; 03 &gt; 08 &gt; 01。06 章的优雅停机链路与 02-concurrency/06 线程池关闭互为表里，建议连着读。</p>
+  </div>
+</section>
+
+<section id="splits">
+  <h2><span class="no">04</span>与其他板块分工（去重约定）</h2>
+  <table>
+    <thead><tr><th>主题</th><th>主页（讲透）</th><th>本板块怎么处理</th></tr></thead>
+    <tbody>
+      <tr><td>Namespace / Cgroup 内核机制、容器 vs 虚拟机的 OS 层论述</td><td><a href="../12-os/README.html">12-os/11 容器原理</a></td><td>18/03 只讲 Docker/OCI 怎么<strong>组装</strong>它们（工程视角），内核细节互链</td></tr>
+      <tr><td>容器里 JVM 看到几个 CPU / 多少内存</td><td>本板块 18/06</td><td>12-os/11 讲 cgroup 机制本身，本板块讲 JVM 感知与参数实践</td></tr>
+      <tr><td>部署策略<strong>选型与权衡</strong>（系统设计视角）</td><td><a href="../08-HLD/README.html">08-HLD/16 部署模式</a></td><td>18/07 讲<strong>落地实现</strong>：maxSurge/maxUnavailable、蓝绿切换、Argo Rollouts 金丝雀</td></tr>
+      <tr><td>可观测性三支柱概念、分布式追踪设计</td><td><a href="../08-HLD/README.html">08-HLD/17 可观测性（待写）</a></td><td>18/08 讲<strong>落地</strong>：Prometheus/PromQL/Micrometer/ELK 选型与告警工程</td></tr>
+      <tr><td>Docker / Kubernetes / Prometheus 技术深挖条目</td><td>本板块（18/02·03、04·05·06、08）</td><td><a href="../08-HLD/README.html">08-HLD/20 技术深挖</a>对应条目挂指针到本板块</td></tr>
+      <tr><td>K8s Service vs 注册中心取舍（Nacos 还要不要）</td><td><a href="../04-spring/06-SpringCloud.html">04-spring/06 §07</a></td><td>18/05 Service 对象处回链，不重复展开</td></tr>
+      <tr><td>优雅关闭：JVM 侧（shutdown 钩子、线程池 drain）</td><td><a href="../02-concurrency/06-线程池.html">02-concurrency/06 §12</a></td><td>18/06 讲 K8s 侧链路（SIGTERM/PID 1/宽限期/endpoint 摘除），两页互为上下篇</td></tr>
+      <tr><td>JVM 内存结构与 OOM 排查</td><td><a href="../03-jvm/README.html">03-jvm</a></td><td>18/06 只讲"容器限制 × JVM 堆"的交集部分</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="checklist">
+  <h2><span class="no">05</span>面试自查清单（高频 Top 12）</h2>
+  <ol>
+    <li>镜像和容器的关系？容器和虚拟机的区别？⭐</li>
+    <li>Dockerfile 里 CMD 和 ENTRYPOINT 的区别？为什么推荐 exec 格式？⭐</li>
+    <li>镜像分层是怎么回事？怎么利用层缓存加速构建？⭐</li>
+    <li>namespace 和 cgroups 分别解决什么问题？⭐</li>
+    <li>K8s 控制面有哪几个组件？各自职责？⭐⭐</li>
+    <li>Deployment、ReplicaSet、Pod 三者关系？滚动更新是怎么发生的？⭐⭐</li>
+    <li>Service 有哪几种类型？ClusterIP 背后 kube-proxy 做了什么？⭐</li>
+    <li>liveness 和 readiness 探针的区别？各配错了会出什么事故？⭐⭐</li>
+    <li>requests 和 limits 的区别？QoS 三级怎么划分？⭐⭐</li>
+    <li>滚动发布时怎么保证流量不断？（preStop / 宽限期 / endpoint 摘除时序）⭐⭐</li>
+    <li>Pod 状态 CrashLoopBackOff / Pending / OOMKilled 分别先查什么？⭐</li>
+    <li>介绍一下你们的发布流程：从代码合并到生产，经过哪些环节、怎么回滚？⭐</li>
+  </ol>
+</section>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · 18 DevOps 与云原生</footer>
+</div></main>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0px -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+</script>
+</body>
+</html>

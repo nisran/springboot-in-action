@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>04 · Spring 与框架生态 — Java 后端面试知识地图</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .chapters{list-style:none;padding:0;margin:16px 0}
+  .chapters li{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;margin:8px 0}
+  .chapters .ch-no{display:inline-block;min-width:46px;font-weight:700;color:var(--primary)}
+  .chapters .ch-title{font-weight:600}
+  .chapters .ch-desc{color:var(--muted);font-size:14px;margin-top:2px}
+  .tag{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+  .tag.plan{background:var(--amber-soft);color:var(--amber)}
+  .tag.exist{background:var(--green-soft);color:var(--green)}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="../README.html">⬅ Java 面试知识地图</a></div>
+  <a href="#toc">章节目录</a>
+  <a href="#checklist">面试自查清单</a>
+  <a href="#sources">三 资料来源（四源）</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">相邻板块</div>
+  <a href="../03-jvm/README.html">← 03 JVM 与内存模型</a>
+  <a href="../05-dsa/README.html">05 数据结构与算法 →</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>04 · Spring 与框架生态</h1>
+    <div class="sub">IoC · AOP · 事务 · Boot 自动装配 · Cloud 组件族</div>
+    <div class="meta">
+      <span>已有笔记：Java/Spring.md ✅ 全量并入（JPA、Security 单列两专章）</span>
+      <span class="tag exist">✅ 9 章内容已写完（2026-10-21）</span>
+      <span class="tag exist">四源交叉生成 ✅ JavaGuide + pdai + 官网</span>
+    </div>
+  </div>
+</header>
+
+<div class="box note">
+  <p><strong>关联</strong>：动态代理基础在 <a href="../01-java/README.html">01-java/12 注解与反射</a>；微服务组件的分布式原理在 <a href="../10-microservices/README.html">10-microservices</a>；本板块聚焦 Spring 自己怎么实现。</p>
+</div>
+
+<section id="toc">
+  <h2><span class="no">01</span>章节目录</h2>
+  <ul class="chapters">
+    <li><span class="ch-no">01</span><a class="ch-title" href="01-IoC与Bean.html">IoC 容器与 Bean</a> ⭐<div class="ch-desc">IoC/DI 概念 / BeanFactory vs ApplicationContext / Bean 生命周期 ⭐ / 作用域 / <strong>三级缓存解决循环依赖 ⭐⭐</strong></div></li>
+    <li><span class="ch-no">02</span><a class="ch-title" href="02-AOP.html">AOP 原理</a> ⭐<div class="ch-desc">JDK vs CGLIB 动态代理 ⭐ / 切面术语 / 五种通知 / AOP 失效场景 ⭐（自调用、private、final）/ 实战：日志、限流、脱敏</div></li>
+    <li><span class="ch-no">03</span><a class="ch-title" href="03-事务.html">Spring 事务</a> ⭐⭐<div class="ch-desc">传播行为七种 ⭐ / 隔离级别 / <strong>失效场景 ⭐⭐</strong>（自调用、非 public、异常被吞、多线程）/ 编程式 vs 声明式</div></li>
+    <li><span class="ch-no">04</span><a class="ch-title" href="04-SpringBoot.html">Spring Boot</a> ⭐<div class="ch-desc">自动装配原理 ⭐（@EnableAutoConfiguration、spring.factories → imports）/ @SpringBootApplication 做了什么 / 启动流程 / starter 机制 / 自定义 starter / 配置优先级</div></li>
+    <li><span class="ch-no">05</span><a class="ch-title" href="05-SpringMVC.html">Spring MVC</a><div class="ch-desc">DispatcherServlet 请求流程 ⭐ / HandlerMapping / 拦截器 vs 过滤器 / 参数绑定与校验 / 全局异常处理</div></li>
+    <li><span class="ch-no">06</span><a class="ch-title" href="06-SpringCloud.html">Spring Cloud 组件族</a><div class="ch-desc">注册中心（Nacos）⭐ / 配置中心 / 网关（Gateway）⭐ / 熔断限流（Sentinel）⭐ / OpenFeign / 与 Kubernetes 服务发现的关系</div></li>
+    <li><span class="ch-no">07</span><a class="ch-title" href="07-高频面试题.html">高频面试题串讲</a><div class="ch-desc">按公司面经整理的 Spring 全家桶问题清单与答法 + Spring 中的设计模式 ⭐</div></li>
+    <li><span class="ch-no">08</span><a class="ch-title" href="08-SpringData与JPA.html">Spring Data 与 JPA</a><div class="ch-desc">Repository 体系与方法名派生 ⭐ / @Query / Auditing 与实体回调 / EntityManager 与四种状态 ⭐ / @Version 乐观锁 / JPA vs MyBatis ⭐（笔记全量并入）</div></li>
+    <li><span class="ch-no">09</span><a class="ch-title" href="09-SpringSecurity.html">Spring Security</a><div class="ch-desc">Filter 链 ⭐ / 5.7+ 新写法 / 认证流程 / URL 级 + 方法级授权 ⭐ / JWT 集成 / OAuth2 资源服务器 / 异步上下文传播（笔记全量并入）</div></li>
+  </ul>
+</section>
+
+<section id="checklist">
+  <h2><span class="no">02</span>面试自查清单（高频 Top 8）</h2>
+  <ol>
+    <li>Bean 的生命周期？BeanPostProcessor 在哪一步介入？</li>
+    <li>三级缓存怎么解决循环依赖？构造器注入为什么解决不了？</li>
+    <li>@Transactional 什么时候失效？（至少说 4 种）</li>
+    <li>Spring Boot 自动装配原理？</li>
+    <li>JDK 动态代理和 CGLIB 的区别？Spring 怎么选？</li>
+    <li>Spring MVC 一个请求的完整处理流程？</li>
+    <li>Nacos 注册与配置的原理？AP 还是 CP？</li>
+    <li>Sentinel 的限流算法与滑动窗口实现？</li>
+  </ol>
+</section>
+
+<section id="sources">
+  <h2><span class="no">03</span>资料来源 —— 四源交叉</h2>
+  <p>本板块 9 章为 2026-10-21 <strong>四源交叉一次生成</strong>：蓝本定覆盖面、②定面试口径、③定源码深度、<strong>④官网定权威口径与最新版本行为</strong>（Spring Framework 6 / Boot 3），既有笔记 Spring.md（536 行）全量并入——其中 JPA 与 Security 两块大内容单列为 08/09 专章。</p>
+  <table>
+    <thead><tr><th>来源</th><th>角色</th><th>入口</th></tr></thead>
+    <tbody>
+      <tr><td>① AlgoMaster + 面试通行考点</td><td>蓝本 · 覆盖面</td><td>Spring 全家桶通行考点</td></tr>
+      <tr><td><strong>② JavaGuide Spring 专题</strong></td><td>面试口径 · 问法与答法</td><td><a href="https://javaguide.cn/system-design/framework/spring">javaguide.cn/system-design/framework/spring</a>（常见题总结 / IoC&amp;AOP 详解 / SpringBoot 常见题 / 设计模式总结）</td></tr>
+      <tr><td><strong>③ pdai.tech Spring 系列</strong></td><td>源码深度（IoC / AOP / MVC 源码分析）</td><td><a href="https://pdai.tech/md/spring/spring.html">pdai.tech/md/spring/spring.html</a></td></tr>
+      <tr><td><strong>④ Spring 官网 / 官方文档</strong> ⭐（2026-10-21 新增）</td><td>权威口径 · 版本最新行为</td><td><a href="https://docs.spring.io/spring-framework/reference/core/beans.html">Framework 6 · IoC Container</a> · <a href="https://docs.spring.io/spring-framework/reference/index.html">Framework 6 Reference</a> · <a href="https://docs.spring.io/spring-boot/reference/index.html">Spring Boot Reference</a> · <a href="https://spring.io/projects/spring-boot">spring.io</a></td></tr>
+      <tr><td>⑤ 既有笔记</td><td>底稿（全量并入）</td><td><code>Java/Spring.md</code>（IoC/AOP/MVC/Boot/JPA/Security 六节）</td></tr>
+    </tbody>
+  </table>
+  <h3>每章取材映射</h3>
+  <table>
+    <thead><tr><th>章</th><th>②③④ 各取什么</th></tr></thead>
+    <tbody>
+      <tr><td>01 IoC 与 Bean</td><td>②常见题（生命周期/循环依赖口径）；③IoC 源码体系；④官方 IoC 文档：构造注入推荐、Boot 2.6+ 默认禁止循环依赖</td></tr>
+      <tr><td>02 AOP</td><td>②IoC&amp;AOP 详解（JDK vs CGLIB）；③AOP 源码篇；④官方 AOP 文档：代理只拦 public、Boot 2.x 默认 CGLIB</td></tr>
+      <tr><td>03 事务</td><td>②常见题（传播/失效）；④官方声明式事务：@Transactional 建议 public、默认回滚规则</td></tr>
+      <tr><td>04 Spring Boot</td><td>②SpringBoot 常见题；③Boot 系列；④官方 features：2.7 起 AutoConfiguration.imports 取代 spring.factories、Boot 3 / AOT</td></tr>
+      <tr><td>05 Spring MVC</td><td>②MVC 常见题；③MVC 源码篇；④官方 Web MVC：DispatcherServlet 流程</td></tr>
+      <tr><td>06 Spring Cloud</td><td>②微服务部分；④spring.io 项目页 + <a href="https://sca.aliyun.com/">Spring Cloud Alibaba 官网</a>（Nacos/Sentinel/Seata）</td></tr>
+      <tr><td>07 高频面试题</td><td>②Spring 常见题总结全表 + 设计模式总结（笔记 todo 补全）</td></tr>
+      <tr><td>08 Spring Data 与 JPA</td><td>④官方 Spring Data JPA Reference；笔记 JPA 节全量（含 optLock todo 补全）</td></tr>
+      <tr><td>09 Spring Security</td><td>④官方 Security Reference（5.7+ 新写法）；笔记 Security 节全量</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · 04 Spring 与框架生态</footer>
+</div></main>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0px -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>11 · 消息队列与 Kafka — Java 后端面试知识地图</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .chapters{list-style:none;padding:0;margin:16px 0}
+  .chapters li{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;margin:8px 0}
+  .chapters .ch-no{display:inline-block;min-width:46px;font-weight:700;color:var(--primary)}
+  .chapters .ch-title{font-weight:600}
+  .chapters .ch-desc{color:var(--muted);font-size:14px;margin-top:2px}
+  .tag{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+  .tag.plan{background:var(--amber-soft);color:var(--amber)}
+  .tag.exist{background:var(--green-soft);color:var(--green)}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="../README.html">⬅ Java 面试知识地图</a></div>
+  <a href="#toc">章节目录</a>
+  <a href="#checklist">面试自查清单</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">相邻板块</div>
+  <a href="../10-microservices/README.html">← 10 微服务与分布式</a>
+  <a href="../12-os/README.html">12 操作系统 →</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>11 · 消息队列与 Kafka</h1>
+    <div class="sub">分区与消费组 · ISR 与高可用 · 零拷贝 · exactly-once · 生产调优</div>
+    <div class="meta">
+      <span>蓝本：AlgoMaster Kafka · 15 节 110 章</span>
+      <span class="tag plan">📐 目录已建 · 内容待写</span>
+    </div>
+  </div>
+</header>
+
+<div class="box note">
+  <p><strong>关联与去重</strong>：零拷贝·页缓存的 OS 原理在 <a href="../12-os/README.html">12-os/06</a>，本章只讲 Kafka 怎么用；通用投递语义与 MQ 选型在 <a href="../08-HLD/README.html">08-HLD/05</a>；事件驱动架构在 <a href="../10-microservices/README.html">10-microservices/04</a>。</p>
+</div>
+
+<section id="toc">
+  <h2><span class="no">01</span>章节目录</h2>
+  <ul class="chapters">
+    <li><span class="ch-no">01</span><a class="ch-title" href="01-基础.html">Kafka 基础</a><div class="ch-desc">vs 传统 MQ ⭐ / 核心概念全景（broker·topic·partition·producer·consumer）/ 使用场景</div></li>
+    <li><span class="ch-no">02</span><a class="ch-title" href="02-Topic与分区.html">Topic 与分区</a> ⭐<div class="ch-desc">消息结构 / key 与分区路由 ⭐ / offset / 顺序保证（分区内有序）⭐ / 分区数怎么定 ⭐</div></li>
+    <li><span class="ch-no">03</span><a class="ch-title" href="03-生产者.html">生产者</a><div class="ch-desc">发送流程 / 序列化 / 自定义分区器 / 批量与 linger / acks=0/1/all ⭐ / 重试与乱序</div></li>
+    <li><span class="ch-no">04</span><a class="ch-title" href="04-消费者.html">消费者</a> ⭐⭐<div class="ch-desc">poll 循环 / 消费组与 rebalance ⭐ / 位移提交（自动 vs 手动）⭐ / 再均衡监听器</div></li>
+    <li><span class="ch-no">05</span><a class="ch-title" href="05-消费组内幕.html">消费组内幕</a><div class="ch-desc">Group Coordinator / 心跳与会话 / rebalance 触发条件 ⭐ / eager vs cooperative / 静态成员</div></li>
+    <li><span class="ch-no">06</span><a class="ch-title" href="06-Broker与高可用.html">Broker 与高可用</a> ⭐<div class="ch-desc">副本机制 / ISR ⭐ / Leader 选举（unclean 风险）/ broker 宕机恢复 / 高可用配置</div></li>
+    <li><span class="ch-no">07</span><a class="ch-title" href="07-存储内幕.html">存储内幕</a> ⭐<div class="ch-desc">commit log / 段文件与索引 / 顺序 I/O ⭐ / 页缓存与零拷贝 ⭐（OS 原理：<a href="../12-os/README.html">12/06</a>）/ 日志保留与压实 ⭐</div></li>
+    <li><span class="ch-no">08</span><a class="ch-title" href="08-投递语义.html">投递语义</a> ⭐<div class="ch-desc">at-most / at-least / exactly-once ⭐ / 幂等生产者原理 / 事务 / 幂等消费设计 ⭐</div></li>
+    <li><span class="ch-no">09</span><a class="ch-title" href="09-事件设计.html">事件与 Schema 设计</a><div class="ch-desc">key 策略 / 命令 vs 事件 / 胖瘦事件 / Avro·Protobuf / Schema Registry 与兼容演进 ⭐</div></li>
+    <li><span class="ch-no">10</span><a class="ch-title" href="10-Connect与CDC.html">Kafka Connect 与 CDC</a><div class="ch-desc">source/sink connector / Debezium / 与 Outbox 配合 ⭐ / 可靠数据管道</div></li>
+    <li><span class="ch-no">11</span><a class="ch-title" href="11-Streams.html">Kafka Streams</a><div class="ch-desc">KStream vs KTable ⭐ / 无状态与有状态算子 / 窗口聚合 / 状态存储 / EOS</div></li>
+    <li><span class="ch-no">12</span><a class="ch-title" href="12-集群与KRaft.html">集群与 KRaft</a><div class="ch-desc">为什么去 ZooKeeper ⭐ / KRaft 架构 / 控制器与元数据仲裁（Raft 原理：<a href="../08-HLD/README.html">08-HLD/12</a>）</div></li>
+    <li><span class="ch-no">13</span><a class="ch-title" href="13-安全.html">安全与多租户</a><div class="ch-desc">TLS / SASL 认证 / ACL 授权 / 配额隔离</div></li>
+    <li><span class="ch-no">14</span><a class="ch-title" href="14-生产调优.html">生产调优</a> ⭐<div class="ch-desc">吞吐 vs 延迟权衡 / 生产消费参数 / 消息积压（lag）处理 ⭐ / 容量规划 / 扩容再均衡</div></li>
+  </ul>
+</section>
+
+<section id="checklist">
+  <h2><span class="no">02</span>面试自查清单（高频 Top 10）</h2>
+  <ol>
+    <li>为什么 Kafka 这么快？（顺序写、页缓存、零拷贝、批量）⭐</li>
+    <li>消息丢失的场景与防范（生产端/broker/消费端三段论）⭐⭐</li>
+    <li>重复消费怎么办？怎么保证幂等？⭐</li>
+    <li>怎么保证消息顺序？⭐</li>
+    <li>rebalance 是什么？什么时候发生？有什么危害？⭐</li>
+    <li>ISR、HW、LEO 分别是什么？</li>
+    <li>消息积压几百万条怎么处理？⭐</li>
+    <li>exactly-once 语义怎么实现的？</li>
+    <li>分区数越多越好吗？</li>
+    <li>Kafka 事务的原理与使用场景？</li>
+  </ol>
+</section>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · 11 消息队列与 Kafka</footer>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0px -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+</script>
+</body>
+</html>

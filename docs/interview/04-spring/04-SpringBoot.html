@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 04 章 · Spring Boot — Spring 与框架生态</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  h4{font-size:16px;margin:22px 0 8px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.7;margin:14px 0}
+  pre code{background:none;color:inherit;padding:0;font-size:inherit}
+  pre .cm{color:#94a3b8}
+  pre .tok-c{color:#94a3b8;font-style:italic}
+  pre .tok-k{color:#c084fc}
+  pre .tok-t{color:#7dd3fc}
+  pre .tok-s{color:#7ee787}
+  pre .tok-n{color:#fbbf24}
+  pre .tok-a{color:#fb923c}
+  pre{position:relative}
+  pre .copy-btn{position:absolute;top:8px;right:8px;opacity:.45;transition:opacity .2s;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#cbd5e1;font-size:12px;line-height:1;padding:5px 10px;border-radius:7px;cursor:pointer;user-select:none;font-family:inherit}
+  pre:hover .copy-btn{opacity:1}
+  pre .copy-btn:active{background:rgba(255,255,255,.16)}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .qa{border-left:4px solid var(--primary)}
+  .qa ol{margin:6px 0 0}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  .pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px}
+  .pager a{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;text-decoration:none;color:var(--ink);font-size:14px}
+  .pager a:hover{border-color:var(--primary);color:var(--primary)}
+  .pager .next{text-align:right}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="README.html">⬅ 04 Spring 与框架生态</a></div>
+  <a href="#qa">面试怎么考</a>
+  <a href="#what">Boot 解决什么问题</a>
+  <a href="#auto">自动装配原理 ⭐⭐</a>
+  <a href="#run">启动流程</a>
+  <a href="#start">Starter 机制与自定义 ⭐</a>
+  <a href="#prio">配置优先级</a>
+  <a href="#boot3">Boot 3 与新特性</a>
+  <a href="#followup">高频追问与陷阱</a>
+  <a href="#checklist">自查清单</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">章节导航</div>
+  <a href="03-事务.html">⬅ 上一章：03 Spring 事务</a>
+  <a href="05-SpringMVC.html">下一章：05 Spring MVC →</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>第 04 章 · Spring Boot</h1>
+    <div class="sub">自动装配原理 · 启动流程 · Starter 机制 · 配置优先级 · Boot 3 新特性 —— "约定大于配置"到底约定了什么</div>
+    <div class="meta">
+      <span>⭐⭐ 必考：自动装配原理 · spring.factories 与 imports 的演变</span>
+      <span>蓝本：AlgoMaster + 面试通行考点</span>
+      <span class="tag exist">四源生成：JavaGuide + pdai + 官网 ✅</span>
+      <span class="tag exist">已合并：Java/Spring.md SpringBoot 节（146-160 行）✅</span>
+    </div>
+  </div>
+</header>
+
+<section id="qa">
+  <h2><span class="no">01</span>面试怎么考</h2>
+  <div class="box note qa">
+    <ol>
+      <li>Spring Boot 解决了 Spring 的什么问题？⭐（笔记四条）</li>
+      <li>自动装配的原理？@EnableAutoConfiguration 做了什么？⭐⭐</li>
+      <li>自动配置类从哪里加载？spring.factories 还是 imports 文件？⭐（2.7 后官方口径变了）</li>
+      <li>什么是条件注解？@ConditionalOnMissingBean 干嘛的？⭐</li>
+      <li>Spring Boot 的启动流程（SpringApplication.run 大致几步）？</li>
+      <li>什么是 Starter？怎么写一个自定义 Starter？⭐</li>
+      <li>配置文件的优先级？application.yml 和 bootstrap.yml 谁先加载？</li>
+      <li>@ConfigurationProperties 和 @Value 的区别？⭐</li>
+      <li>内嵌 Tomcat 是怎么启动的？能换 Undertow 吗？</li>
+      <li>Boot 3 有什么重大变化？⭐（官网口径：JDK 17、AOT、可观测）</li>
+    </ol>
+  </div>
+  <p>自动装配是 Boot 面试的<strong>单点必考</strong>——答得出"@EnableAutoConfiguration → 加载候选 → 条件过滤"是及格，能说出<strong>2.7 后 imports 文件取代 spring.factories 的官方演变</strong>就是更新过文档的人（④官网源的核心价值就在这章）。</p>
+</section>
+
+<section id="what">
+  <h2><span class="no">02</span>Boot 解决什么问题（笔记四条并入）</h2>
+  <table>
+    <tr><th>Spring 的痛点</th><th>Boot 的解法（笔记口径）</th></tr>
+    <tr><td>繁杂的 XML 配置</td><td>抛弃 XML，<strong>auto configuration + 约定大于配置</strong></td></tr>
+    <tr><td>依赖管理地狱</td><td><strong>Starter</strong>：一个依赖拉齐一族（笔记：解决版本冲突）</td></tr>
+    <tr><td>部署要外置容器</td><td><strong>内嵌 Tomcat</strong>，jar 直接启动（java -jar）</td></tr>
+    <tr><td>运维黑盒</td><td>开箱即用的 <strong>Actuator</strong> 健康检查与指标</td></tr>
+  </table>
+  <p>本质一句话：<strong>Boot 不是新框架，是 Spring 的"自动配置 + 起步依赖 + 内嵌容器"工程化打包</strong>——核心能力（IoC/AOP/事务）还是上一章那些。</p>
+</section>
+
+<section id="auto">
+  <h2><span class="no">03</span>自动装配原理 ⭐⭐（笔记三步并入 + 官网演变）</h2>
+  <pre><code>@SpringBootApplication            // 三合一：@SpringBootConfiguration + @ComponentScan
+   └─ @EnableAutoConfiguration     //  ← 自动装配的开关
+        └─ @Import(AutoConfigurationImportSelector.class)
+              │
+              ├─ 加载候选：读所有 jar 包里的自动配置清单
+              │    Spring Boot 2.6 及以前：META-INF/spring.factories
+              │      —— key = EnableAutoConfiguration，value = 配置类列表
+              │    Spring Boot 2.7+（官网口径 ⭐）：
+              │      META-INF/spring/org.springframework.boot.autoconfigure
+              │      .AutoConfiguration.imports   ← 一行一个类，取代旧机制
+              │      （3.0 起彻底移除对 spring.factories 自动装配的支持）
+              │
+              ├─ 去重 + 排序（AutoConfigureOrder / before / after）
+              │
+              └─ 条件评估（笔记原文：对每个 @Configuration 检查 @ConditionalOn...）
+                   全部条件满足 → 该配置类里的 Bean 才会创建
+                   · @ConditionalOnClass            classpath 有没有这个类
+                   · @ConditionalOnMissingBean      用户没自己配 → 我才配（默认值兜底）
+                   · @ConditionalOnProperty         配置项开关（spring.datasource.url…）</code></pre>
+  <ul>
+    <li><strong>理解主线（笔记三步）</strong>：启动 → @EnableAutoConfiguration 触发加载清单 → 条件注解过滤，只剩"环境里真需要的"配置生效。</li>
+    <li><strong>@ConditionalOnMissingBean 是灵魂</strong>：它实现了"<strong>你配的优先，Boot 给兜底</strong>"——自定义了一个 DataSource 就不会再用自动装配的那个，这就是"约定大于配置"却"可覆盖"的机制根源。</li>
+    <li>验证手段：启动参数 <code>--debug</code> 打印 ConditionEvaluationReport（哪些配置类匹配/没匹配、为什么）——排查"自动装配没生效"的第一工具。</li>
+  </ul>
+  <div class="box tip"><p><strong>答题模板（背）</strong>："@SpringBootApplication 里的 @EnableAutoConfiguration 通过 AutoConfigurationImportSelector 读取各 jar 的自动配置清单——2.7 之前是 spring.factories，2.7 之后是 AutoConfiguration.imports 文件——再经 @ConditionalOnXxx 条件过滤后注册 Bean；@ConditionalOnMissingBean 保证用户配置优先。"四句拿满。</p></div>
+</section>
+
+<section id="run">
+  <h2><span class="no">04</span>启动流程：SpringApplication.run 十步主干</h2>
+  <pre><code>SpringApplication.run(App.class, args)
+ ① 推断应用类型（Servlet / Reactive / 普通）
+ ② 加载 ApplicationContextInitializer / Listener（spring.factories 机制）
+ ③ 准备 Environment：装配配置源（application.yml、环境变量、命令行…）
+ ④ 创建 ApplicationContext（按应用类型选 AnnotationConfigServletWebServerApplicationContext）
+ ⑤ prepareContext：主类注册为配置类、BeanDefinitionLoader
+ ⑥ refreshContext ⭐ —— 容器刷新（Spring 原生 refresh：BeanFactory 准备、
+      后置处理器注册、onRefresh 里【启动内嵌 Tomcat】、实例化单例 Bean…）
+ ⑦ runners 回调：ApplicationRunner / CommandLineRunner（业务初始化的官方挂点）
+ ⑧ 发布 ready 事件，应用开始对外服务</code></pre>
+  <ul>
+    <li>第 ⑥ 步是核心：<strong>Boot 的启动 = Spring 的 refresh + 内嵌容器创建</strong>（onRefresh 阶段 createWebServer）。追问"内嵌 Tomcat 怎么起来的"就答这里。</li>
+    <li>想干初始化的活：实现 ApplicationRunner（带参数封装，推荐）或 CommandLineRunner；@Order 控制多个 runner 顺序。</li>
+  </ul>
+</section>
+
+<section id="start">
+  <h2><span class="no">05</span>Starter 机制与自定义 ⭐（笔记并入）</h2>
+  <ul>
+    <li><strong>是什么（笔记原文）</strong>：一个 pom 依赖搞定"一坨依赖 + 版本对齐 + 触发自动配置"——引入 spring-boot-starter-data-redis，依赖、客户端、连接池配置全到位。</li>
+    <li><strong>命名约定（官网规范）</strong>：官方 starter 叫 spring-boot-starter-xxx；第三方应叫 xxx-spring-boot-starter（面试常考命名规范）。</li>
+  </ul>
+  <h3>自定义 Starter 四步（官网 developing-auto-configuration 口径）</h3>
+  <pre><code>① 写自动配置类（@AutoConfiguration + @ConditionalOnXxx + @EnableConfigurationProperties）
+@AutoConfiguration
+@ConditionalOnClass(SmsClient.class)
+@EnableConfigurationProperties(SmsProperties.class)
+public class SmsAutoConfiguration {
+    @Bean @ConditionalOnMissingBean          // 用户自己配了 SmsClient 就不生效
+    public SmsClient smsClient(SmsProperties p) { return new SmsClient(p); }
+}
+
+② 配置属性类
+@ConfigurationProperties(prefix = "sms")
+public class SmsProperties { private String apiKey; /* get/set */ }
+
+③ 注册清单：META-INF/spring/org.springframework.boot.autoconfigure
+   .AutoConfiguration.imports  写一行：com.xx.SmsAutoConfiguration
+
+④ 打包成 xxx-spring-boot-starter 发布，业务方引依赖即用</code></pre>
+  <div class="box note"><p><strong>7 年经验口径</strong>：公司内部 starter（统一日志、统一鉴权、统一线程池治理）就是这套——把"每个项目重复抄的配置"沉淀成 starter + 自动配置 + 条件覆盖，这题答完最好接一句"我们内部就这么干的"。</p></div>
+</section>
+
+<section id="prio">
+  <h2><span class="no">06</span>配置优先级（高 → 低）</h2>
+  <pre><code>命令行参数（--server.port=8081）
+ ＞ SPRING_APPLICATION_JSON / 操作系统环境变量
+ ＞ application-{profile}.yml（带 profile 的优先于不带）
+ ＞ application.yml（classpath）
+ ＞ @PropertySource / 默认值
+// 记忆：越"外部、越特定"的越优先 —— 外部配置覆盖打包内配置，profile 覆盖通用</code></pre>
+  <ul>
+    <li><strong>@Value vs @ConfigurationProperties</strong> ⭐：前者单个注入（支持 SpEL）、松散绑定弱；后者<strong>整组前缀绑定到对象</strong>（松散绑定 sms-apiKey=sms.apiKey）、有校验（@Validated）、IDE 提示（additional-spring-configuration-metadata.json）——配置类推荐后者。</li>
+    <li><strong>bootstrap.yml</strong>：Spring Cloud 场景专用（比 application 先加载，放 Nacos/Config 地址），非 Cloud 项目没有这一层——容易被"谁先加载"问题绕晕，先分清有没有 Cloud。</li>
+  </ul>
+</section>
+
+<section id="boot3">
+  <h2><span class="no">07</span>Boot 3 与新特性（官网口径）</h2>
+  <ul>
+    <li><strong>Boot 3.0（2022.11，基线 JDK 17）</strong>：Jakarta EE 9+（javax.* → jakarta.* 全家迁移）、AOT 与 GraalVM Native Image 一等公民（启动毫秒级、内存大降，适配 Serverless）、可观测性升级（Micrometer Tracing 取代 Sleuth）。</li>
+    <li>配置文件注解 @ConfigurationProperties 的<strong>构造器绑定</strong>（records 搭配）；<strong>spring.factories 里的自动配置正式移除</strong>（只剩 imports 一条路）。</li>
+    <li>虚拟线程：Boot 3.2 + JDK 21 一行 <code>spring.threads.virtual.enabled=true</code> 开启（Tomcat 用虚拟线程处理请求，链 <a href="../02-concurrency/10-虚拟线程.html">02-concurrency/10</a>）。</li>
+    <li>面试价值：被问"你们为什么升/不升 Boot 3"——答出 jakarta 迁移成本（全生态依赖要跟上）、JDK 17 基线、Native/AOT 收益三个点就是决策层视角。</li>
+  </ul>
+</section>
+
+<section id="followup">
+  <h2><span class="no">08</span>高频追问与陷阱</h2>
+  <ul>
+    <li><strong>追问链：自动装配 → 我的配置为什么不生效 →</strong>→ --debug 看条件报告 → 常见三类：条件类缺失（没引依赖）、@ConditionalOnProperty 开关没开、用户自己定义的 Bean 抢了 @ConditionalOnMissingBean。</li>
+    <li><strong>追问链：内嵌 Tomcat → 换 Undertow 值不值 →</strong>→ Undertow 内存更省、默认配置下吞吐互有胜负 → 7 年口径：默认 Tomcat 即可，真到要换容器的地步先查应用本身。</li>
+    <li><strong>陷阱：@ComponentScan 扫不到 →</strong>→ 主类默认只扫"主类所在包及子包"；工具类库要靠 starter 自动配置而不是把类放到主包下。</li>
+    <li><strong>陷阱：配置中心改了配置不生效 →</strong>→ @ConfigurationProperties Bean 默认支持 refresh（Cloud 环境的 @RefreshScope/@ConfigurationProperties 语义差异），@Value 需要刷新作用域——链 <a href="06-SpringCloud.html">第 06 章 配置中心</a>。</li>
+    <li><strong>场景题：启动很慢怎么排查 →</strong>→ 日志时间戳分段（Environment 准备/refresh/runner）→ ApplicationStartup（Boot 2.4+ 的启动分析）或 flamestart → 多数是 runner 里的同步初始化和超多 Bean 扫描。</li>
+  </ul>
+</section>
+
+<section id="checklist">
+  <h2><span class="no">09</span>面试自查清单</h2>
+  <ol>
+    <li>Boot 四价值（笔记四条）+ "不是新框架是打包"的本质。</li>
+    <li>自动装配四句模板（EnableAutoConfiguration → ImportSelector → 清单文件（含 2.7 前后演变）→ 条件过滤）。</li>
+    <li>@ConditionalOnMissingBean 的"用户优先、Boot 兜底"语义与 --debug 报告。</li>
+    <li>启动流程主干（推断类型 → 环境 → context → refresh（内嵌容器在这）→ runners）。</li>
+    <li>自定义 Starter 四步 + 官方命名规范（xxx-spring-boot-starter）。</li>
+    <li>配置优先级口诀（外部&gt;内部、profile&gt;通用）+ @Value vs @ConfigurationProperties。</li>
+    <li>Boot 3 三要点：JDK17/jakarta、AOT/Native、Micrometer Tracing + 3.2 虚拟线程开关。</li>
+  </ol>
+  <div class="pager">
+    <a href="03-事务.html">⬅ 上一章：Spring 事务</a>
+    <a class="next" href="05-SpringMVC.html">下一章：Spring MVC →</a>
+  </div>
+</section>
+
+<div class="box note">
+  <p><strong>本章来源</strong>（2026-10-21 四源交叉生成）：① 蓝本 AlgoMaster + 通行考点；② <a href="https://javaguide.cn/system-design/framework/spring">JavaGuide Spring 专题</a>（SpringBoot 常见题）；③ <a href="https://pdai.tech/md/spring/spring.html">pdai.tech Spring 系列</a>（Boot 系列）；④ <a href="https://docs.spring.io/spring-boot/reference/index.html">Spring Boot 官方 Reference</a>（AutoConfiguration.imports 演变、自定义 starter 步骤、Boot 3 特性）；既有笔记 Java/Spring.md SpringBoot 节（146-160 行：四价值、自动装配三步、starter 全部并入）。</p>
+</div>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · <a href="README.html">04 Spring 与框架生态</a> · 第 04 章 Spring Boot</footer>
+</div></main>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0% -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+// 内联轻量 Java 语法高亮（零依赖，保持页面离线自包含）
+(function(){
+  const KW=new Set('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public record return short static strictfp super switch synchronized this throw throws transient try var void volatile while yield true false null'.split(' '));
+  const RE=/(\/\*[\s\S]*?(?:\*\/|$))|(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|(@[A-Za-z_]\w*)|(\b0[xXbB][0-9a-fA-F_]+\b|\b\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?[fFdDlL]?\b|\.\d[\d_]*(?:[eE][+-]?\d+)?[fFdDlL]?\b)|([A-Za-z_$][\w$]*)/g;
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('pre code').forEach(el=>{
+    const src=el.textContent;
+    let out='',last=0,m;RE.lastIndex=0;
+    while((m=RE.exec(src))){
+      out+=esc(src.slice(last,m.index));
+      const t=m[0];
+      if(m[1]||m[2])out+='<span class="tok-c">'+esc(t)+'</span>';
+      else if(m[3])out+='<span class="tok-s">'+esc(t)+'</span>';
+      else if(m[4])out+='<span class="tok-a">'+esc(t)+'</span>';
+      else if(m[5])out+='<span class="tok-n">'+esc(t)+'</span>';
+      else if(KW.has(m[6]))out+='<span class="tok-k">'+esc(m[6])+'</span>';
+      else if(/^[A-Z]/.test(m[6]))out+='<span class="tok-t">'+esc(m[6])+'</span>';
+      else out+=esc(t);
+      last=m.index+t.length;
+    }
+    el.innerHTML=out+esc(src.slice(last));
+  });
+})();
+
+// 代码块一键复制（零依赖，保持页面离线自包含）
+(function(){
+  const done=btn=>{btn.textContent='已复制 ✓';setTimeout(()=>btn.textContent='复制',1200);};
+  const fallback=(text,btn)=>{
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done(btn);}catch(e){}
+    ta.remove();
+  };
+  document.querySelectorAll('pre').forEach(pre=>{
+    if(pre.querySelector('.copy-btn'))return;
+    const btn=document.createElement('button');
+    btn.className='copy-btn';btn.type='button';btn.textContent='复制';
+    btn.addEventListener('click',()=>{
+      const code=pre.querySelector('code');
+      const text=(code||pre).innerText;
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(()=>done(btn),()=>fallback(text,btn));
+      else fallback(text,btn);
+    });
+    pre.appendChild(btn);
+  });
+})();
+</script>
+</body>
+</html>

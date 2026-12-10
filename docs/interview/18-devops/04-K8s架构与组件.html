@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 04 章 · K8s 架构与组件 — 18 DevOps 与云原生</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  h4{font-size:16px;margin:22px 0 8px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.7;margin:14px 0}
+  pre code{background:none;color:inherit;padding:0;font-size:inherit}
+  pre .cm{color:#94a3b8}
+  pre .tok-c{color:#94a3b8;font-style:italic}
+  pre .tok-k{color:#c084fc}
+  pre .tok-t{color:#7dd3fc}
+  pre .tok-s{color:#7ee787}
+  pre .tok-n{color:#fbbf24}
+  pre .tok-a{color:#fb923c}
+  pre{position:relative}
+  pre .copy-btn{position:absolute;top:8px;right:8px;opacity:.45;transition:opacity .2s;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#cbd5e1;font-size:12px;line-height:1;padding:5px 10px;border-radius:7px;cursor:pointer;user-select:none;font-family:inherit}
+  pre:hover .copy-btn{opacity:1}
+  pre .copy-btn:active{background:rgba(255,255,255,.16)}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .qa{border-left:4px solid var(--primary)}
+  .qa ol{margin:6px 0 0}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  .pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px}
+  .pager a{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;text-decoration:none;color:var(--ink);font-size:14px}
+  .pager a:hover{border-color:var(--primary);color:var(--primary)}
+  .pager .next{text-align:right}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="README.html">⬅ 18 DevOps 与云原生</a></div>
+  <a href="#qa">面试怎么考</a>
+  <a href="#why">为什么需要编排</a>
+  <a href="#arch">整体架构 ⭐⭐</a>
+  <a href="#api">API Server 与 etcd ⭐⭐</a>
+  <a href="#sched">Scheduler：两阶段调度 ⭐</a>
+  <a href="#cm">控制器与调谐循环 ⭐⭐</a>
+  <a href="#node">节点组件：kubelet·kube-proxy ⭐</a>
+  <a href="#listwatch">List-Watch 与 Informer ⭐</a>
+  <a href="#apply">kubectl apply 之后发生了什么</a>
+  <a href="#followup">高频追问与陷阱</a>
+  <a href="#checklist">自查清单</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">章节导航</div>
+  <a href="03-Docker底层原理.html">⬅ 上一章：03 底层原理</a>
+  <a href="05-K8s核心对象.html">下一章：05 核心对象 →</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>第 04 章 · K8s 架构与组件</h1>
+    <div class="sub">控制面四组件 · 节点三组件 · 声明式 API 与调谐循环 · List-Watch 与 Informer · kubectl apply 全链路 —— 理解了这一章，05/06 章的所有行为都能自己推导出来</div>
+    <div class="meta">
+      <span>⭐⭐ 必考：控制面组件职责 · 声明式与调谐循环</span>
+      <span>来源：Kubernetes 官方中文文档（章末来源框）</span>
+      <span>资源对象（Deployment/Service/…）在 <a href="05-K8s核心对象.html" style="color:#c7d2fe">05 章</a></span>
+    </div>
+  </div>
+</header>
+
+<section id="qa">
+  <h2><span class="no">01</span>面试怎么考</h2>
+  <div class="box note qa">
+    <ol>
+      <li>K8s 整体架构？控制面和节点上分别跑哪些组件？⭐⭐</li>
+      <li>API Server 的角色？为什么说它是"唯一入口"？etcd 在里面干什么？⭐⭐</li>
+      <li>Pod 是怎么被调度到某个节点上的？（Scheduler 两阶段）⭐</li>
+      <li>K8s 是声明式的——和命令式（ansible/脚本）比好在哪？什么是调谐循环？⭐⭐</li>
+      <li>kube-proxy 是干嘛的？kubelet 呢？⭐</li>
+      <li>组件之间怎么感知变化？轮询吗？（List-Watch）⭐</li>
+      <li>Pod 挂了谁发现、谁负责把它拉起来？节点挂了呢？⭐（用组件+调谐循环推演，不是背结论）</li>
+    </ol>
+  </div>
+  <p>这章的答法是<strong>"一张架构图 + 一个通用循环"</strong>：图说清组件分工，循环（期望状态 vs 实际状态 → 不断收敛）解释一切行为——自愈、滚动发布、扩缩容全是同一个循环的不同应用。能把"Pod 挂了怎么办"现场<strong>推导</strong>出来而不是背出来，面试官就知道你真懂了。</p>
+</section>
+
+<section id="why">
+  <h2><span class="no">02</span>为什么需要"编排器"</h2>
+  <ul>
+    <li><strong>单机 Docker 的边界</strong>：容器跑在哪台机器？机器挂了谁迁走？流量怎么找到漂移后的容器？发布时怎么逐个替换不掉流量？——Docker Compose 管不了多机，这些就是编排器（Orchestrator）要回答的四件事：<strong>调度、故障转移、服务发现、滚动发布</strong>，外加<strong>扩缩容</strong>。</li>
+    <li><strong>K8s 的定位</strong>：不是"容器管理工具"，而是<strong>分布式系统的内核</strong>——它把集群抽象成一台大机器，你声明"我要 3 个 order-svc 实例、每个 2C4G"，剩下的（放哪台机、挂了补、发版怎么滚）它来。这个"声明→机器状态"的思想即基础设施即代码（IaC）在运行层的体现。</li>
+    <li>市场规模感：CNCF 生态，K8s 已是事实标准（云厂商托管版 EKS/AKS/ACK/TKE；自建 kubeadm/k3s），"K8s 经验"在国内 JD 里约等于十年前"Linux 经验"的标配化。</li>
+  </ul>
+</section>
+
+<section id="arch">
+  <h2><span class="no">03</span>整体架构 ⭐⭐</h2>
+  <pre><code>                       ┌────────────────── 控制面 Control Plane ──────────────────┐
+                       │  kube-apiserver ⇄ etcd   （状态库：一切对象的真实来源）  │
+                       │  kube-scheduler           （决定 Pod 放哪个节点）        │
+                       │  kube-controller-manager  （N 个控制器的全家桶进程）     │
+                       └───────────────────────────┬───────────────────────────┘
+                                                   │ 所有组件都只跟 API Server 说话
+                 ┌─────────────────────────────────┼─────────────────────────────────┐
+            ┌────┴─────┐                     ┌────┴─────┐                      ┌────┴─────┐
+            │ 节点 A    │                     │ 节点 B    │                      │ 节点 C    │
+            │ kubelet   │                     │ kubelet   │                      │ kubelet   │
+            │ kube-proxy│                     │ kube-proxy│                      │ kube-proxy│
+            │ containerd│                     │ containerd│                      │ containerd│
+            │  └ Pod×N │                     │  └ Pod×N │                      │  └ Pod×N │
+            └───────────┘                     └───────────┘                      └───────────┘
+# kubectl / CI/CD / Dashboard 也只是 API Server 的普通客户端（RBAC 管辖的 REST 调用者）</code></pre>
+  <div class="box note"><p><strong>记忆钩子</strong>：控制面 = "大脑三件套 + 记忆体"——apiserver（传令官，唯一入口）、scheduler（分房间的）、controller-manager（盯盘的）、etcd（账本）。节点 = "干活的"——kubelet（节点大管家）、kube-proxy（网络交警）、containerd（真正跑容器）。<strong>组件间没有直连</strong>，一切经 API Server，一切状态在 etcd——这是后面 List-Watch 的前提。</p></div>
+</section>
+
+<section id="api">
+  <h2><span class="no">04</span>API Server 与 etcd ⭐⭐</h2>
+  <h3>kube-apiserver</h3>
+  <ul>
+    <li><strong>集群唯一入口</strong>：kubectl/SDK/Dashboard/其他组件全部走它的 REST API（<code>/api/v1/namespaces/default/pods</code> 这种路径）；认证（证书/ServiceAccount）→ 鉴权（RBAC）→ <strong>准入控制</strong>（改写或拒绝请求，如强制补 label、注入 sidecar 的 webhook）三道关卡后才落 etcd。</li>
+    <li>它<strong>无状态、可多副本</strong>横向扩（前面负载均衡），瓶颈通常在 etcd 写入与 watch 扇出——所以大集群要控制对象数量与 list 大查询。</li>
+    <li>所有读写<strong>基于资源版本（resourceVersion）做乐观并发控制</strong>：两个客户端改同一对象，后提交者因版本冲突失败重试——类似 CAS，避免了悲观锁。</li>
+  </ul>
+  <h3>etcd</h3>
+  <ul>
+    <li>分布式强一致 KV 存储（<strong>Raft 共识</strong>，见 <a href="../08-HLD/README.html">08-HLD/12 分布式理论</a>），存整个集群的全部对象与状态；通常 3/5 节点奇数部署，容忍少数派故障。</li>
+    <li>提供<strong>_watch_（变更推送）</strong>能力——API Server 的 List-Watch 底层就建立在它上面；etcd 挂了 = 集群"失忆"（运行中的容器还在，但无法变更/自愈），所以它是控制面最要命的组件，备份（etcdctl snapshot）是运维红线。</li>
+    <li>为什么不用 MySQL/Redis：需要的是强一致 + 小对象高频读写 + watch 通知，恰好是 etcd 的形态（对比：服务注册中心选型也要考虑一致性与可用性取舍，Nacos 默认 AP——这就是 <a href="../04-spring/06-SpringCloud.html">04-spring/06 §07 K8s vs 注册中心</a>的底层伏笔）。</li>
+  </ul>
+</section>
+
+<section id="sched">
+  <h2><span class="no">05</span>Scheduler：两阶段调度 ⭐</h2>
+  <p>职责单一：为<strong>未绑定节点</strong>的 Pod（<code>spec.nodeName</code> 为空）挑一个最合适的节点。两阶段：</p>
+  <ol>
+    <li><strong>过滤（Filter/Predicates）</strong>：剔除不满足硬性条件的节点——资源不够（requests 放不下，06 章）、端口冲突、节点磁盘压力、污点不容忍（taint/toleration）、亲和性不满足。</li>
+    <li><strong>打分（Score/Priorities）</strong>：对幸存节点排序——资源越均衡分越高、镜像已在本节点（拉取快）加分、亲和性（反亲和：同服务副本尽量散开，防单节点故障带走全部副本）。</li>
+  </ol>
+  <p>然后<strong>写回</strong>"Pod → 节点 X"的绑定（Bind），剩下的交给目标节点的 kubelet 创建容器。注意调度只看 <strong>requests</strong> 不看 limits、只看"声明"不看实时用量——所以 requests 填错会直接导致调度劣化（06 章细讲）。</p>
+  <div class="box tip"><p><strong>追问预备</strong>："所有节点资源都不够怎么办？"→ Pod 处于 <code>Pending</code>（06 章排障表第一条）；"想固定到某批机器？"→ nodeSelector / nodeAffinity / 污点容忍（把 GPU 机器打污点，只有带容忍的训练任务能上去）。</p></div>
+</section>
+
+<section id="cm">
+  <h2><span class="no">06</span>控制器与调谐循环 ⭐⭐（全章思想核心）</h2>
+  <p>controller-manager 是几十个控制器的进程外壳。每个控制器都是同一个模式——<strong>调谐循环 Reconcile Loop</strong>：</p>
+  <pre><code>for {                                   // 伪码：所有控制器的共同骨架
+  期望 := 从 API 对象读 spec            // 你声明的：replicas=3
+  实际 := 从集群状态读 status           // 现存的：活着的 Pod 有几个
+  if 实际 == 期望 { continue }          // 收敛完成，下一轮
+  执行动作使 实际 → 期望                 // 少了补 Pod；多了按策略删
+}</code></pre>
+  <ul>
+    <li><strong>Deployment 控制器</strong>：期望 = "3 副本、镜像 v2"→ 滚动更新就是它在新旧 ReplicaSet 之间搬副本（05 章展开）。</li>
+    <li><strong>ReplicaSet 控制器</strong>：盯着"应有 N 个 Pod"，少了建、多了删——<strong>自愈的真相</strong>：不是"容器挂了有人重启"那么粗糙，而是控制器发现"期望 3 实际 2"就新建一个（可能在别的节点）。</li>
+    <li><strong>Node 控制器</strong>：节点失联（心跳超时）→ 打标记 → 由上述控制器们在别处重建 Pod，实现<strong>节点级故障转移</strong>。</li>
+    <li><strong>EndpointSlice 控制器</strong>：盯 Service 的 selector 与 Pod 就绪状态，维护"Service → 健康 Pod IP 列表"——readiness 与滚动发布不断流的基石（06 章）。</li>
+  </ul>
+  <h3>声明式为什么赢 ⭐</h3>
+  <table>
+    <thead><tr><th>维度</th><th>命令式（脚本/Ansible 逐台执行）</th><th>声明式（声明终态，K8s 收敛）</th></tr></thead>
+    <tbody>
+      <tr><td>中途失败</td><td>停在哪算哪，环境半死不活，要人工续</td><td>下一轮循环继续收敛，天然可重入</td></tr>
+      <tr><td>故障恢复</td><td>得为每种故障写 if-else</td><td>同一套循环顺便覆盖自愈</td></tr>
+      <tr><td>并发</td><td>锁与顺序靠人设计</td><td>乐观并发 + 控制器串行化</td></tr>
+      <tr><td>审计/GitOps</td><td>执行历史散在日志</td><td>声明即文档，Git 里 diff 即变更（07 章 GitOps 的根基）</td></tr>
+    </tbody>
+  </table>
+  <div class="box warn"><p><strong>口径提醒</strong>：调谐是<strong>最终一致</strong>而非瞬时一致——"改了 replicas 到 10"之后 Pod 不会同一瞬间出现；而且控制器不比较"上次做了什么"，只看"现在差多少"（水平触发 level-triggered，不是边缘触发 edge-triggered）。这两个词是高级面试的暗号，说出来很值钱。</p></div>
+</section>
+
+<section id="node">
+  <h2><span class="no">07</span>节点组件：kubelet 与 kube-proxy ⭐</h2>
+  <h3>kubelet：节点大管家</h3>
+  <ul>
+    <li>每节点一个，向 API Server <strong>汇报节点状态与心跳</strong>（Node 控制器据此判活）。</li>
+    <li>Watch 到"分配给本节点"的 Pod，通过 <strong>CRI</strong> 调 containerd 创建/销毁容器；<strong>执行探针</strong>（liveness/readiness/startup 的 HTTP/命令执行者就是它，06 章）；上报 Pod 状态。</li>
+    <li>还管节点上的镜像垃圾回收、资源压力驱逐（memory/disk 压力下按 QoS 顺序 Evict Pod，06 章 QoS 的用途之二）。</li>
+  </ul>
+  <h3>kube-proxy：Service 的落地者</h3>
+  <ul>
+    <li>Watch Service 与 EndpointSlice，在<strong>每个节点</strong>维护转发规则：<strong>iptables 模式</strong>（默认主流）按概率随机跳转实现负载均衡；<strong>IPVS 模式</strong>（大规模 Service 下性能更好，哈希查找 + 更多均衡策略）。</li>
+    <li>效果：Pod 访问 <code>ClusterIP:Port</code> 时，报文在节点网络层就被 DNAT 到某个健康后端 Pod IP——<strong>ClusterIP 没有"进程"在监听</strong>，它只是一条 VIP 规则（05 章 Service 的"虚"与"实"）。</li>
+  </ul>
+  <div class="box note"><p>容器运行时（containerd）负责"单容器生死"，kubelet 负责"Pod 编排的节点侧执行"，kube-proxy 负责"集群网络规则"——三者合起来把控制面的决策落到每个节点。CNI 插件（flannel/calico，DaemonSet 形态）补上 Pod 跨节点互通的隧道/路由，知道分工即可，不深入。</p></div>
+</section>
+
+<section id="listwatch">
+  <h2><span class="no">08</span>List-Watch 与 Informer ⭐</h2>
+  <pre><code>// 客户端（kubelet/控制器/kube-proxy）感知变化的姿势：
+list  : 启动时一次性拉全量（当前所有 Pod + resourceVersion=12345）
+watch : 之后挂一条 HTTP 长连接（HTTP/2 chunked），服务端把 ADDED/MODIFIED/DELETED
+        增量事件持续推过来 —— 不再轮询！
+Informer（客户端缓存框架）：
+  Δ 事件 → 写入本地缓存（Local Store）+ 触发注册的回调（控制器在回调里 Reconcile）
+  // 效果：控制器读"集群状态"读的是本地内存缓存，不打 API Server；
+  //       断线重连后从上次 resourceVersion 续传，必要时重新 list 对齐。</code></pre>
+  <ul>
+    <li><strong>为什么 watch 不轮询</strong>：轮询有延迟且浪费（N 个组件 × 每秒一次 list）；watch 推送毫秒级到达、无变化不耗流量——这套"服务端推送 + 客户端缓存"是所有 K8s 组件能低开销协同的核心，也是 client-go 的 Informer/Lister 模式（写 Operator 的入门第一课）。</li>
+    <li><strong>关联认知</strong>：和 <a href="../12-os/README.html">12-os/07 I/O 模型</a>里"epoll 事件驱动 vs 轮询"是同一个思想在不同层的应用；与 <a href="../04-spring/06-SpringCloud.html">Nacos 推送</a>的"长连接监听配置变化"也同构——分布式系统里"变化感知"的通用解就是 watch/subscribe。</li>
+  </ul>
+</section>
+
+<section id="apply">
+  <h2><span class="no">09</span>kubectl apply 之后发生了什么（全链路串讲）</h2>
+  <pre><code>kubectl apply -f deploy.yaml   # 声明：order-svc，replicas=3，镜像 v2
+
+1. kubectl 认证 → PUT/PATCH 到 API Server（REST 对象：apps/v1/deployments）
+2. apiserver：认证 → RBAC 鉴权 → 准入链（默认值补全/校验/可能的 webhook 改写）→ 写 etcd
+3. Deployment 控制器（Informer 收到 DEPLOY 事件）：
+   "期望 replicas=3 镜像 v2" → 新建 ReplicaSet(v2)（副本 0）→ 滚动逻辑逐步
+   "RS(v2)+1 / RS(v1)-1"，直到 RS(v1)=0（这是 05 章滚动更新的细节）
+4. ReplicaSet 控制器：发现 RS(v2) 副本不足 → 创建 Pod 对象（此时无节点绑定）
+5. Scheduler：过滤+打分 → Bind "Pod→nodeB"
+6. nodeB 的 kubelet：Informer 得知新 Pod → CRI 调 containerd 拉镜像 → 起容器 → 跑探针
+7. EndpointSlice 控制器：readiness 通过 → Service 的后端列表加入该 Pod IP → kube-proxy
+   在各节点更新转发规则 → 流量滚滚而来
+// 任何一步之后组件崩了都不致命：声明已持久化在 etcd，控制器循环会继续收敛到终态</code></pre>
+  <p>把这段讲顺，等于同时回答了"各组件职责""自愈怎么发生""滚动发布谁在做""Service 怎么把流量接进来"四道大题。05 章把 3~4 步（对象关系）展开，06 章把 6~7 步（探针/停机）展开。</p>
+</section>
+
+<section id="followup">
+  <h2><span class="no">10</span>高频追问与陷阱</h2>
+  <div class="box warn qa">
+    <p><strong>追问链 1：Pod 挂了 → 谁管（自愈推演）</strong></p>
+    <ol>
+      <li>容器进程退出 → kubelet 汇报 → Pod 状态变化（restartPolicy 决定原地重启次数，CrashLoopBackOff 就是它退避重试的表现，06 章）。</li>
+      <li>若是节点整机失联 → Node 控制器超时打标记 → ReplicaSet 控制器在健康节点补副本（真正的"故障转移"）。注意默认超时约 5 分钟（eviction timeout 量级）——所以"节点挂了业务秒级切走"是幻觉，跨节点转移有分钟级窗口，高可用靠<strong>多副本反亲和</strong>提前散开。</li>
+      <li>追问"怎么缩短窗口？"→ 反亲和 + PDB（ disruptions 预算）+ 合理 terminationGracePeriod。</li>
+    </ol>
+  </div>
+  <div class="box warn qa">
+    <p><strong>追问链 2：控制面挂一半会怎样（韧性认知）</strong></p>
+    <ol>
+      <li>etcd 少数派故障：多数派还在，集群照常（Raft）；多数派失联：不能变更，已运行的 Pod 不受影响（"数据面与控制面解耦"——这是 K8s 设计的伟大之处，类比 SDN）。</li>
+      <li>scheduler 挂：已有 Pod 无恙，新 Pod Pending；controller-manager 挂：不自愈、不扩缩；apiserver 全挂：kubectl 失灵但 kubelet 还在维持现有容器。</li>
+    </ol>
+  </div>
+  <div class="box warn qa">
+    <p><strong>常见陷阱</strong></p>
+    <ol>
+      <li>"Pod 挂了 K8s 会把它重启"——混淆容器重启（kubelet，原地）与 Pod 重建（控制器，可跨节点）；Pod 对象不"复活"，是替换。</li>
+      <li>"Service 是个进程"——只是 iptables/IPVS 规则，没有监听进程。</li>
+      <li>把 scheduler 与 controller 的活说混：一个只管"放哪"，一个只管"凑齐期望"。</li>
+      <li>"声明式 = 立即生效"——是最终一致，收敛有秒级窗口。</li>
+    </ol>
+  </div>
+</section>
+
+<section id="checklist">
+  <h2><span class="no">11</span>面试自查清单</h2>
+  <ol>
+    <li>能白板画出控制面四组件 + 节点三组件，并说出"一切经 apiserver、一切在 etcd"。</li>
+    <li>apiserver 三道关卡（认证/鉴权/准入）与乐观并发；etcd 的 Raft + watch。</li>
+    <li>Scheduler 过滤/打分两阶段，调度依据是 requests 不是实时用量。</li>
+    <li>调谐循环伪码 + "水平触发、最终一致"两个关键词。</li>
+    <li>用控制器循环现场推演：Pod 挂、节点挂、扩容、发版四种场景。</li>
+    <li>kubelet 的四件事（心跳/CRI/探针/驱逐）与 kube-proxy 的两种模式。</li>
+    <li>List-Watch 为什么优于轮询；Informer 的本地缓存作用。</li>
+    <li>能完整复述 §09 的 apply 七步链路。</li>
+  </ol>
+  <div class="pager">
+    <a class="prev" href="03-Docker底层原理.html">⬅ 上一章：03 Docker 底层原理</a>
+    <a class="next" href="05-K8s核心对象.html">下一章：05 K8s 核心资源对象 →</a>
+  </div>
+</section>
+
+<div class="box note">
+  <p><strong>本章来源</strong>（2026-11-10 成文）：① <a href="https://kubernetes.io/zh-cn/docs/concepts/architecture/">Kubernetes 官方中文文档 · 集群架构</a>（控制面/节点组件职责、云端控制器管理器）；② <a href="https://kubernetes.io/zh-cn/docs/concepts/scheduling-eviction/">调度与驱逐</a>（过滤打分、污点容忍、驱逐）；③ <a href="https://kubernetes.io/zh-cn/docs/concepts/architecture/controller/">控制器模式</a>与 <a href="https://etcd.io/">etcd 官方</a>（Raft、watch）；④ client-go Informer 机制（List-Watch 与本地缓存）；⑤ <a href="https://kubernetes.io/zh-cn/docs/concepts/services-networking/service/">Service 文档</a>（kube-proxy iptables/IPVS）。蓝本：无（自建目录）。</p>
+</div>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · <a href="README.html">18 DevOps 与云原生</a> · 第 04 章 K8s 架构与组件</footer>
+</div></main>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0px -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+// 内联轻量多语言语法高亮（Dockerfile/YAML/Bash/Java，零依赖，保持页面离线自包含）
+(function(){
+  const KW=new Set(('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public record return short static strictfp super switch synchronized this throw throws transient try var void volatile while yield true false null do done then fi esac function export set echo cd ls cp mv rm mkdir apt apk yum sudo').split(' '));
+  const RE=/(\/\*[\s\S]*?(?:\*\/|$))|(\/\/[^\n]*)|(#[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|(@[A-Za-z_]\w*)|(\b\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?[a-zA-Z%]*\b)|([A-Za-z_$][\w$-]*)/g;
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('pre code').forEach(el=>{
+    const src=el.textContent;
+    let out='',last=0,m;RE.lastIndex=0;
+    while((m=RE.exec(src))){
+      out+=esc(src.slice(last,m.index));
+      const t=m[0];
+      if(m[1]||m[2]||m[3])out+='<span class="tok-c">'+esc(t)+'</span>';
+      else if(m[4])out+='<span class="tok-s">'+esc(t)+'</span>';
+      else if(m[5])out+='<span class="tok-a">'+esc(t)+'</span>';
+      else if(m[6])out+='<span class="tok-n">'+esc(t)+'</span>';
+      else if(KW.has(m[7]))out+='<span class="tok-k">'+esc(m[7])+'</span>';
+      else if(/^[A-Z]/.test(m[7]))out+='<span class="tok-t">'+esc(m[7])+'</span>';
+      else out+=esc(t);
+      last=m.index+t.length;
+    }
+    el.innerHTML=out+esc(src.slice(last));
+  });
+})();
+
+// 代码块一键复制（零依赖，保持页面离线自包含）
+(function(){
+  const done=btn=>{btn.textContent='已复制 ✓';setTimeout(()=>btn.textContent='复制',1200);};
+  const fallback=(text,btn)=>{
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done(btn);}catch(e){}
+    ta.remove();
+  };
+  document.querySelectorAll('pre').forEach(pre=>{
+    if(pre.querySelector('.copy-btn'))return;
+    const btn=document.createElement('button');
+    btn.className='copy-btn';btn.type='button';btn.textContent='复制';
+    btn.addEventListener('click',()=>{
+      const code=pre.querySelector('code');
+      const text=(code||pre).innerText;
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(()=>done(btn),()=>fallback(text,btn));
+      else fallback(text,btn);
+    });
+    pre.appendChild(btn);
+  });
+})();
+</script>
+</body>
+</html>

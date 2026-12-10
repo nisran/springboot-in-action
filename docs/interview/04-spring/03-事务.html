@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 03 章 · Spring 事务 — Spring 与框架生态</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  h4{font-size:16px;margin:22px 0 8px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.7;margin:14px 0}
+  pre code{background:none;color:inherit;padding:0;font-size:inherit}
+  pre .cm{color:#94a3b8}
+  pre .tok-c{color:#94a3b8;font-style:italic}
+  pre .tok-k{color:#c084fc}
+  pre .tok-t{color:#7dd3fc}
+  pre .tok-s{color:#7ee787}
+  pre .tok-n{color:#fbbf24}
+  pre .tok-a{color:#fb923c}
+  pre{position:relative}
+  pre .copy-btn{position:absolute;top:8px;right:8px;opacity:.45;transition:opacity .2s;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#cbd5e1;font-size:12px;line-height:1;padding:5px 10px;border-radius:7px;cursor:pointer;user-select:none;font-family:inherit}
+  pre:hover .copy-btn{opacity:1}
+  pre .copy-btn:active{background:rgba(255,255,255,.16)}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .qa{border-left:4px solid var(--primary)}
+  .qa ol{margin:6px 0 0}
+  figure.flow{margin:20px 0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 6px;overflow-x:auto}
+  figure.flow svg{display:block;width:100%;height:auto;min-width:680px}
+  figure.flow figcaption{color:var(--muted);font-size:13px;line-height:1.75;margin:10px 4px 6px}
+  figure.flow figcaption b{color:var(--ink)}
+  #basis td:first-child{white-space:nowrap}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  .pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px}
+  .pager a{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;text-decoration:none;color:var(--ink);font-size:14px}
+  .pager a:hover{border-color:var(--primary);color:var(--primary)}
+  .pager .next{text-align:right}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="README.html">⬅ 04 Spring 与框架生态</a></div>
+  <a href="#qa">面试怎么考</a>
+  <a href="#basis">声明式事务底层 ⭐</a>
+  <a href="#propagation">七种传播行为 ⭐</a>
+  <a href="#isolation">隔离级别</a>
+  <a href="#fail">失效场景 ⭐⭐</a>
+  <a href="#pitfall">生产坑（笔记并入）</a>
+  <a href="#followup">高频追问与陷阱</a>
+  <a href="#checklist">自查清单</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">章节导航</div>
+  <a href="02-AOP.html">⬅ 上一章：02 AOP 原理</a>
+  <a href="04-SpringBoot.html">下一章：04 Spring Boot →</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>第 03 章 · Spring 事务</h1>
+    <div class="sub">声明式事务底层 · 七种传播行为 · 隔离级别 · 失效场景大全 · 生产坑 —— Spring 面试的第一必考章</div>
+    <div class="meta">
+      <span>⭐⭐ 必考：传播行为 · 失效场景（至少 4 种）· 回滚规则</span>
+      <span>蓝本：AlgoMaster + 面试通行考点</span>
+      <span class="tag exist">四源生成：JavaGuide + pdai + 官网 ✅</span>
+      <span class="tag exist">已合并：Java/Spring.md 事务场景节（52-59 行）✅</span>
+    </div>
+  </div>
+</header>
+
+<section id="qa">
+  <h2><span class="no">01</span>面试怎么考</h2>
+  <div class="box note qa">
+    <ol>
+      <li>Spring 事务的底层实现？⭐（一句话就够：AOP + 事务拦截器）</li>
+      <li>七种传播行为讲一遍，各自什么场景用？⭐⭐（REQUIRED / REQUIRES_NEW / NESTED 是三巨头）</li>
+      <li>NESTED 和 REQUIRES_NEW 的区别？⭐（最容易混的一对）</li>
+      <li>@Transactional 什么时候失效？至少说 4 种。⭐⭐（单题之王）</li>
+      <li>默认回滚什么异常？受检异常怎么让它回滚？⭐</li>
+      <li>只读事务 readOnly 有什么用？</li>
+      <li>事务和锁的先后关系？@Transactional 方法内有并发问题吗？</li>
+      <li>大事务有什么危害？怎么拆？</li>
+      <li>编程式事务什么时候用？TransactionTemplate 怎么写？</li>
+      <li>JPA/Hibernate 场景：为什么懒加载必须在事务内？⭐（笔记原坑）</li>
+    </ol>
+  </div>
+  <p>本章与 <a href="02-AOP.html">第 02 章</a>是直系关系：<strong>@Transactional 就是一个 Around 通知</strong>，所以"事务为什么失效"的一半答案在上一章（代理失效），另一半在本章（异常/回滚规则）。传播行为是背诵重灾区，但<b>面试官真正想听的是"什么业务场景选哪种"</b>。</p>
+</section>
+
+<section id="basis">
+  <h2><span class="no">02</span>声明式事务的底层 ⭐（笔记口径并入）</h2>
+  <ul>
+    <li><strong>笔记原文口径</strong>：Spring 启动时给带 @Transactional 的类创建代理对象，由 <code>TransactionInterceptor</code> 管一切——当前有没有事务、按什么传播行为加入或新建、方法成功提交 / 异常回滚、最终释放数据库连接。</li>
+    <li>事务的状态绑定在<strong>线程</strong>上（ThreadLocal 存 Connection 与事务状态，TransactionSynchronizationManager）——这也是"多线程失效"的根源。</li>
+    <li>整个生命周期就是 Around 的形状：开事务 → 业务方法 → 提交或回滚 → 关资源。</li>
+  </ul>
+  <h3>全链路流程图：启动期装配 + 运行期一次调用 ⭐</h3>
+  <figure class="flow">
+    <svg viewBox="0 0 880 1216" role="img" aria-label="Spring 声明式事务全链路流程图：启动期把 @Transactional 的 Bean 包成代理，运行期由 TransactionInterceptor 开事务、执行业务、提交或回滚、清理资源">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#9ca3af"></path>
+        </marker>
+      </defs>
+
+      <!-- 启动期：装配 -->
+      <rect x="8" y="8" width="864" height="32" rx="8" fill="#eef2ff"></rect>
+      <text x="22" y="29" font-size="13.5" font-weight="600" fill="#3730a3">启动期（一次性）· 把带 @Transactional 的 Bean 包成代理放进容器</text>
+
+      <rect x="8" y="48" width="250" height="80" rx="10" fill="#fff" stroke="#e5e7eb" stroke-width="1.4"></rect>
+      <text x="20" y="74" font-size="13.5" font-weight="600" fill="#111827">@Transactional 的 Bean</text>
+      <text x="20" y="94" font-size="11.5" fill="#4b5563">类上 / 方法上标注</text>
+      <text x="20" y="111" font-size="11.5" fill="#6b7280">切点靠它匹配</text>
+
+      <rect x="280" y="48" width="300" height="80" rx="10" fill="#fff" stroke="#c7d2fe" stroke-width="1.4"></rect>
+      <text x="294" y="74" font-size="13.5" font-weight="600" fill="#111827">事务 Advisor 装配</text>
+      <text x="294" y="94" font-size="11.5" fill="#4b5563">Pointcut：@Transactional 属性</text>
+      <text x="294" y="111" font-size="11.5" fill="#4b5563">Advice：TransactionInterceptor</text>
+
+      <rect x="602" y="48" width="270" height="80" rx="10" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.4"></rect>
+      <text x="616" y="74" font-size="13.5" font-weight="600" fill="#111827">容器里放的是代理 Bean</text>
+      <text x="616" y="94" font-size="11.5" fill="#4b5563">CGLIB（Boot 默认）/ JDK 动态代理</text>
+      <text x="616" y="111" font-size="11.5" fill="#6b7280">调用先过代理，再到目标方法</text>
+
+      <line x1="258" y1="88" x2="274" y2="88" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#ar)"></line>
+      <line x1="580" y1="88" x2="596" y2="88" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#ar)"></line>
+
+      <!-- 运行期：入口 -->
+      <rect x="8" y="148" width="864" height="32" rx="8" fill="#eef2ff"></rect>
+      <text x="22" y="169" font-size="13.5" font-weight="600" fill="#3730a3">运行期（每次调用）· 完整生命周期 = Around：开事务 → 业务 → 提交/回滚 → 清理</text>
+
+      <rect x="8" y="192" width="200" height="68" rx="10" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.4"></rect>
+      <text x="18" y="220" font-size="13" font-weight="600" fill="#111827">调用方</text>
+      <text x="18" y="241" font-size="11.5" fill="#4b5563">Controller / 其他 Bean</text>
+
+      <rect x="224" y="192" width="200" height="68" rx="10" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.4"></rect>
+      <text x="234" y="220" font-size="13" font-weight="600" fill="#111827">代理对象</text>
+      <text x="234" y="241" font-size="11.5" fill="#4b5563">启动期产物，调用被拦截</text>
+
+      <rect x="440" y="192" width="200" height="68" rx="10" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.4"></rect>
+      <text x="450" y="218" font-size="12.5" font-weight="600" fill="#111827">TransactionInterceptor</text>
+      <text x="450" y="240" font-size="11.5" fill="#4b5563">.invoke() · Around 通知本体</text>
+
+      <rect x="656" y="192" width="200" height="68" rx="10" fill="#fff" stroke="#c7d2fe" stroke-width="1.4"></rect>
+      <text x="666" y="214" font-size="12" font-weight="600" fill="#111827">invokeWithinTransaction()</text>
+      <text x="666" y="232" font-size="11" fill="#4b5563">TransactionAspectSupport</text>
+      <text x="666" y="249" font-size="11" fill="#6b7280">模板骨架：开 → 业务 → 收尾</text>
+
+      <line x1="208" y1="226" x2="220" y2="226" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#ar)"></line>
+      <line x1="424" y1="226" x2="436" y2="226" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#ar)"></line>
+      <line x1="640" y1="226" x2="652" y2="226" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#ar)"></line>
+
+      <path d="M756 260 V274 Q756 282 748 282 H448 Q440 282 440 290 V300" fill="none" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#ar)"></path>
+
+      <!-- ① 开事务 -->
+      <rect x="210" y="304" width="460" height="52" rx="10" fill="#fff" stroke="#c7d2fe" stroke-width="1.4"></rect>
+      <text x="226" y="326" font-size="13.5" font-weight="600" fill="#111827">① 开事务 · createTransactionIfNecessary()</text>
+      <text x="226" y="344" font-size="11.5" fill="#6b7280">→ PlatformTransactionManager.getTransaction(txAttr)</text>
+
+      <line x1="440" y1="356" x2="440" y2="376" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#ar)"></line>
+
+      <polygon points="440,380 596,436 440,492 284,436" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"></polygon>
+      <text x="440" y="432" text-anchor="middle" font-size="13.5" font-weight="600" fill="#92400e">当前线程已有事务？</text>
+      <text x="440" y="451" text-anchor="middle" font-size="11" fill="#b45309">（查 ThreadLocal 里的绑定）</text>
+
+      <path d="M284 436 H160 Q150 436 150 446 V496" fill="none" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#ar)"></path>
+      <path d="M596 436 H730 Q740 436 740 446 V496" fill="none" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#ar)"></path>
+      <text x="200" y="428" font-size="11.5" fill="#6b7280">无</text>
+      <text x="700" y="428" font-size="11.5" fill="#6b7280">有</text>
+
+      <rect x="8" y="500" width="292" height="118" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.4"></rect>
+      <text x="20" y="524" font-size="13" font-weight="600" fill="#065f46">无事务 → 新建（doBegin）</text>
+      <text x="20" y="546" font-size="11.5" fill="#374151">• 取连接 · autocommit=false · 绑 ThreadLocal</text>
+      <text x="20" y="565" font-size="11.5" fill="#374151">• 适用：REQUIRED / REQUIRES_NEW / NESTED</text>
+      <text x="20" y="584" font-size="11.5" fill="#374151">• SUPPORTS / NOT_SUPPORTED / NEVER：非事务</text>
+      <text x="20" y="603" font-size="11.5" fill="#374151">• MANDATORY：抛异常（契约）</text>
+
+      <rect x="580" y="500" width="292" height="118" rx="10" fill="#fff" stroke="#c7d2fe" stroke-width="1.4"></rect>
+      <text x="592" y="524" font-size="13" font-weight="600" fill="#111827">有事务 → 按传播行为（§03）</text>
+      <text x="592" y="546" font-size="11.5" fill="#374151">• REQUIRED：加入，复用同一条连接</text>
+      <text x="592" y="565" font-size="11.5" fill="#374151">• REQUIRES_NEW：挂起外层再开新事务</text>
+      <text x="592" y="584" font-size="11.5" fill="#374151">• NESTED：建 savepoint，可部分回滚</text>
+      <text x="592" y="603" font-size="11.5" fill="#374151">• NOT_SUPPORTED：挂起；NEVER：抛异常</text>
+
+      <path d="M154 618 V628 Q154 636 164 636 H440" fill="none" stroke="#9ca3af" stroke-width="1.6"></path>
+      <path d="M726 618 V628 Q726 636 716 636 H440" fill="none" stroke="#9ca3af" stroke-width="1.6"></path>
+      <line x1="440" y1="636" x2="440" y2="646" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#ar)"></line>
+
+      <!-- ② 业务 -->
+      <rect x="210" y="650" width="460" height="62" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.4"></rect>
+      <text x="226" y="674" font-size="13.5" font-weight="600" fill="#065f46">② 业务方法 · invocation.proceedWithInvocation()</text>
+      <text x="226" y="694" font-size="11.5" fill="#374151">ORM/JDBC 复用 ThreadLocal 里绑定的那条连接；此时还没提交</text>
+
+      <line x1="440" y1="712" x2="440" y2="732" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#ar)"></line>
+
+      <!-- ③ 出口 -->
+      <polygon points="440,736 580,792 440,848 300,792" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"></polygon>
+      <text x="440" y="788" text-anchor="middle" font-size="13.5" font-weight="600" fill="#92400e">方法正常返回？</text>
+      <text x="440" y="807" text-anchor="middle" font-size="11" fill="#b45309">（异常被 catch 吞掉 = 正常返回）</text>
+
+      <path d="M300 792 H154 Q144 792 144 802 V816" fill="none" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#ar)"></path>
+      <path d="M580 792 H726 Q736 792 736 802 V816" fill="none" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#ar)"></path>
+      <text x="200" y="784" font-size="12" font-weight="600" fill="#059669">是</text>
+      <text x="700" y="784" font-size="12" font-weight="600" fill="#b45309">否</text>
+
+      <rect x="8" y="820" width="292" height="126" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.4"></rect>
+      <text x="20" y="850" font-size="13" font-weight="600" fill="#065f46">commit() 提交</text>
+      <text x="20" y="874" font-size="11.5" fill="#374151">• doCommit → Connection.commit()</text>
+      <text x="20" y="895" font-size="11.5" fill="#374151">• 触发 before/afterCommit 回调</text>
+      <text x="20" y="916" font-size="11.5" fill="#374151">• @TransactionalEventListener 默认在此刻</text>
+
+      <rect x="580" y="820" width="292" height="126" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1.4"></rect>
+      <text x="592" y="844" font-size="12.5" font-weight="600" fill="#92400e">异常 → 回滚判定</text>
+      <text x="592" y="860" font-size="10.5" fill="#b45309">completeTransactionAfterThrowing()</text>
+      <text x="592" y="878" font-size="11.5" fill="#374151">• rollbackOn：默认只认 RuntimeException/Error</text>
+      <text x="592" y="896" font-size="11.5" fill="#374151">• 命中 → rollback()；NESTED 回滚到保存点</text>
+      <text x="592" y="914" font-size="11.5" fill="#374151">• 没命中 → 照样 commit()（失效场景 ④）</text>
+      <text x="592" y="932" font-size="11.5" fill="#374151">• 异常原样抛给调用方</text>
+
+      <path d="M154 946 V958 Q154 966 164 966 H440" fill="none" stroke="#9ca3af" stroke-width="1.6"></path>
+      <path d="M726 946 V958 Q726 966 716 966 H440" fill="none" stroke="#9ca3af" stroke-width="1.6"></path>
+      <line x1="440" y1="966" x2="440" y2="986" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#ar)"></line>
+
+      <!-- ④ 清理 -->
+      <rect x="210" y="990" width="460" height="72" rx="10" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.4"></rect>
+      <text x="226" y="1014" font-size="13.5" font-weight="600" fill="#5b21b6">④ finally · 清理（拦截器 + 事务管理器）</text>
+      <text x="226" y="1034" font-size="11" fill="#4b5563">管理器 cleanupAfterCompletion() · 拦截器 cleanupTransactionInfo()</text>
+      <text x="226" y="1051" font-size="11" fill="#6b7280">解绑 ThreadLocal · 连接还池 · autocommit 复位</text>
+
+      <!-- ThreadLocal 面板 -->
+      <rect x="8" y="1084" width="864" height="124" rx="10" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.4"></rect>
+      <text x="22" y="1108" font-size="13" font-weight="600" fill="#6d28d9">ThreadLocal 里存了什么（TransactionSynchronizationManager）—— 也是「多线程失效」的根</text>
+
+      <line x1="300" y1="1120" x2="300" y2="1174" stroke="#ddd6fe" stroke-width="1.2"></line>
+      <line x1="588" y1="1120" x2="588" y2="1174" stroke="#ddd6fe" stroke-width="1.2"></line>
+
+      <text x="22" y="1131" font-size="12" font-weight="600" fill="#5b21b6">resources</text>
+      <text x="22" y="1150" font-size="11" fill="#4b5563">Map&lt;DataSource, ConnectionHolder&gt;</text>
+      <text x="22" y="1167" font-size="11" fill="#4b5563">连接 + transactionActive</text>
+
+      <text x="316" y="1131" font-size="12" font-weight="600" fill="#5b21b6">synchronizations</text>
+      <text x="316" y="1150" font-size="11" fill="#4b5563">afterCommit / afterCompletion 回调</text>
+      <text x="316" y="1167" font-size="11" fill="#4b5563">@TransactionalEventListener 落点</text>
+
+      <text x="604" y="1131" font-size="12" font-weight="600" fill="#5b21b6">currentTransaction*</text>
+      <text x="604" y="1150" font-size="11" fill="#4b5563">name / readOnly / isolationLevel</text>
+      <text x="604" y="1167" font-size="11" fill="#4b5563">传播判断与调试上下文</text>
+
+      <text x="22" y="1192" font-size="11" fill="#6d28d9">子线程看不到父线程的绑定：方法里开线程池 = 另一条连接、另一个事务（失效场景 ⑤）</text>
+    </svg>
+    <figcaption>读图：上半段启动期只发生一次（装配 Advisor → 生成代理），下半段每次调用都走一遍。两个菱形就是两道必考题——<b>入口「已有事务吗」</b>决定加入还是新建（传播行为，§03）；<b>出口「异常匹配回滚规则吗」</b>决定回滚还是照样提交（失效场景 ③④）。注意<b>挂起 ≠ 还池</b>：REQUIRES_NEW 挂起外层时，外层连接仍被 SuspendedResourcesHolder 持有，只是从 ThreadLocal 解绑。</figcaption>
+  </figure>
+
+  <h3>源码骨架：Around 就是这段 try / catch / finally</h3>
+  <pre><code>// TransactionAspectSupport#invokeWithinTransaction —— 简化骨架，Spring 事务的 Around
+TransactionInfo txInfo = createTransactionIfNecessary(ptm, txAttr, id);   // ① 开事务
+Object retVal;
+try {
+    retVal = invocation.proceedWithInvocation();          // ② 业务方法
+} catch (Throwable ex) {
+    completeTransactionAfterThrowing(txInfo, ex);         // ③ 异常：按 rollbackOn 回滚或提交
+    throw ex;                                             //    异常原样抛给调用方
+} finally {
+    cleanupTransactionInfo(txInfo);                       // ④ 恢复线程上的事务上下文
+}
+commitTransactionAfterReturning(txInfo);                  // ③ 正常返回：提交
+return retVal;</code></pre>
+  <ul>
+    <li><strong>分层记</strong>：拦截器只管<b>时机</b>（何时开、何时提交/回滚、何时清理），事务管理器管<b>动作</b>（取连接、autocommit、隔离级别、savepoint、挂起）——面试报 <code>TransactionInterceptor</code> + <code>PlatformTransactionManager</code> 两个名字就够展开。</li>
+    <li><strong>提交和回滚不对称</strong>：异常先过 rollbackOn()（默认只认 RuntimeException/Error），不匹配就照样 commit——失效场景 ③（吞异常）④（受检异常）都落在这个出口。</li>
+    <li><strong>吞异常救不回内层</strong>：内层 REQUIRED 失败时事务已被标记 rollback-only，外层 catch 后正常返回，提交时照样抛 UnexpectedRollbackException（"Transaction rolled back because it has been marked as rollback-only"）。</li>
+  </ul>
+
+  <h3>面试可报的类名（按调用顺序背）</h3>
+  <table>
+    <tr><th>阶段</th><th>关键类 / 方法</th><th>职责（一句话）</th></tr>
+    <tr><td>装配</td><td><code>@EnableTransactionManagement</code>（Boot 自动配置代劳）</td><td>导入 ProxyTransactionManagementConfiguration，注册事务 Advisor</td></tr>
+    <tr><td>切面</td><td><code>BeanFactoryTransactionAttributeSourceAdvisor</code></td><td>切点解析 @Transactional 属性；通知就是 TransactionInterceptor</td></tr>
+    <tr><td>拦截</td><td><code>TransactionInterceptor.invoke()</code></td><td>Around 通知本体，业务调用先经过它</td></tr>
+    <tr><td>骨架</td><td><code>TransactionAspectSupport.invokeWithinTransaction()</code></td><td>开事务 → proceed → 提交/回滚 → 清理 的模板</td></tr>
+    <tr><td>管理器</td><td><code>PlatformTransactionManager</code>（DataSource / Jpa）</td><td>getTransaction() / commit() / rollback() 三个入口</td></tr>
+    <tr><td>传播</td><td><code>AbstractPlatformTransactionManager</code></td><td>判有无事务、挂起/恢复、保存点、提交回滚模板</td></tr>
+    <tr><td>绑定</td><td><code>TransactionSynchronizationManager</code> + <code>ConnectionHolder</code></td><td>ThreadLocal 存连接与事务状态、afterCommit 回调</td></tr>
+    <tr><td>连接</td><td><code>DataSourceUtils.getConnection()</code></td><td>线程已绑定就复用同一连接，否则取新连接并绑定</td></tr>
+  </table>
+
+  <h3>回滚规则（官网口径）⭐</h3>
+  <ul>
+    <li>默认<strong>只回滚 RuntimeException 和 Error</strong>；受检异常（如 IOException）<strong>不回滚</strong>——官方文档明确的默认规则，也是"事务没回滚"事故的第一嫌疑。</li>
+    <li>让受检异常回滚：@Transactional(rollbackFor = IOException.class)；反向：noRollbackFor。</li>
+    <li><strong>为什么默认这样</strong>（EJB 约定）：受检异常是"声明在签名里、调用方必须处理"的可预期业务结果，回不回滚交给你决定；RuntimeException/Error 是程序/系统事故，事务状态不可信，默认回滚。</li>
+    <li><strong>实践</strong>：写操作方法统一加 <code>rollbackFor = Exception.class</code> 当安全网是合理的；但它救不了"吞异常"（拦截器看不到）和"自调用"（没走代理）。</li>
+  </ul>
+  <pre><code>@Transactional(rollbackFor = BizException.class)   // 受检/自定义异常也回滚
+public void settle(Order order) { ... }</code></pre>
+</section>
+
+<section id="propagation">
+  <h2><span class="no">03</span>七种传播行为 ⭐（背表格 + 记场景）</h2>
+  <p>传播行为回答一个问题：<strong>方法 B 被事务中的 A 调用时，B 的事务怎么算</strong>：</p>
+  <table>
+    <tr><th>传播行为</th><th>A 有事务时</th><th>A 无事务时</th><th>场景记忆</th></tr>
+    <tr><td><strong>REQUIRED</strong>（默认）</td><td>加入 A 的事务</td><td>新建一个</td><td>绝大多数字操作；一荣俱荣一损俱损</td></tr>
+    <tr><td><strong>REQUIRES_NEW</strong></td><td><strong>挂起 A 的事务，开独立新事务</strong>（用新连接）</td><td>新建</td><td>主流程成败与它无关：<strong>操作日志、审计、通知</strong>——主事务回滚了日志也得留下</td></tr>
+    <tr><td><strong>NESTED</strong></td><td>在 A 事务内建<strong>保存点（savepoint）</strong>，部分回滚</td><td>新建</td><td>批量处理"错一条跳一条"：B 回滚到保存点，外层可继续</td></tr>
+    <tr><td>SUPPORTS</td><td>加入</td><td>非事务跑</td><td>查询方法：有事务就跟着，没有也无所谓</td></tr>
+    <tr><td>NOT_SUPPORTED</td><td>挂起 A，<strong>非事务</strong>跑</td><td>非事务跑</td><td>大查询/耗时操作：别占着事务连接不放</td></tr>
+    <tr><td>MANDATORY</td><td>加入</td><td><strong>抛异常</strong></td><td>强制契约：这方法必须在事务里被调</td></tr>
+    <tr><td>NEVER</td><td><strong>抛异常</strong></td><td>非事务跑</td><td>反向契约：禁止在事务里调（如发外部通知）</td></tr>
+  </table>
+  <h3>REQUIRES_NEW vs NESTED（必考对比）</h3>
+  <ul>
+    <li><strong>REQUIRES_NEW = 两个物理事务、两个连接</strong>：内层提交后外层失败，内层<strong>不跟着回滚</strong>（真独立）。</li>
+    <li><strong>NESTED = 一个物理事务、一个连接 + savepoint</strong>：内层回滚只回到保存点，<strong>外层最终回滚时内层一起没</strong>（逻辑嵌套）。注：JDBC savepoint 支持 required（DataSourceTransactionManager 可用）；JPA/Hibernate 不支持 NESTED。</li>
+    <li>记忆：<strong>NEW 是"分家"，NESTED 是"可撤销的尝试"</strong>。</li>
+  </ul>
+  <div class="box tip"><p><strong>答题技巧</strong>：报完表格立刻给场景——"写日志用 REQUIRES_NEW 防止主事务回滚连带日志消失；批量导入用 NESTED 实现错一条跳一条"——传播行为题的分差全在场景上。</p></div>
+</section>
+
+<section id="isolation">
+  <h2><span class="no">04</span>隔离级别（Spring 侧怎么配，原理在 06-sql）</h2>
+  <table>
+    <tr><th>级别</th><th>脏读</th><th>不可重复读</th><th>幻读</th></tr>
+    <tr><td>READ_UNCOMMITTED</td><td>可能</td><td>可能</td><td>可能</td></tr>
+    <tr><td>READ_COMMITTED（Oracle/PG 默认）</td><td>×</td><td>可能</td><td>可能</td></tr>
+    <tr><td>REPEATABLE_READ（MySQL InnoDB 默认）</td><td>×</td><td>×</td><td>基本避免（MVCC+间隙锁）</td></tr>
+    <tr><td>SERIALIZABLE</td><td>×</td><td>×</td><td>×</td></tr>
+  </table>
+  <ul>
+    <li>@Transactional(isolation = Isolation.REPEATABLE_READ) 逐方法覆盖；默认用数据库默认（-1，USE_DEFAULTS）。</li>
+    <li><strong>幻读一句话</strong>：同一事务两次同条件查询，第二次多/少了行（"不可重复读"是同一行的值变了）。InnoDB RR 靠 MVCC（快照读）+ next-key lock（当前读）基本避免；"先查后插"的防重仍要靠唯一索引。</li>
+    <li><strong>去重约定</strong>：四种异常现象的机制详解（MVCC、锁、RR 下的幻读细节）归 <a href="../06-sql/README.html">06-sql 数据库板块</a>——Spring 面试答到"隔离级别是委托给数据库的，Spring 只是透传配置"即满分。</li>
+  </ul>
+</section>
+
+<section id="fail">
+  <h2><span class="no">05</span>失效场景大全 ⭐⭐（数出 8 种直接封顶）</h2>
+  <table>
+    <tr><th>#</th><th>场景</th><th>一句话原因</th></tr>
+    <tr><td>①</td><td><strong>自调用</strong>（同类方法互调）</td><td>this 不走代理（第 02 章第 ① 条原样适用）</td></tr>
+    <tr><td>②</td><td><strong>非 public 方法</strong>（笔记：private 失效）</td><td>官方明确：代理只拦 public</td></tr>
+    <tr><td>③</td><td><strong>异常被 catch 吞掉</strong></td><td>拦截器看不到异常 → 正常提交</td></tr>
+    <tr><td>④</td><td><strong>抛受检异常但没配 rollbackFor</strong></td><td>默认只回滚 RuntimeException/Error</td></tr>
+    <tr><td>⑤</td><td><strong>多线程</strong>（方法内开线程池干活）</td><td>事务绑 ThreadLocal，子线程是另一条连接、另一个世界</td></tr>
+    <tr><td>⑥</td><td>数据库引擎不支持</td><td>MyISAM 没有事务；或 DataSource 没接入事务管理器</td></tr>
+    <tr><td>⑦</td><td><strong>传播行为配错</strong>（NOT_SUPPORTED / NEVER）</td><td>方法压根没跑在事务里</td></tr>
+    <tr><td>⑧</td><td>final / static / 类没被容器管理</td><td>第 02 章代理失效同款（CGLIB 重写不了）</td></tr>
+  </table>
+  <h3>⑤ 多线程失效怎么救（按语义选，不是让它"加入"）</h3>
+  <ul>
+    <li><strong>主事务成功后的动作</strong>（发券/通知/日志）：<code>@TransactionalEventListener(phase = AFTER_COMMIT)</code> + <code>@Async</code>，异步方法自己标 <code>@Transactional</code>（独立事务）——提交后才执行，主事务回滚则不发。</li>
+    <li><strong>子线程任务独立成败</strong>（批量每条各自提交）：子线程内用 <code>TransactionTemplate</code>，或调用另一个 Bean 的 <code>@Transactional</code> 方法（必须走代理）。</li>
+    <li><strong>要求与主流程同生共死</strong>：做不到——别跨线程；改同步执行，或状态机 + 补偿 / outbox 最终一致。</li>
+    <li>两条铁律：子线程<strong>不可能加入</strong>主线程事务；ThreadLocal 只传 userId/traceId，<strong>别传 Connection/EntityManager</strong>。</li>
+  </ul>
+  <div class="box warn"><p><strong>连环考套路</strong>：面试官问完"事务失效"经常追问"②里 protected 方法行不行"（Boot 2.x CGLIB 下仍不建议，官方只保证 public）、"⑤怎么救"（见上：AFTER_COMMIT 事件 / 子线程独立事务 / 别跨线程）。把追问都备好，这题就是你的得分主场。</p></div>
+</section>
+
+<section id="pitfall">
+  <h2><span class="no">06</span>生产坑（笔记原坑并入）</h2>
+  <ul>
+    <li><strong>JPA/Hibernate 懒加载必须在事务内</strong>（笔记原文）：本质是<strong>持久化上下文（Session）关了</strong>，不是"没事务"——出了事务 EntityManager 解绑，代理首次访问发不出 SQL → LazyInitializationException。读操作本身不要求事务（单条查询 auto-commit 也能跑），但访问懒关联要在 Session 开着的范围内；<strong>事务内取完</strong>（JOIN FETCH / @EntityGraph / DTO 投影）。生产关 OSIV（<code>spring.jpa.open-in-view=false</code>），别把实体带出事务再懒加载。</li>
+    <li><strong>长事务（大事务）三宗罪</strong>：连接被长期占用（连接池耗尽的头号原因）、锁持有时间长（并发冲突）、undo 膨胀（回滚成本）。治理：把 RPC/文件 IO/发消息挪出事务（这也是 NOT_SUPPORTED 的场景）、@TransactionalEventListener 事务提交后再发事件（笔记原文点名）、拆小方法。</li>
+    <li><strong>事务内发 MQ 的坑</strong>：事务还没提交消息已发出，消费方查不到数据 → 用 @TransactionalEventListener(AFTER_COMMIT) 或事务消息（链 <a href="../11-kafka/README.html">11-kafka</a>）。</li>
+    <li><strong>readOnly = true</strong>：是 hint，<strong>不是隔离级别</strong>（不改变可见性/锁）。链路：Spring 标记（读写分离路由依据）→ JDBC <code>setReadOnly</code>（PG 真拒绝写，MySQL 看驱动）→ Hibernate <code>FlushMode.MANUAL</code>（查询前不自动 flush、跳过脏检查）。收益主要是语义正确/防误写/少检查，<strong>性能提升很小</strong>；只读事务里改实体会静默不生效（不 flush）。</li>
+  </ul>
+</section>
+
+<section id="followup">
+  <h2><span class="no">07</span>高频追问与陷阱</h2>
+  <ul>
+    <li><strong>追问链：事务注解加哪里 →</strong>→ 官方建议加在具体实现类/实现方法上（接口上加在 JDK 代理下才可见，CGLIB 下接口注解不生效）→ 7 年口径：Service 实现类方法上，一个公开方法一个事务边界。</li>
+    <li><strong>追问链：事务什么时候提交相对业务代码 →</strong>→ 方法正常返回后拦截器才 commit → 所以"事务里发通知/写缓存"要小心：提交前别对外可见（用 AFTER_COMMIT）。</li>
+    <li><strong>追问：@Transactional 和 synchronized 谁包谁 →</strong>→ <strong>事务包锁</strong>（锁在方法内、提交在方法外）；锁盖不住提交窗口，单机还挡不了多实例——超卖例见本节下方详解。</li>
+    <li><strong>陷阱：rollbackFor = Exception.class 会连 Error 也回滚吗 →</strong>→ Error 本来默认就回滚；rollbackFor 是"追加"，不是替换。</li>
+    <li><strong>场景题：转账接口偶发不回滚 →</strong>→ 按失效清单排查：受检异常没配 rollbackFor（最常见）→ 自调用 → 多线程 → 引擎。</li>
+  </ul>
+
+  <h3>追问详解：谁包谁——事务包锁（超卖例）</h3>
+  <p>固定答案：<strong>事务在外、锁在内</strong>。代理在方法外开事务/提交；synchronized 在方法体内，方法一返回就放锁，事务才提交。</p>
+  <pre><code>调用方 → 事务代理【BEGIN】→ 目标方法【synchronized 加锁 → 业务 → 释放锁】→ 事务代理【COMMIT】
+                                  ↑ 锁只盖住这一段                    ↑ 提交发生在放锁之后</code></pre>
+  <pre><code>@Service
+public class StockService {
+    @Transactional
+    public synchronized void decrease(Long skuId, int qty) {
+        Stock s = stockMapper.selectById(skuId);         // T1 读到 10
+        stockMapper.updateQty(skuId, s.getQty() - qty);  // 写回 9（绝对值覆盖）
+    }
+}</code></pre>
+  <table>
+    <tr><th>时刻</th><th>T1</th><th>T2</th></tr>
+    <tr><td>①</td><td>开事务、拿锁、读 10、写 9</td><td>等锁</td></tr>
+    <tr><td>②</td><td>方法返回、<strong>释放锁</strong>（还没提交）</td><td>拿到锁、开新事务、<strong>仍读到 10</strong>（T1 未提交）</td></tr>
+    <tr><td>③</td><td>提交，库存 9</td><td>写 9、提交，库存还是 9</td></tr>
+  </table>
+  <p>卖了两件、库存只减一件 → <strong>超卖</strong>。不是锁没生效，是<strong>锁没盖住提交窗口</strong>。</p>
+  <ul>
+    <li><strong>正解 1（首选）：把并发控制下沉到数据库</strong>——行锁 <code>select ... for update</code>（锁随事务提交才释放），或原子更新 <code>update stock set qty = qty - ? where sku_id = ? and qty &gt;= ?</code>，影响行数为 0 就抛"库存不足"。</li>
+    <li><strong>正解 2：乐观锁</strong>——<code>@Version</code> / <code>where version = ?</code>，冲突失败重试；适合冲突少的场景。</li>
+    <li><strong>正解 3：锁放事务外</strong>——非事务外层加锁（本地/分布式），再调用事务方法，提交后才解锁；<strong>外层不能是 @Transactional 方法</strong>，且内层调用必须走代理（另一个 Bean 或 self 注入），否则事务不生效。</li>
+    <li><strong>单机局限</strong>：synchronized 只在单个 JVM 内有效，多实例部署等于没锁。</li>
+  </ul>
+</section>
+
+<section id="checklist">
+  <h2><span class="no">08</span>面试自查清单</h2>
+  <ol>
+    <li>底层一句话：AOP 代理 + TransactionInterceptor，事务状态绑 ThreadLocal；能按「装配 → 拦截 → getTransaction/doBegin → proceed → commit/rollback → 清理」串成一条链。</li>
+    <li>回滚规则：默认 RuntimeException/Error；rollbackFor 追加受检异常。</li>
+    <li>七种传播全表 + REQUIRED/REQUIRES_NEW/NESTED 三巨头的场景答法；NEW vs NESTED（两物理事务 vs savepoint）。</li>
+    <li>隔离级别四档表格 + "Spring 只是透传给数据库"的口径（原理链 06-sql）。</li>
+    <li>失效 8 场景能数全，自调用/受检异常/多线程三条能展开讲。</li>
+    <li>生产坑：懒加载须在事务内（笔记）、长事务三宗罪、事务内发 MQ 的 AFTER_COMMIT 解法。</li>
+    <li>锁与事务的先后关系（锁包事务）能结合超卖场景讲。</li>
+  </ol>
+  <div class="pager">
+    <a href="02-AOP.html">⬅ 上一章：AOP 原理</a>
+    <a class="next" href="04-SpringBoot.html">下一章：Spring Boot →</a>
+  </div>
+</section>
+
+<div class="box note">
+  <p><strong>本章来源</strong>（2026-10-21 四源交叉生成）：① 蓝本 AlgoMaster + 通行考点；② <a href="https://javaguide.cn/system-design/framework/spring">JavaGuide Spring 专题</a>（事务传播与失效场景口径）；③ <a href="https://pdai.tech/md/spring/spring.html">pdai.tech Spring 系列</a>（事务源码篇）；④ <a href="https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative.html">Spring 官方文档 · 声明式事务</a>（回滚默认规则、public 建议、注解位置建议）；既有笔记 Java/Spring.md 事务场景（52-59 行：TransactionInterceptor、private 失效、JPA 懒加载、TransactionalEventListener 全部并入）。2026-11-30 增补全链路流程图、invokeWithinTransaction 骨架与类名表（Spring Framework 6.x 源码口径）。</p>
+</div>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · <a href="README.html">04 Spring 与框架生态</a> · 第 03 章 Spring 事务</footer>
+</div></main>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0% -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+// 内联轻量 Java 语法高亮（零依赖，保持页面离线自包含）
+(function(){
+  const KW=new Set('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public record return short static strictfp super switch synchronized this throw throws transient try var void volatile while yield true false null'.split(' '));
+  const RE=/(\/\*[\s\S]*?(?:\*\/|$))|(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|(@[A-Za-z_]\w*)|(\b0[xXbB][0-9a-fA-F_]+\b|\b\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?[fFdDlL]?\b|\.\d[\d_]*(?:[eE][+-]?\d+)?[fFdDlL]?\b)|([A-Za-z_$][\w$]*)/g;
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('pre code').forEach(el=>{
+    const src=el.textContent;
+    let out='',last=0,m;RE.lastIndex=0;
+    while((m=RE.exec(src))){
+      out+=esc(src.slice(last,m.index));
+      const t=m[0];
+      if(m[1]||m[2])out+='<span class="tok-c">'+esc(t)+'</span>';
+      else if(m[3])out+='<span class="tok-s">'+esc(t)+'</span>';
+      else if(m[4])out+='<span class="tok-a">'+esc(t)+'</span>';
+      else if(m[5])out+='<span class="tok-n">'+esc(t)+'</span>';
+      else if(KW.has(m[6]))out+='<span class="tok-k">'+esc(m[6])+'</span>';
+      else if(/^[A-Z]/.test(m[6]))out+='<span class="tok-t">'+esc(m[6])+'</span>';
+      else out+=esc(t);
+      last=m.index+t.length;
+    }
+    el.innerHTML=out+esc(src.slice(last));
+  });
+})();
+
+// 代码块一键复制（零依赖，保持页面离线自包含）
+(function(){
+  const done=btn=>{btn.textContent='已复制 ✓';setTimeout(()=>btn.textContent='复制',1200);};
+  const fallback=(text,btn)=>{
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done(btn);}catch(e){}
+    ta.remove();
+  };
+  document.querySelectorAll('pre').forEach(pre=>{
+    if(pre.querySelector('.copy-btn'))return;
+    const btn=document.createElement('button');
+    btn.className='copy-btn';btn.type='button';btn.textContent='复制';
+    btn.addEventListener('click',()=>{
+      const code=pre.querySelector('code');
+      const text=(code||pre).innerText;
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(()=>done(btn),()=>fallback(text,btn));
+      else fallback(text,btn);
+    });
+    pre.appendChild(btn);
+  });
+})();
+</script>
+</body>
+</html>

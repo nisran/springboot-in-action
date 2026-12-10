@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 19 章 · 性能指标与压测方法论 — HLD 系统设计</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  h4{font-size:16px;margin:22px 0 8px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.7;margin:14px 0}
+  pre code{background:none;color:inherit;padding:0;font-size:inherit}
+  pre .cm{color:#94a3b8}
+  pre .tok-c{color:#94a3b8;font-style:italic}
+  pre .tok-k{color:#c084fc}
+  pre .tok-t{color:#7dd3fc}
+  pre .tok-s{color:#7ee787}
+  pre .tok-n{color:#fbbf24}
+  pre .tok-a{color:#fb923c}
+  pre{position:relative}
+  pre .copy-btn{position:absolute;top:8px;right:8px;opacity:.45;transition:opacity .2s;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#cbd5e1;font-size:12px;line-height:1;padding:5px 10px;border-radius:7px;cursor:pointer;user-select:none;font-family:inherit}
+  pre:hover .copy-btn{opacity:1}
+  pre .copy-btn:active{background:rgba(255,255,255,.16)}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .qa{border-left:4px solid var(--primary)}
+  .qa ol{margin:6px 0 0}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  .pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px}
+  .pager a{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;text-decoration:none;color:var(--ink);font-size:14px}
+  .pager a:hover{border-color:var(--primary);color:var(--primary)}
+  .pager .next{text-align:right}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="README.html">⬅ 08 HLD 系统设计</a></div>
+  <a href="#qa">面试怎么考</a>
+  <a href="#metrics">指标体系总览</a>
+  <a href="#rt">RT 响应时间 ⭐⭐</a>
+  <a href="#pct">分位数与长尾 ⭐⭐</a>
+  <a href="#tps">吞吐与并发 ⭐</a>
+  <a href="#littles">Little's Law ⭐</a>
+  <a href="#usl">Amdahl → USL：拐点</a>
+  <a href="#tail">Tail at Scale</a>
+  <a href="#types">压测六型 ⭐⭐</a>
+  <a href="#method">方法论十步 ⭐⭐</a>
+  <a href="#tools">工具箱选型</a>
+  <a href="#case">实战：WMS 全流程</a>
+  <a href="#followup">高频追问与陷阱</a>
+  <a href="#checklist">自查清单</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">章节导航</div>
+  <a href="18-安全.html">⬅ 上一章：18 安全</a>
+  <a href="20-概念深挖.html">下一章：20 概念深挖 →</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>第 19 章 · 性能指标与压测方法论</h1>
+    <div class="sub">RT / TPS / QPS / 并发 / 分位数 / Little's Law / USL 拐点 / Tail at Scale —— 每个指标"是什么·怎么用·为什么"，加上一套从定目标到出报告的完整压测方法论</div>
+    <div class="meta">
+      <span>⭐ 高级岗/架构师必修：指标原理 + 方法论</span>
+      <span>多源收集：Gil Tene / Google SRE / Grafana / Gunther USL ✅</span>
+      <span>关联：<a href="../02-concurrency/06-线程池.html" style="color:#fff">02/06 线程池两公式</a> · <a href="../18-devops/08-可观测性.html" style="color:#fff">18/08 可观测性</a></span>
+    </div>
+  </div>
+</header>
+
+<section id="qa">
+  <h2><span class="no">01</span>面试怎么考</h2>
+  <div class="box note qa">
+    <ol>
+      <li>RT、TPS、QPS、并发数分别是什么？它们之间有什么关系？⭐⭐</li>
+      <li>为什么监控要看 P99 而不是平均值？平均响应时间正常，用户却反馈慢，可能是什么问题？⭐⭐</li>
+      <li>P99 是怎么算出来的？两个实例各自的 P99 为什么不能平均成全局 P99？⭐</li>
+      <li>什么是压测？怎么做？有没有一套完整的方法论，而不是"拿 JMeter 调一堆线程跑一下"？⭐⭐</li>
+      <li>压测报告里的数据你怎么判断可不可信？（考 Little's Law 自洽校验与协同遗漏）⭐</li>
+      <li>加机器为什么吞吐不是线性提升？讲讲 Amdahl 定律和 USL。⭐（架构师分水岭）</li>
+      <li>压测有哪些类型？smoke、stress、spike、soak 分别验证什么？⭐</li>
+      <li>你们系统的容量是多少？怎么得出的？大促前怎么做容量规划？⭐（结合自己业务答）</li>
+    </ol>
+  </div>
+  <p>这一章的定位：<strong>把"性能"从形容词变成数字，把"压测"从跑工具变成受控实验</strong>。高级岗与架构岗的分水岭不在于会不会用 JMeter，而在于：指标怎么定义（分位数为什么比平均诚实）、数据怎么验证（Little's Law 一票否决假报告）、瓶颈怎么解释（USL 告诉你加机器为什么不管用）。本章每个指标都按<strong>是什么 → 怎么用 → 原理</strong>三层展开。</p>
+  <div class="box note"><p><strong>阅读地图</strong>：指标体系的落地监控（Prometheus/PromQL/RED/USE）在 <a href="../18-devops/08-可观测性.html">18-devops/08 可观测性</a>；GC 停顿对 RT 长尾的影响在 <a href="../03-jvm/07-调优与排查.html">03-jvm/07 调优与排查</a>；线程数/队列容量两个公式在 <a href="../02-concurrency/06-线程池.html">02-concurrency/06 线程池 §07·§08</a>——本章是它们的理论地基，四面互链。</p></div>
+</section>
+
+<section id="metrics">
+  <h2><span class="no">02</span>指标体系总览：四族一链</h2>
+  <p>性能指标不是一堆散落的数字，而是<strong>四族指标 + 一条把它们串起来的公式</strong>：</p>
+  <table>
+    <tr><th>族</th><th>代表指标</th><th>回答的问题</th><th>典型单位</th></tr>
+    <tr><td><strong>延迟</strong>（Latency/RT）</td><td>RT、P50/P95/P99/P999</td><td>多快？</td><td>ms / s</td></tr>
+    <tr><td><strong>吞吐</strong>（Throughput）</td><td>TPS、QPS、RPS、带宽</td><td>每秒干多少？</td><td>次/秒 / Mbps</td></tr>
+    <tr><td><strong>并发</strong>（Concurrency）</td><td>并发数、在途请求数、在线连接数</td><td>同时在干多少？</td><td>个</td></tr>
+    <tr><td><strong>资源与质量</strong></td><td>CPU、内存、GC、连接池水位、错误率、可用性</td><td>健康吗？瓶颈在哪？</td><td>% / 个 / 次</td></tr>
+  </table>
+  <pre><code>把前三族串起来的一条公式（Little's Law，第 06 节）：
+
+   并发数 L  =  吞吐 λ × 响应时间 W      （三者知二必可推一）
+   例：1000 TPS × 平均 RT 50ms = 50 个请求同时在途</code></pre>
+  <div class="box tip"><p><strong>怎么用这张表</strong>：任何性能对话先对齐四族——"用户说慢"是延迟族、"扛不住"先问吞吐目标多少、容量规划用并发族、排查瓶颈看资源族。四族缺一族，结论就可能是错的：只报 TPS 不报 RT 是耍流氓（错误率 100% 的服务 TPS 可以很高）。</p></div>
+  <h3>术语链：SLI → SLO → SLA（指标的目标值体系）</h3>
+  <ul>
+    <li><strong>SLI</strong>（Service Level Indicator，指标）：测什么——如"P99 响应时间"、"成功请求占比"。</li>
+    <li><strong>SLO</strong>（Objective，目标）：SLI 要达到多少——如"99% 的请求 &lt; 400ms"、"月可用性 99.9%"。</li>
+    <li><strong>SLA</strong>（Agreement，协议）：对外合同化的 SLO，违反要赔——对外承诺，内部管理用 SLO。</li>
+    <li><strong>错误预算</strong>（Error Budget）= 1 − SLO：SLO 99.9% → 预算 0.1%。预算内可以冒险发版，烧完就冻结变更只做稳定性——这是 Google SRE 的核心管理哲学。</li>
+  </ul>
+  <div class="box note"><p>SLO 怎么定、错误预算怎么花、烧钱速率告警（multi-window multi-burn-rate）的完整口径见 <a href="../18-devops/08-可观测性.html">18-devops/08 可观测性</a>与 Google SRE Workbook（本章来源⑤）。本章记住一句：<strong>SLO 用分位数定义延迟目标，不用平均值</strong>——原因在下一节。</p></div>
+</section>
+
+<section id="rt">
+  <h2><span class="no">03</span>RT 响应时间 ⭐⭐</h2>
+  <h3>是什么</h3>
+  <p><strong>RT（Response Time）/ 延迟（Latency）：一个请求从发出到收到完整响应的耗时</strong>。严格区分（DDIA 口径）：响应时间是<strong>客户端看到的总耗时</strong>（服务处理 + 网络延迟 + 排队延迟），latency 本义是请求"等待被处理"的时长——日常口语混用，面试主动区分是加分项。注意它是一个<strong>分布</strong>而不是一个数：同一接口一万次请求有一万个 RT，所以谈 RT 必须谈"哪个统计口径"——平均、P50、P99（下一节）。</p>
+  <h3>怎么用</h3>
+  <ul>
+    <li><strong>定 SLO</strong>："P99 ≤ 200ms"——写进接口契约与告警规则。</li>
+    <li><strong>看趋势</strong>：监控上 RT 曲线突刺 → 对照时间点找变更/ GC / 流量尖峰。</li>
+    <li><strong>排查分层</strong>：RT 涨了，先看涨在哪一段（下述三段解剖），涨哪段修哪层。</li>
+  </ul>
+  <h3>原理：RT 三段解剖</h3>
+  <pre><code>端到端 RT  =  网络传输（往返）  +  系统内排队       +  实际处理
+              ├─ 机房/带宽/距离     ├─ 线程池队列        ├─ CPU 计算
+              ├─ TLS 握手(首次)     ├─ DB 连接池等待     ├─ 慢 SQL
+              └─ 客户端到服务端     └─ 下游 RPC 排队     └─ 下游处理时间
+
+诊断口诀：排队段涨 = 容量不足（加资源/限流）；处理段涨 = 代码或下游变慢（ profiling/慢SQL）；
+          网络段涨 = 环境问题（DNS、跨机房、丢包重传）。</code></pre>
+  <div class="box note"><p><strong>客户端视角 vs 服务端视角</strong>：APM 里看到的"服务端处理 50ms"≠ 用户感受的 RT（还有网络 + 前端渲染）。谈 SLA 要说清视角；跨机房调用网络段可能比处理段还大。</p></div>
+</section>
+
+<section id="pct">
+  <h2><span class="no">04</span>分位数与长尾：P50/P95/P99 ⭐⭐</h2>
+  <h3>是什么</h3>
+  <p><strong>Pk（第 k 百分位）：k% 的请求比它快</strong>。P50 = 中位数（一半请求比它快），P99 = 99% 的请求比它快——也就是<strong>最慢的 1% 请求的最快值</strong>，专盯长尾。</p>
+  <h3>为什么平均数会骗人（原理）</h3>
+  <p>延迟分布是典型的<strong>重尾分布</strong>：绝大多数请求快，极少数极慢。平均值会被尾巴拖走，完全失去代表性：</p>
+  <pre><code>100 个请求：98 个 10ms + 2 个 1000ms（撞上 GC 停顿）
+  平均值 = (98×10 + 2×1000)/100 = 29.8ms   ← 感觉"还好"
+  P50    = 10ms                            ← 一半人的体感
+  P99    = 1000ms                          ← 排序后第 99 个：最慢那批用户整整慢 100 倍！
+
+结论：平均值 ≈ 一个"谁也不是"的数（没有任何请求真的耗时 29.8ms）；
+      用户体验由分位数刻画，SLO 用 P99/P95 定义（Google SRE Book 建议用分位数而非平均值做延迟 SLI）。
+注意：若 100 个里只有 1 个慢请求，P99 仍是 10ms（慢的那个是 P100）——分位数只对"占比超过 1−k%"的长尾敏感，
+      所以关键接口要同时盯 P99 与 P999/max。</code></pre>
+  <h3>Pk 怎么算：直方图而不是排序（原理）</h3>
+  <p>对海量请求逐条排序不现实，工程实现是<strong>直方图（histogram）分桶计数</strong>：把延迟值域切成 bucket，每个请求落进一个桶（原子 +1），Pk = 累积计数到 k% 时所在桶。Prometheus 的 <code>histogram_quantile()</code> 就是这么算的（所以是<strong>近似值</strong>，受桶边界影响，桶要按业务延迟量纲设计）。</p>
+  <p>极致实现是 Gil Tene 的 <strong>HdrHistogram</strong>：对数桶 + 子桶精度，值域可配置（如 1µs~1h 量程内保持恒定相对精度）、全程常数时间记录、记录路径零额外内存分配——wrk2 等压测工具的延迟数据结构。</p>
+  <h3>三个工程口径（用错就是事故）</h3>
+  <ul>
+    <li><strong>P99 of what window（SRE 经典追问）</strong>：P99 必须绑定统计窗口——"最近 5 分钟的 P99"和"全天聚合的 P99"是两个完全不同的数。监控告警用滑动短窗口，容量评估用长窗口。</li>
+    <li><strong>样本量门槛</strong>：P99 至少需要 100 个样本（才有一个落在其外）、P99.9 需要 1000 个——低流量接口算 P99.9 是自我欺骗。</li>
+    <li><strong>分位数不可跨实例平均</strong>：实例 A 的 P99=100ms、B 的 P99=900ms，"全局 P99"≠ (100+900)/2。正确做法是聚合<strong>直方图</strong>再求分位数（Prometheus 的 <code>histogram_quantile(sum(rate(...)))</code>），这正是 histogram 类型指标存在的理由。</li>
+  </ul>
+  <div class="box warn"><p><strong>高频陷阱</strong>：把平均值当 SLA（长尾被藏）；把两个实例的 P99 求平均当全局 P99；低样本接口看 P999。三条都是面试官爱埋的"你真做过监控吗"检测点。</p></div>
+</section>
+
+<section id="tps">
+  <h2><span class="no">05</span>吞吐（TPS/QPS）与并发数 ⭐</h2>
+  <h3>TPS vs QPS vs RPS：是什么</h3>
+  <table>
+    <tr><th>指标</th><th>统计单位</th><th>例</th></tr>
+    <tr><td><strong>TPS</strong>（Transactions Per Second）</td><td>一个<strong>业务事务</strong></td><td>一次"提交订单"（含创建订单+扣库存+清购物车多个动作）= 1 TPS</td></tr>
+    <tr><td><strong>QPS</strong>（Queries Per Second）</td><td>一个<strong>请求/查询</strong></td><td>上述事务发起了 8 个后端调用 = 8 QPS（对下游而言）</td></tr>
+    <tr><td><strong>RPS</strong>（Requests Per Second）</td><td>一个 HTTP 请求</td><td>压测工具口径（wrk 的 -R 就是 RPS）</td></tr>
+  </table>
+  <p><strong>怎么用</strong>：容量规划以业务 TPS 为锚（"大促峰值 5000 单/秒"），再按调用链放大成各服务的 QPS 与中间件压力（网关 QPS、DB QPS、缓存 QPS 各算各的）。<strong>一个用户 TPS 背后可能是几十上百的内部 QPS</strong>——容量估算最容易漏的就是这层放大。</p>
+  <h3>统计口径：TPS 从哪读</h3>
+  <ul>
+    <li><strong>接入层计数</strong>：网关/NGINX access log 或 metrics（最可信，口径=入口请求）；</li>
+    <li><strong>应用打点</strong>：Micrometer counter / 内部拦截器（能区分业务语义）；</li>
+    <li><strong>压测端报告</strong>：只代表"施压发出去并被响应的速率"，若施压机先瓶颈，此数是假上限。</li>
+  </ul>
+  <h3>并发数：是什么</h3>
+  <p><strong>同一时刻在系统中"在途"（已进入未返回）的请求数</strong>。它和 TPS 的区别是"瞬时存量 vs 每秒流量"——类比水管：TPS 是流速，并发数是管里的水量。与 Tomcat 工作线程数、DB 连接占用数直接挂钩（见第 06 节公式）。</p>
+  <div class="box tip"><p><strong>面试答法</strong>：TPS/QPS/并发三个词先各给一句定义，再甩出 Little's Law 把三者串起来——"三者知二推一，这是我验证压测数据的第一道关"——直接进入下一节。</p></div>
+</section>
+
+<section id="littles">
+  <h2><span class="no">06</span>Little's Law：串起一切的一条公式 ⭐</h2>
+  <h3>是什么（公式与出身）</h3>
+  <pre><code>L = λ × W
+// L：系统内平均在途数（并发数）   λ：到达速率（TPS）   W：平均停留时间（RT）
+
+出身：John Little 1961 年证明的排队论定理，且是"运营定律"（operational law）——
+不依赖任何分布假设，只要系统稳定，直接测量即可验证。适用范围极广：
+单台服务器、线程池、DB 连接池、整个分布式系统、甚至超市收银台。</code></pre>
+  <h3>怎么用：三个方向各有实战价值</h3>
+  <table>
+    <tr><th>用法</th><th>已知→推</th><th>实战例</th></tr>
+    <tr><td><strong>① 容量规划</strong></td><td>λ、W → L</td><td>目标 1000 TPS、RT 50ms → 需要扛住 50 并发 → Tomcat 线程/连接池按此配</td></tr>
+    <tr><td><strong>② 线程池/队列参数</strong></td><td>λ、W_queue → 队列容量</td><td>峰值 500 条/s × 可接受排队 1s = 队列容量 500（<a href="../02-concurrency/06-线程池.html">02/06 §08</a> 的推导源头）</td></tr>
+    <tr><td><strong>③ 压测数据自洽校验</strong></td><td>验 L ≈ λ×W（W 用平均 RT）</td><td>闭环报告称 500 TPS、平均 RT 0.9s、施压 VU 却只有 50 → 理论在途 450 ≫ VU 上限 50，<strong>数据必假</strong>（施压机瓶颈/统计口径错）</td></tr>
+  </table>
+  <div class="box tip"><p><strong>用法③是面试杀手锏</strong>：面对一份压测报告，先用 Little's Law 验算 TPS×RT 是否≈并发数（施压线程数），对不上就别信这份报告——要么施压机先饱和（TPS 是假上限），要么延迟统计有协同遗漏（第 10 节）。"你如何判断压测报告可不可信"就答这一条，立刻和背题选手拉开差距。</p></div>
+  <div class="box note"><p>反过来记也成立：L 固定时 W 与 λ 成反比——这就是<strong>过载时系统"降速自保"</strong>的数学表达：并发打满后，到达速率再高也只能以 1/W 的速率消化，多余请求在门口堆积。排队论视角下，利用率 ρ 越接近 1，排队时间越呈<strong>非线性爆炸</strong>（M/M/1：W = 1/(µ−λ)），所以容量规划要留 headroom（常用 70~80% 水位线），别贴着极限跑。</p></div>
+</section>
+
+<section id="usl">
+  <h2><span class="no">07</span>从 Amdahl 到 USL：拐点为什么存在</h2>
+  <h3>压测曲线的三个阶段（现象）</h3>
+  <pre><code>TPS
+ │        拐点(knee)      峰值        退化区（retrograde）
+ │      ╱ ─ ─ ✕ ─ ─ ─ ─ ─ ─ ─ ╲
+ │    ╱        ↑              ╲
+ │  ╱        线性区→亚线性     ╲ ← 加压反而更慢
+ │╱                                 
+ └────────────────────────────────→ 并发/负载
+RT          平缓 ─ ─ ─ ─ ─ ─ 陡增（排队+切换）→ 更陡
+
+拐点 = 加压不再换来 TPS 线性增长、RT 开始抬头的那一点 —— 压测最重要的产出。</code></pre>
+  <h3>原理：两条定律解释三阶段</h3>
+  <p><strong>Amdahl 定律</strong>（α：串行比例）：程序里总有串行段（锁、共享资源、单点），并行度再高也快不过串行部分——解释"为什么到顶"。 <strong>USL 通用扩展定律</strong>（Neil Gunther）在 Amdahl 上加第二项 β（一致性成本），是压测曲线的完整数学模型：</p>
+  <pre><code>          N                        N：并发/机器数
+C(N) = ─────────────────           α：串行（争用）系数 —— 锁、共享资源 → 吞吐封顶
+       1 + α(N−1) + βN(N−1)        β：一致性（协同）系数 —— 缓存失效同步、跨节点通信
+                                    → 二次增长项，吞吐到达峰值后"负增长"
+
+特例关系：β=0 时 USL 退化为 Amdahl；α=β=0 才是理想线性扩展。</code></pre>
+  <table>
+    <tr><th>参数情形</th><th>曲线形状</th><th>系统含义</th></tr>
+    <tr><td>α=β=0</td><td>纯线性 C(N)=N</td><td>理想并行（不存在）</td></tr>
+    <tr><td>α&gt;0, β=0</td><td>线性 → 饱和平台（上限 1/α）</td><td>锁/串行段封顶：加机器收益递减到零</td></tr>
+    <tr><td>α&gt;0, β&gt;0</td><td>线性 → 峰值 → <strong>退化</strong></td><td>一致性成本二次增长：加机器反而更慢</td></tr>
+  </table>
+  <pre><code>算例（相对吞吐，α=0.1）：
+ β=0     ：N=8→4.7×   N=16→6.4×   N=32→7.8×   … 渐近 1/α=10× 封顶
+ β=0.005 ：N=8→4.0×   N=16→4.3×   N=32→3.5× ← 峰值在 N≈13，16 台已到顶，32 台不升反降！
+
+→ "加机器解决不了锁竞争，反而放大同步成本"的数学根源；
+  参数 α/β 用压测多点数据拟合得出（横轴并发、纵轴吞吐，最小二乘拟合）。</code></pre>
+  <div class="box tip"><p><strong>面试答法</strong>："加机器为什么不是线性？"——先答现象三阶段与拐点，再给 USL 两参数的物理解释（α=锁与串行、β=缓存一致性与跨节点通信），最后落到架构动作：<strong>想扩容先降 α</strong>（拆锁、分片、无锁化、本地缓存）<strong>、降 β</strong>（减少跨节点同步、亲和性调度、单元化）。这套回答就是架构师口径。</p></div>
+</section>
+
+<section id="tail">
+  <h2><span class="no">08</span>Tail at Scale：分布式下的长尾放大</h2>
+  <h3>是什么</h3>
+  <p>Jeff Dean &amp; Luiz André Barroso 的经典论文《The Tail at Scale》（CACM 2013）：单服务的长尾会在<strong>扇出</strong>时被指数放大——一个用户请求落到 100 台后端机器上时，<strong>最慢的那台决定整个请求的延迟</strong>：</p>
+  <pre><code>每台 1% 概率慢（P99 = 慢），请求扇出到 100 台：
+  至少一台慢的概率 = 1 − 0.99^100 ≈ 63%
+→ 单机 99 分位很好，用户侧 63% 的请求体验到"尾部延迟"。
+扇出是长尾的放大器：这才是"为什么每个服务 P99 都达标、端到端 P99 却超标"的根源。</code></pre>
+  <h3>长尾从哪来（原理）</h3>
+  <ul>
+    <li><strong>共享资源争用</strong>：CPU 被 batch 任务抢占、网络抖动、磁盘 IO 混部；</li>
+    <li><strong>后台维护任务</strong>：GC 停顿（见 <a href="../03-jvm/07-调优与排查.html">03-jvm/07</a>）、日志刷盘、缓存过期重建；</li>
+    <li><strong>排队</strong>： utilization 高时的排队时间非线性放大（第 06 节）；</li>
+    <li><strong>功率管理/硬件差异</strong>：降频核、老旧机器（同构集群里的异构现实）。</li>
+  </ul>
+  <h3>架构师工具箱（论文给的缓解手段）</h3>
+  <table>
+    <tr><th>手段</th><th>做法</th><th>代价</th></tr>
+    <tr><td><strong>对冲请求</strong>（Hedged Requests）</td><td>发出去后 P95 还没回来，就向第二台发一个副本，谁先回用谁</td><td>多 ×2 内的后端流量（实践通常只在长尾才触发，放大 ~5%）</td></tr>
+    <tr><td>请求分级</td><td>关键交互请求（首屏）优先调度，批任务让路</td><td>调度复杂度</td></tr>
+    <tr><td>后台任务治理</td><td>GC 调优/换收集器、batch 限流错峰、log 异步</td><td>工程量</td></tr>
+    <tr><td>快慢分离</td><td>慢机器自动摘流（outlier detection），不再拖累 P99</td><td>可能误摘</td></tr>
+  </table>
+  <div class="box note"><p><strong>和前几节的连线</strong>：Tail at Scale 是"必须看 P99"的终极理由（第 04 节的指标选择 → 第 08 节的分布式放大），也是 <a href="../02-concurrency/07-异步编程.html">CompletableFuture</a> 里 <code>allOf</code>/<code>anyOf</code> 与超时降级的业务动机。面试讲 P99 能讲到扇出放大，就是高级岗层次。</p></div>
+</section>
+
+<section id="types">
+  <h2><span class="no">09</span>压测六型：每型回答一个问题 ⭐⭐</h2>
+  <p>压测不是一种东西。按加压曲线形状分六型（Grafana/k6 分类口径，行业通用）：</p>
+  <pre><code>负载形状（横轴时间，纵轴压力）：
+
+smoke      ▁               1× 小流量 —— 链路通不通、脚本对不对
+load       ▁▁▃▃▃▃▁▁        预期日常~峰值 —— 目标负载下指标达标吗
+stress     ▁▃▃▅▅▇▇▇        阶梯递增超峰值 —— 容量上限在哪、拐点行为
+spike      ▁▁█▁▁           瞬时脉冲 —— 突发流量扛得住吗、缓冲与降级
+breakpoint ▁▂▂▃▃▄▄▅▅▆▆▇▇█  爬升到崩 —— 精确断点与失败方式（OOM？拒绝？雪崩？）
+soak       ▃▃▃▃▃▃▃▃▃▃▃▃▃▃   70~80% 容量长跑（小时~天）—— 泄漏与退化</code></pre>
+  <table>
+    <tr><th>类型</th><th>是什么/怎么用</th><th>回答的问题 / 典型发现</th></tr>
+    <tr><td><strong>Smoke 冒烟</strong></td><td>1~2 VU 跑通脚本</td><td>脚本、环境、断言是否正确（正式压测的前置检查）</td></tr>
+    <tr><td><strong>Load 负载测试</strong></td><td>按生产预期流量（均值~峰值，如 1×~1.5×）稳态压</td><td>目标负载下 P99/错误率/资源是否达标——CI 里可常态化</td></tr>
+    <tr><td><strong>Stress 压力测试</strong></td><td>阶梯加压（如 0.5×→1×→2×→3×，每档稳定几分钟）</td><td><strong>容量上限与拐点</strong>：TPS 何时不再涨、RT 何时抬头、哪个资源先饱和</td></tr>
+    <tr><td><strong>Spike 尖峰测试</strong></td><td>瞬时拉到 N×（秒级 0→峰值→0）</td><td>突发下队列缓冲/扩容速度/降级是否兜得住（秒杀、整点抢购前的必测项）</td></tr>
+    <tr><td><strong>Breakpoint 断点测试</strong></td><td>持续爬升直到系统崩溃</td><td>崩的<strong>方式</strong>：是优雅拒绝还是级联雪崩？崩前有没有告警？（stress 的极端版）</td></tr>
+    <tr><td><strong>Soak 浸泡测试</strong></td><td>70~80% 容量连续跑 8~24h+</td><td><strong>慢性病</strong>：内存/连接泄漏、GC 逐渐退化、日志/磁盘涨满、缓存冷启动偏差——短压测永远发现不了</td></tr>
+  </table>
+  <div class="box warn"><p><strong>最常见的误区</strong>：只做 stress 不做 soak——"峰值压过了没问题"上线三天后内存泄漏 OOM。六型各司其职，完整容量验证 = load（达标）+ stress（上限）+ spike（突发）+ soak（时间维度），缺一不可。</p></div>
+</section>
+
+<section id="method">
+  <h2><span class="no">10</span>方法论十步：从定目标到出报告 ⭐⭐</h2>
+  <h3>心法</h3>
+  <p>压测是<strong>受控实验</strong>不是跑分：每次加压都为回答"哪个资源先饱和、系统在哪个数字上失守"。十步闭环：</p>
+  <ol>
+    <li><strong>定目标与 SLO</strong>：目标 TPS = 业务峰值 × 2~3 安全系数；SLO 写成"P99 ≤ 200ms、错误率 ≤ 0.1%"。没有目标的压测只是烧机器。</li>
+    <li><strong>场景与流量模型</strong>：选核心链路（下单/查询按生产配比混合），读写比、接口比例、参数分布对齐真实流量——<strong>只压单接口的结论不能外推到混合场景</strong>（资源争用模式不同）。</li>
+    <li><strong>造数据</strong>：数据量级对齐生产（百万行表的执行计划 ≠ 百行表）；参数化打散避免全命中同一行（缓存假象）；生产环境压测必须影子表/影子库隔离。</li>
+    <li><strong>环境</strong>：独立压测环境（规格与生产对齐，等比缩放后按比例推算）或生产低峰期全链路压测（影子流量染色）；<strong>施压机独立部署</strong>——施压机与被测系统抢资源是经典假瓶颈。</li>
+    <li><strong>选工具与加压模式</strong>：闭环 vs 开环（下文，决定长尾数据可信度）。</li>
+    <li><strong>设计加压策略</strong>：按第 09 节六型组合；stress 阶梯的每档要"稳定段"足够长（≥3~5 分钟），让队列/GC/连接池进入稳态再采样。</li>
+    <li><strong>双边观测</strong>：压测端看 TPS/RT 分位数/错误率；被测端同步看 CPU/内存/GC（<a href="../03-jvm/07-调优与排查.html">03-jvm/07</a>）、线程池水位（<a href="../02-concurrency/06-线程池.html">02/06 §13</a>）、DB 连接池、慢 SQL、下游 RT——<strong>瓶颈 = 第一个饱和的资源</strong>（USE 方法，完整落地在 <a href="../18-devops/08-可观测性.html">18-devops/08</a>）。</li>
+    <li><strong>瓶颈转移循环</strong>：修掉一个瓶颈，下一个资源顶上（典型顺序：CPU → 连接池 → 下游 RPC → 带宽）。循环"加压→定位→优化→复测"直到达标或成本可接受——单轮压测只看到第一层瓶颈。</li>
+    <li><strong>产出物</strong>：单机容量 TPS（在 SLO 约束下）、拐点位置、瓶颈与优化清单、<strong>集群推算 = 目标 TPS ÷ 单机容量（再除以 USL 修正）</strong>、告警阈值基线（水位 80% 这类数从曲线来）、参数基线（线程池/连接池配置）。</li>
+    <li><strong>回归与常态</strong>：大版本前回归 load 型；CI 里跑 smoke/轻量 load；每季度容量复审（流量在涨，去年的容量报告已过期）。</li>
+  </ol>
+  <h3>开环 vs 闭环：长尾数据的可信度分水岭（原理）</h3>
+  <pre><code>闭环（closed loop）：固定 VU 数，"发一个→等响应→再发下一个"
+  → 吞吐随 RT 变化（系统慢了，施压自动降速）= 自节流
+  → 过载根本没被测到：请求在等响应，"本该发出的请求"不存在了
+
+开环（open loop）：固定到达速率 λ（wrk2 -R / k6 constant-arrival-rate）
+  → 系统再慢也照样按 λ 发 → 慢请求堆积、并发自动涨
+  → 才能测出过载下的真实排队与长尾 —— 更接近真实用户行为</code></pre>
+  <h3>协同遗漏（Coordinated Omission）：为什么很多 P99 是假的（原理）</h3>
+  <p>Gil Tene（Azul CTO、HdrHistogram 作者）命名的经典测量陷阱：<strong>测量工具和被测系统的停顿"协同配合"，恰好漏掉了它该测的延迟</strong>。</p>
+  <pre><code>闭环工具，1 VU，目标 10 请求/s：
+t=0.0  发 A ────── A 卡了 5s ──────→ t=5.0 收到
+       （这 5s 里"本该在 t=0.1~4.9 发出的 49 个请求"根本没发）
+t=5.0  发 B → 20ms → t=5.02 收到 ✓ 记 20ms
+→ 工具只记到：A 的 5000ms + 后续每次 20ms
+→ 那 49 个"本该发出的请求"以及它们各自要等的 4.9s、4.8s…全部消失
+→ 真实用户在 t=0.1 发请求本要等 4.9s，却没被统计 —— P99 被系统性低估
+
+修复：开环发送 + 把"应发时间到实收时间"记为延迟
+（HdrHistogram 的 recordValueWithExpectedInterval / wrk2 的 --latency 修正）</code></pre>
+  <div class="box warn"><p><strong>十个常见坑对号入座</strong>：① 协同遗漏（用错工具模式）② 施压机先瓶颈（CPU 打满还怪服务慢）③ 数据全命中缓存（RT 虚好）④ 只压读不压写（写路径有锁/刷盘）⑤ <strong>把下游打挂</strong>（生产事故——压测范围必须白名单化，下游也要备案）⑥ 只看平均值 ⑦ JIT/缓存未预热就采样（前几分钟数据丢弃）⑧ 时钟不同源（RT 统计跨机器必须 NTP 对时）⑨ 环境规格不对齐就线性外推 ⑩ 无稳定段采样（阶梯刚切就取数）。</p></div>
+</section>
+
+<section id="tools">
+  <h2><span class="no">11</span>工具箱与选型</h2>
+  <table>
+    <tr><th>工具</th><th>加压模式</th><th>特点</th><th>适合</th></tr>
+    <tr><td><strong>JMeter</strong></td><td>默认线程组闭环；5.5+ 的 Open Model Thread Group 可开环</td><td>协议最全、GUI+CLI、生态插件大</td><td>传统企业、复杂协议（FTP/JMS）、团队习惯</td></tr>
+    <tr><td><strong>wrk</strong></td><td>闭环</td><td>极轻量、Lua 脚本、单机超高并发</td><td>HTTP 快速摸底</td></tr>
+    <tr><td><strong>wrk2</strong></td><td><strong>开环</strong>（<code>-R</code> 恒定速率）</td><td>CO 修正 + HdrHistogram，Gil Tene 出品</td><td><strong>长尾精确测量</strong>（P99/P999 可信）</td></tr>
+    <tr><td><strong>Gatling</strong></td><td>开环（到达率注入）与闭环模型皆支持</td><td>DSL 场景、报告漂亮、CI 友好</td><td>代码化场景、回归常态化</td></tr>
+    <tr><td><strong>k6</strong></td><td>开环（constant-arrival-rate executor）</td><td>JS 脚本、Grafana 系、云原生</td><td>新项目首选、与可观测性栈联动</td></tr>
+    <tr><td><strong>Locust</strong></td><td>闭环</td><td>Python、分布式、Web UI 实时调压</td><td>Python 团队、需要写复杂逻辑的场景</td></tr>
+    <tr><td><strong>云压测 PTS/JMeter 云</strong></td><td>视配置</td><td>海量施压机、地理位置仿真</td><td>大促全链路、无法自备足够施压机</td></tr>
+  </table>
+  <div class="box tip"><p><strong>选型三问</strong>：① 要不要可信长尾？→ 开环（wrk2/k6 到达率模式）；② 场景复杂度？→ 简单 HTTP 用 wrk/wrk2，复杂编排用 k6/Gatling/JMeter；③ 施压容量够不够？→ 目标 10 万 QPS 一台施压机打不出来，分布式施压或云压测。一句话：<strong>摸底 wrk、长尾 wrk2、工程化 k6/Gatling、全链路 PTS</strong>。</p></div>
+</section>
+
+<section id="case">
+  <h2><span class="no">12</span>实战：WMS 库存同步池的完整闭环</h2>
+  <p>把全章串成一个故事：仓库管理系统（Spring Boot）里"库存变更推 ERP"的异步线程池，怎么从指标走到压测再走到参数。</p>
+  <h3>第一步：指标输入（从监控/APM 来，不是拍的）</h3>
+  <pre><code>单任务 RT  100ms（75ms 等 ERP + 25ms 组报文）→ W/C ≈ 3     ← APM 分段统计
+峰值到达 λ  500 条/s（波次拣货高峰的库存变更事件）           ← MQ/网关监控
+SLA        ERP 同步延迟 ≤ 1s，不能丢                          ← 业务方确认</code></pre>
+  <h3>第二步：由公式定参数（公式在 02-concurrency/06 §07·§08）</h3>
+  <pre><code>线程数  N = 16 × (1 + 3) = 64；消化验算 500/s ÷ 10 个/(s·线程) = 50 → core=50, max=64
+队列容量 L = λ × W_queue = 500 × 1s = 500 → ArrayBlockingQueue(500)
+校验链路：50 核心 + 500 队列 = 550 个在途才开第 51 线程；64+500=564 在途封顶，
+         第 565 个拒绝 → 落 MQ 补偿</code></pre>
+  <h3>第三步：压测验证（stress 阶梯 + soak）</h3>
+  <pre><code>阶梯（每档稳 5min，k6 到达率模式开环）：      观测重点：
+300/s  → P99 300ms，队列空                     基线
+500/s  → P99 800ms，队列 0~50 波动             达标（SLA 1s 内）
+600/s  → 队列 5s 填满 → 线程 50→64 扩容        验证扩容链路真实触发 ✓
+         → 640/s 消化力追平，队列回落
+700/s  → 564 在途封顶 → 拒绝出现 → MQ 补偿 0 丢失   验证拒绝兜底 ✓
+soak 400/s × 8h → 堆缓涨、Druid 连接缓慢泄漏   ← 只有 soak 能发现的慢性病 ✓</code></pre>
+  <h3>第四步：数据自洽校验与产出物</h3>
+  <pre><code>校验（注意：Little's Law 的 W 是平均 RT，不是 P99）：
+  500 TPS × 平均 RT 0.15s ≈ 75 在途
+  对照实测：50 个活跃线程 + 队列均值 ~25 = 75 → 吻合，数据自洽 ✓
+产出：单机容量 500/s（SLO 约束下）；告警阈值 queue.size &gt; 400（80% 水位）；
+     参数基线 core=50/max=64/queue=500 上 Nacos；soak 发现的连接泄漏建单修复；
+     集群推算：峰值 3 倍流量 → 3 实例 + USL 修正留 1 台冗余。</code></pre>
+  <div class="box tip"><p><strong>面试完整版答案</strong>就是把这四步讲下来——输入有出处、公式有验算、压测有阶梯、数据有自洽校验、产出有阈值和参数基线。讲完这一段，"你们系统容量怎么定的"这类题就是送分题。</p></div>
+</section>
+
+<section id="followup">
+  <h2><span class="no">13</span>高频追问与陷阱</h2>
+  <ul>
+    <li><strong>追问链：平均 RT 正常但用户说慢？</strong>→ 平均骗人（重尾分布）→ 看分位数与时间线对齐 → 还是找不到？扇出放大（Tail at Scale：单服务 P99 达标 ≠ 端到端达标）→ 缓解：对冲请求/后台任务治理。</li>
+    <li><strong>追问链：P99 怎么监控的？</strong>→ 直方图分桶（histogram_quantile）不是排序 → 窗口口径（几分钟滑动窗）→ 分位数不能跨实例平均，必须聚合直方图 → 低流量接口样本不够，P999 无意义。</li>
+    <li><strong>追问链：压测报告怎么判断可信？</strong>→ Little's Law 验算 TPS×RT≈并发 → 对不上=施压机瓶颈或 CO → 再看施压机自身 CPU/网络 → 报告必须带分位数不只是平均。</li>
+    <li><strong>追问链：加机器为什么吞吐不线性？</strong>→ 三阶段+拐点 → Amdahl（α 串行/锁）→ USL 加 β（一致性二次成本）→ 峰值后负增长 → 架构动作：降 α（拆锁分片）、降 β（减少跨节点同步）。</li>
+    <li><strong>追问链：JMeter 和 wrk2 区别？</strong>→ 闭环 vs 开环 → CO 修正与 HdrHistogram → 要可信 P99 就开环 → k6 的 constant-arrival-rate 是工程化开环（JMeter 5.5+ 也有实验性 Open Model Thread Group）。</li>
+    <li><strong>追问链：生产压测敢不敢做？</strong>→ 影子流量染色（tag 隔离存储）、影子表、白名单时段、下游报备 → 或独立环境等比推算 → 大厂全链路压测平台思路。</li>
+    <li><strong>追问链：soak 发现过什么？</strong>→ 内存泄漏（堆缓涨→OOM 前夜）、连接池泄漏、GC 频率/停顿逐渐恶化、日志盘满、缓存冷启动偏差 → 为什么短压测发现不了（时间维度才显影）。</li>
+    <li><strong>陷阱：吞吐和延迟只报一个</strong>→ TPS 1000 在 RT 50ms 和 RT 5s 下是两个系统 → 一切容量结论必须绑定 SLO 语境（多少 TPS 时 P99 是多少）。</li>
+    <li><strong>陷阱：SLO 写平均</strong>→ "平均 200ms" 意味着最慢的请求没有任何约束 → 用分位数定义（99% &lt; 400ms）+ 错误率。</li>
+    <li><strong>陷阱：压测打挂下游</strong>→ 压测范围没隔离，ERP/第三方被打爆 → 生产事故 → 压测流量必须有标记与熔断，下游容量一起评估。</li>
+  </ul>
+</section>
+
+<section id="checklist">
+  <h2><span class="no">14</span>面试自查清单</h2>
+  <ol>
+    <li>四族指标（延迟/吞吐/并发/资源）+ Little's Law 串联关系张口就来，能报出"知二推一"。</li>
+    <li>RT 三段解剖（网络/排队/处理）说得出，涨哪段修哪层有对应动作。</li>
+    <li>平均数陷阱能现场算（98×10ms+2×1000ms → 平均 29.8ms / P99 = 1000ms），SRE 用分位数而非平均做延迟 SLI 的原因能讲。</li>
+    <li>Pk 的直方图原理、窗口口径、样本量门槛（P99 需 100 样本）、跨实例不可平均——四条工程口径全会。</li>
+    <li>Little's Law 三个用法：容量规划、线程池队列参数、压测数据自洽校验（杀手锏）。</li>
+    <li>压测曲线三阶段与拐点定义；Amdahl 的 α 与 USL 的 β 各自的物理含义与架构动作。</li>
+    <li>Tail at Scale：1−0.99^100≈63% 的扇出放大算例 + 对冲请求等四种缓解。</li>
+    <li>六型压测（smoke/load/stress/spike/breakpoint/soak）各回答什么问题，缺 soak 的风险能举例。</li>
+    <li>开环 vs 闭环、协同遗漏的机制与修复（wrk2/k6 到达率模式），能画时间线讲清。</li>
+    <li>十步方法论能按顺序报出，且每步有"为什么"（如稳定段、双边观测、瓶颈转移循环）。</li>
+    <li>工具选型三问 + 主流工具开环能力对得上号（wrk2/k6 到达率模式开环、JMeter 默认线程组与 Locust 闭环、Gatling 双模皆可）。</li>
+    <li>能拿自己业务系统完整讲一遍：指标输入 → 公式定参 → 阶梯压测 → 自洽校验 → 产出阈值与参数基线（WMS 案例即模板）。</li>
+  </ol>
+  <div class="pager">
+    <a href="18-安全.html">⬅ 上一章：18 安全（速览）</a>
+    <a class="next" href="20-概念深挖.html">下一章：20 概念深挖 →</a>
+  </div>
+</section>
+
+<div class="box note">
+  <p><strong>本章来源</strong>（2026-11-10 多源网络收集）：① Gil Tene 演讲《How NOT to Measure Latency》（协同遗漏概念的出处，讲稿与讨论见 <a href="https://github.com/giltene/wrk2">wrk2 仓库 README</a>）及其开源的 <a href="https://github.com/HdrHistogram/HdrHistogram">HdrHistogram</a>；② Jeff Dean &amp; Luiz André Barroso《The Tail at Scale》，Communications of the ACM 2013, 56(2)；③ Neil J. Gunther《Guerrilla Capacity Planning》（Springer 2007）与 <a href="https://en.wikipedia.org/wiki/Universal_scalability_law">Universal Scalability Law</a>；④ John Little 1961（Little's Law，<a href="https://en.wikipedia.org/wiki/Little%27s_law">Wikipedia</a>）；⑤ Google SRE：<a href="https://sre.google/sre-book/service-level-objectives/">SRE Book · Service Level Objectives</a>、<a href="https://sre.google/workbook/implementing-slos/">Workbook · Implementing SLOs</a>；⑥ Grafana《<a href="https://grafana.com/load-testing/types-of-load-testing">Types of load testing</a>》与 <a href="https://grafana.com/docs/k6/">k6 文档</a>；监控落地（Prometheus/RED/USE/PromQL）在 <a href="../18-devops/08-可观测性.html">18-devops/08</a>。注：①~④ 为搜索限流时依据经典文献与社区通行口径整理，链接指向对应官方仓库/词条；⑤⑥ 为检索到的原文。</p>
+</div>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · <a href="README.html">08 HLD 系统设计</a> · 第 19 章 性能指标与压测方法论</footer>
+</div></main>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0% -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+// 内联轻量 Java 语法高亮（零依赖，保持页面离线自包含）
+(function(){
+  const KW=new Set('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public record return short static strictfp super switch synchronized this throw throws transient try var void volatile while yield true false null'.split(' '));
+  const RE=/(\/\*[\s\S]*?(?:\*\/|$))|(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|(@[A-Za-z_]\w*)|(\b0[xXbB][0-9a-fA-F_]+\b|\b\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?[fFdDlL]?\b|\.\d[\d_]*(?:[eE][+-]?\d+)?[fFdDlL]?\b)|([A-Za-z_$][\w$]*)/g;
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('pre code').forEach(el=>{
+    const src=el.textContent;
+    let out='',last=0,m;RE.lastIndex=0;
+    while((m=RE.exec(src))){
+      out+=esc(src.slice(last,m.index));
+      const t=m[0];
+      if(m[1]||m[2])out+='<span class="tok-c">'+esc(t)+'</span>';
+      else if(m[3])out+='<span class="tok-s">'+esc(t)+'</span>';
+      else if(m[4])out+='<span class="tok-a">'+esc(t)+'</span>';
+      else if(m[5])out+='<span class="tok-n">'+esc(t)+'</span>';
+      else if(KW.has(m[6]))out+='<span class="tok-k">'+esc(m[6])+'</span>';
+      else if(/^[A-Z]/.test(m[6]))out+='<span class="tok-t">'+esc(m[6])+'</span>';
+      else out+=esc(t);
+      last=m.index+t.length;
+    }
+    el.innerHTML=out+esc(src.slice(last));
+  });
+})();
+
+// 代码块一键复制（零依赖，保持页面离线自包含）
+(function(){
+  const done=btn=>{btn.textContent='已复制 ✓';setTimeout(()=>btn.textContent='复制',1200);};
+  const fallback=(text,btn)=>{
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done(btn);}catch(e){}
+    ta.remove();
+  };
+  document.querySelectorAll('pre').forEach(pre=>{
+    if(pre.querySelector('.copy-btn'))return;
+    const btn=document.createElement('button');
+    btn.className='copy-btn';btn.type='button';btn.textContent='复制';
+    btn.addEventListener('click',()=>{
+      const code=pre.querySelector('code');
+      const text=(code||pre).innerText;
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(()=>done(btn),()=>fallback(text,btn));
+      else fallback(text,btn);
+    });
+    pre.appendChild(btn);
+  });
+})();
+
+
+</script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 01 章 · IoC 容器与 Bean — Spring 与框架生态</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  h4{font-size:16px;margin:22px 0 8px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.7;margin:14px 0}
+  pre code{background:none;color:inherit;padding:0;font-size:inherit}
+  pre .cm{color:#94a3b8}
+  pre .tok-c{color:#94a3b8;font-style:italic}
+  pre .tok-k{color:#c084fc}
+  pre .tok-t{color:#7dd3fc}
+  pre .tok-s{color:#7ee787}
+  pre .tok-n{color:#fbbf24}
+  pre .tok-a{color:#fb923c}
+  pre{position:relative}
+  pre .copy-btn{position:absolute;top:8px;right:8px;opacity:.45;transition:opacity .2s;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#cbd5e1;font-size:12px;line-height:1;padding:5px 10px;border-radius:7px;cursor:pointer;user-select:none;font-family:inherit}
+  pre:hover .copy-btn{opacity:1}
+  pre .copy-btn:active{background:rgba(255,255,255,.16)}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .qa{border-left:4px solid var(--primary)}
+  .qa ol{margin:6px 0 0}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  .pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px}
+  .pager a{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;text-decoration:none;color:var(--ink);font-size:14px}
+  .pager a:hover{border-color:var(--primary);color:var(--primary)}
+  .pager .next{text-align:right}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="README.html">⬅ 04 Spring 与框架生态</a></div>
+  <a href="#qa">面试怎么考</a>
+  <a href="#ioc">IoC 与 DI ⭐</a>
+  <a href="#container">BeanFactory vs ApplicationContext</a>
+  <a href="#lifecycle">Bean 生命周期 ⭐</a>
+  <a href="#scope">作用域</a>
+  <a href="#circle">三级缓存与循环依赖 ⭐⭐</a>
+  <a href="#followup">高频追问与陷阱</a>
+  <a href="#checklist">自查清单</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">章节导航</div>
+  <a href="02-AOP.html">下一章：02 AOP 原理 →</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>第 01 章 · IoC 容器与 Bean</h1>
+    <div class="sub">IoC 与 DI · BeanFactory vs ApplicationContext · Bean 生命周期 · 作用域 · 三级缓存与循环依赖 —— Spring 的地基，二面必考</div>
+    <div class="meta">
+      <span>⭐⭐ 必考：Bean 生命周期 · 三级缓存 · 构造器注入为什么被官方推荐</span>
+      <span>蓝本：AlgoMaster + 面试通行考点</span>
+      <span class="tag exist">四源生成：JavaGuide + pdai + 官网 ✅</span>
+      <span class="tag exist">已合并：Java/Spring.md IoC 节（5-38 行）✅</span>
+    </div>
+  </div>
+</header>
+
+<section id="qa">
+  <h2><span class="no">01</span>面试怎么考</h2>
+  <div class="box note qa">
+    <ol>
+      <li>什么是 IoC？什么是 DI？两者的关系？⭐（开场题，答不准后面全免谈）</li>
+      <li>IoC 容器的本质是什么？（追问到底层）</li>
+      <li>三种依赖注入方式对比？官方为什么推荐构造器注入？⭐</li>
+      <li>@Autowired 和 @Resource 的区别？⭐</li>
+      <li>BeanFactory 和 ApplicationContext 的区别？</li>
+      <li>讲一下 Bean 的生命周期（说全，含 BeanPostProcessor 在哪介入）⭐⭐</li>
+      <li>@PostConstruct、InitializingBean、init-method 的执行顺序？</li>
+      <li>Spring 有哪些作用域？singleton 里的"特殊 bean"怎么处理（prototype 注入 singleton）？</li>
+      <li>三级缓存怎么解决循环依赖？为什么是三级不是两级？⭐⭐（Spring 深水区守门题）</li>
+      <li>构造器注入的循环依赖为什么解决不了？Spring Boot 2.6 之后循环依赖还能用吗？⭐（官网新口径）</li>
+    </ol>
+  </div>
+  <p>本章主线<strong>"思想 → 容器 → 生命周期 → 循环依赖"</strong>：前半是概念辨析（送分层），后半的生命周期与三级缓存是 Spring 面试的<strong>分水岭</strong>——三级缓存答到"为什么需要第三级"的人，面试官才会往 AOP 提前代理、Spring 源码方向深挖。</p>
+</section>
+
+<section id="ioc">
+  <h2><span class="no">02</span>IoC 与 DI ⭐（笔记口径并入）</h2>
+  <ul>
+    <li><strong>IoC 是一种设计思想，DI（依赖注入）是它的落地实现</strong>（笔记原文）：将对象的创建、依赖关系管理的权力，从程序代码交给 Spring 容器——控制"反转"的就是"谁来创建和组装对象"这件事。</li>
+    <li><strong>好处（笔记三点）</strong>：松解耦（面向接口装配，可替换实现）；单一职责（类只关心自己的业务）；资源复用（单例复用、统一管理）。</li>
+    <li><strong>Bean 怎么来的</strong>（笔记）：@ComponentScan 扫描包内 @Controller / @Service / @Repository / @Component，以及 @Configuration + @Bean、XML 等方式注册为 BeanDefinition，再由容器统一实例化。</li>
+    <li><strong>IoC 容器的底层就是一个 Map</strong>（笔记原文，一句话答底层）：本质是 <code>Map&lt;beanName, Object&gt;</code>（DefaultListableBeanFactory 的 singletonObjects 一级缓存），所以"从容器拿 Bean"≈"从 Map 里 get"——后面三级缓存的三张 Map 由此展开。</li>
+  </ul>
+  <h3>三种注入方式（笔记对比 + 官方立场）</h3>
+  <table>
+    <tr><th>方式</th><th>写法</th><th>评价（笔记 + 官网口径）</th></tr>
+    <tr><td><strong>构造器注入</strong></td><td>构造器参数</td><td><strong>官方推荐</strong>（笔记：防循环依赖暴露、final 安全）；依赖不可变、不会出现"半初始化对象"、单测可直接 new</td></tr>
+    <tr><td><strong>Setter 注入</strong></td><td>setter 方法</td><td>适合<strong>可选/可变</strong>依赖（笔记：灵活但无 final）；官方口径：少量依赖需要重新配置时才用</td></tr>
+    <tr><td><strong>字段注入</strong></td><td>@Autowired 直接标字段</td><td>笔记与官方同踩：可能为空（不进容器 new 出来就是 null）、测试不友好（只能反射注入）、掩盖依赖关系（构造器一长就知道类职责过重）</td></tr>
+  </table>
+  <div class="box note"><p><strong>官方文档口径（加分点）</strong>：Spring 官方文档明确"以构造器注入为主，强依赖用构造器、可选依赖用 setter"；并指出<strong>大量构造参数通常是代码坏味道</strong>（类职责过多）。Spring 4.3 起单构造器可省 @Autowired；Lombok @RequiredArgsConstructor + final 字段是无注解的构造注入惯用法。</p></div>
+  <h3>@Autowired vs @Resource ⭐</h3>
+  <table>
+    <tr><th></th><th>@Autowired</th><th>@Resource</th></tr>
+    <tr><td>来源</td><td>Spring</td><td>JDK（JSR-250）</td></tr>
+    <tr><td>默认策略</td><td><strong>先按类型</strong>（byType），多个候选再按名字</td><td><strong>先按名字</strong>（byName），找不到再按类型</td></tr>
+    <tr><td>配合</td><td>@Qualifier("beanName") 指定名字（笔记原文）</td><td>name / type 属性直接指定</td></tr>
+    <tr><td>多实现冲突</td><td colspan="2">三种解法同口径：@Primary 优先、@Qualifier 精确、@Resource 按名</td></tr>
+  </table>
+</section>
+
+<section id="container">
+  <h2><span class="no">03</span>BeanFactory vs ApplicationContext</h2>
+  <table>
+    <tr><th></th><th>BeanFactory</th><th>ApplicationContext</th></tr>
+    <tr><td>定位</td><td>Ioc 容器<strong>最底层接口</strong>，只提供 getBean 等基础能力</td><td>BeanFactory 的<strong>超集</strong>（子接口），日常说的"Spring 容器"就是它</td></tr>
+    <tr><td>Bean 加载</td><td><strong>懒加载</strong>：getBean 时才实例化</td><td>默认<strong>启动时全部单例预实例化</strong>（singleton 预热，启动慢一点换取运行时稳定）</td></tr>
+    <tr><td>附加能力</td><td>—</td><td>国际化、事件发布（ApplicationEvent）、@ComponentScan、@Autowired 解析、统一资源加载等企业能力</td></tr>
+    <tr><td>何时用前者</td><td>移动端/极端内存受限场景（官方文档口径）</td><td>一切正常应用</td></tr>
+  </table>
+  <div class="box tip"><p><strong>答题口径</strong>：一句话"ApplicationContext 是 BeanFactory 的超集，加了事件、国际化、注解扫描，并把单例 Bean 的创建提前到容器启动"——差异点答"懒加载 vs 启动预实例化"就够，再往深讲（refresh 流程）反而容易露怯。</p></div>
+</section>
+
+<section id="lifecycle">
+  <h2><span class="no">04</span>Bean 的生命周期 ⭐⭐（笔记四阶段并入完整化）</h2>
+  <p>笔记的四阶段骨架（元数据解析 → 实例化与属性赋值 → 初始化 → 使用与销毁）是对的，面试要求在"初始化"里拆出完整回调链：</p>
+  <pre><code>① 元数据解析：@Component/@Configuration+@Bean/XML → BeanDefinition 注册
+② 实例化：容器根据 BeanDefinition 【反射创建实例】——此时属性全是空的（笔记原文）
+③ 属性赋值 / 依赖注入：@Autowired / setter 填充依赖
+④ Aware 接口回调：BeanNameAware / BeanFactoryAware / ApplicationContextAware
+   （拿到容器引用的官方入口，笔记：Aware Interface Injection）
+⑤ BeanPostProcessor 前置：postProcessBeforeInitialization
+⑥ 初始化回调，顺序固定：
+     @PostConstruct → InitializingBean.afterPropertiesSet() → 自定义 init-method
+⑦ BeanPostProcessor 后置：postProcessAfterInitialization  ⭐
+   （AOP 代理通常在这一步生成并替换 Bean —— 见第 02 章的接线点）
+⑧ 就绪使用（In Use）
+⑨ 销毁（容器关闭时）：@PreDestroy → DisposableBean.destroy() → 自定义 destroy-method</code></pre>
+  <ul>
+    <li><strong>BeanPostProcessor 在 ⑤⑦ 两处介入</strong>（自查清单第 1 题的答案）：它是 Spring 扩展的最大杠杆——AOP 代理（⑦，AbstractAutoProxyCreator）、@Autowired 本身（⑤，AutowiredAnnotationBeanPostProcessor）、@PostConstruct 的触发都在这层实现。</li>
+    <li><strong>三条初始化回调的顺序（@PostConstruct 最先）</strong>是高频判断题；记忆：注解 → 接口 → 配置（越"侵入"越晚）。</li>
+    <li>销毁阶段（笔记：跟初始化差不多）只对 <strong>singleton</strong> 有意义——prototype Bean 容器创建后交还调用方，<strong>不追踪其生命周期</strong>（这也是作用域考点，见下节）。</li>
+  </ul>
+  <div class="box warn"><p><strong>陷阱</strong>：把"实例化"和"初始化"混着说。实例化 = new 出对象（属性为空）；初始化 = 属性注入完成后的回调链。<strong>AOP 代理生成在初始化之后</strong>——所以代理对象里目标对象的属性是齐的，别答反。</p></div>
+</section>
+
+<section id="scope">
+  <h2><span class="no">05</span>作用域</h2>
+  <table>
+    <tr><th>作用域</th><th>含义</th><th>说明</th></tr>
+    <tr><td><code>singleton</code>（默认）</td><td>容器内一个实例</td><td>存一级缓存；注意是<strong>每个容器</strong>一份（父子上下文各一份是经典坑）</td></tr>
+    <tr><td><code>prototype</code></td><td>每次 getBean 新建</td><td><strong>容器不负责销毁</strong>；注入到 singleton 里只注入一次（见下）</td></tr>
+    <tr><td><code>request / session / application</code></td><td>Web 环境按请求/会话隔离</td><td>Web 容器场景（websocket 同理）</td></tr>
+  </table>
+  <ul>
+    <li><strong>经典坑：singleton 注入 prototype</strong>——singleton 只在创建时注入一次 prototype，之后用的永远是同一个"短命"对象。解法：@Lookup 方法注入、ObjectFactory/ObjectProvider&lt;T&gt; 惰性获取、或者干脆改用依赖方法参数传入。</li>
+    <li>追问"单例 Bean 线程安全吗"：Bean 无状态（Service/Dao 惯例）就安全；<strong>有可变成员变量就有并发问题</strong>——解法是无状态化，或用 ThreadLocal（链 <a href="../02-concurrency/09-并发容器.html">02-concurrency/09</a>）。</li>
+  </ul>
+</section>
+
+<section id="circle">
+  <h2><span class="no">06</span>三级缓存与循环依赖 ⭐⭐</h2>
+  <p>A 依赖 B、B 又依赖 A——谁也创建不完。<strong>Spring 用三级缓存解决 setter/字段注入的循环依赖</strong>（原理是"提前暴露半成品"）：</p>
+  <pre><code>一级 singletonObjects       ：成品 Bean（完全初始化好的）
+二级 earlySingletonObjects   ：提前曝光的半成品（实例化了、还没走完初始化）
+三级 singletonFactories      ：ObjectFactory —— 需要 时才生产半成品，
+                               生产时会走 SmartInstantiationAwareBeanPostProcessor
+                               .getEarlyBeanReference()   ⭐ 关键钩子
+
+流程（A ↮ B）：
+A 实例化后 → 把"能造 A 的工厂"放进三级缓存 → A 开始注入属性，发现要 B
+  → B 实例化 → B 注入属性时找 A → 一二级没有 → 从【三级缓存拿工厂】
+  → 工厂返回 A 的早期引用（若 A 需要 AOP 代理，这里 getEarlyBeanReference
+    【提前生成代理】并把结果升级放进二级缓存）
+  → B 拿着 A 的早期引用完成自己的初始化 → B 进一级缓存
+  → 回到 A，注入成品 B → A 走完初始化 → A 进一级缓存，二三级的 A 清掉</code></pre>
+  <h3>灵魂三问（答上来才算真懂）</h3>
+  <ul>
+    <li><strong>为什么三级而不是两级？</strong>——为了<strong>AOP 代理的正确性与时机</strong>。若只有两级，就必须在实例化后立刻给所有可能被循环依赖的 Bean 生成代理（破坏"代理在初始化后生成"的设计原则）。三级缓存的工厂<strong>把代理生成延迟到"真的发生循环依赖"那一刻</strong>：没循环就按正常时机（BPP 后置）生成，有循环才提前。一句话：<strong>第三级是拿"懒生成"保住了代理时序的设计洁癖</strong>。</li>
+    <li><strong>构造器注入为什么无解？</strong>——提前暴露的前提是"实例已经 new 出来"。构造器注入发生在<strong>实例化那一步</strong>，对象还不存在、没有半成品可暴露 → 直接抛 <code>BeanCurrentlyInCreationException</code>。</li>
+    <li><strong>prototype 为什么无解？</strong>——容器不缓存 prototype 的任何阶段，循环时没有"缓存可提前拿"，同样直接报错。</li>
+  </ul>
+  <div class="box warn"><p><strong>官网新口径（多数人不知道的加分点）</strong>：<strong>Spring Boot 2.6 起默认拒绝循环依赖</strong>（<code>spring.main.allow-circular-references=false</code>），启动直接报错——官方态度是"循环依赖是设计问题，应重构"（推荐 @Lazy 打破环路：注入的是代理，首次使用才真正解析）。所以标准答案要升级成："三级缓存能兜住 setter 循环，但 2.6+ 默认直接禁掉，说明正确姿势是消除循环 / @Lazy"。</p></div>
+</section>
+
+<section id="followup">
+  <h2><span class="no">07</span>高频追问与陷阱</h2>
+  <ul>
+    <li><strong>追问链：生命周期 → BeanPostProcessor 是什么 → 谁实现了它 →</strong>→ AutowiredAnnotationBeanPostProcessor（@Autowired 生效处）、AbstractAutoProxyCreator（AOP 代理）→ 这就答到了"Spring 二开都从 BPP 下手"的层次。</li>
+    <li><strong>追问链：三级缓存 → 如果二级缓存里放"半成品对象"不要工厂行不行 →</strong>→ 行，但 AOP 代理就必须"实例化后立刻生成"，所有 Bean 都提前代理、违背代理时序原则（第 06 节第一问的白话版）。</li>
+    <li><strong>追问：@Lazy 为什么能解循环 →</strong>→ 注入的是"延迟代理"，第一次真正调用方法才去容器解析目标 → A 创建完成不再需要 B 的成品 → 环路断开；与构造器注入配合也能解。</li>
+    <li><strong>陷阱：单例 = JVM 单例 →</strong>→ 不是：一个 JVM 可以有多个 ApplicationContext（父子容器、不同配置），各有一份。</li>
+    <li><strong>陷阱：@PostConstruct 在依赖注入之前执行 →</strong>→ 错，它在属性注入<strong>之后</strong>（第 ⑥ 步），所以 @PostConstruct 里可以放心用 @Autowired 的依赖。</li>
+    <li><strong>场景题：同一个 Service 注入两份不同实现还要可控切换 →</strong>→ @Qualifier / @Primary / Map&lt;String, IService&gt; 注入（key=beanName，策略模式的 Spring 惯用法，链 <a href="07-高频面试题.html">第 07 章设计模式</a>）。</li>
+  </ul>
+</section>
+
+<section id="checklist">
+  <h2><span class="no">08</span>面试自查清单</h2>
+  <ol>
+    <li>IoC 是思想、DI 是实现的口径张口就来；容器底层是 Map。</li>
+    <li>三种注入方式对比 + 官方推荐构造器注入的理由（final、防半初始化、可测）。</li>
+    <li>@Autowired（byType 优先）与 @Resource（byName 优先）区别 + 多实现三种解法。</li>
+    <li>BeanFactory vs ApplicationContext：超集关系 + 懒加载 vs 启动预实例化。</li>
+    <li>生命周期九步能完整背出；三条初始化回调顺序（注解→接口→配置）；BPP 在 ⑤⑦ 介入、AOP 在 ⑦。</li>
+    <li>作用域表 + singleton 注入 prototype 的坑与三种解法。</li>
+    <li>三级缓存：三张 Map 的内容、A↮B 完整流程、"为什么三级不是两级"（AOP 懒代理）。</li>
+    <li>构造器/prototype 循环为何无解 + Boot 2.6 默认禁止循环依赖与 @Lazy 解法（官网口径）。</li>
+  </ol>
+  <div class="pager">
+    <a href="README.html">⬅ 04 板块目录</a>
+    <a class="next" href="02-AOP.html">下一章：AOP 原理 →</a>
+  </div>
+</section>
+
+<div class="box note">
+  <p><strong>本章来源</strong>（2026-10-21 四源交叉生成）：① 蓝本 AlgoMaster + 通行考点；② <a href="https://javaguide.cn/system-design/framework/spring">JavaGuide Spring 专题</a>（Bean 生命周期/循环依赖口径）；③ <a href="https://pdai.tech/md/spring/spring.html">pdai.tech Spring 系列</a>（IoC 源码体系）；④ <a href="https://docs.spring.io/spring-framework/reference/core/beans.html">Spring 官方文档 · IoC Container</a>（构造注入推荐、循环依赖官方立场、Boot 2.6 默认禁止）；既有笔记 Java/Spring.md IoC 节（5-38 行全量并入）。</p>
+</div>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · <a href="README.html">04 Spring 与框架生态</a> · 第 01 章 IoC 容器与 Bean</footer>
+</div></main>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0% -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+// 内联轻量 Java 语法高亮（零依赖，保持页面离线自包含）
+(function(){
+  const KW=new Set('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public record return short static strictfp super switch synchronized this throw throws transient try var void volatile while yield true false null'.split(' '));
+  const RE=/(\/\*[\s\S]*?(?:\*\/|$))|(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|(@[A-Za-z_]\w*)|(\b0[xXbB][0-9a-fA-F_]+\b|\b\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?[fFdDlL]?\b|\.\d[\d_]*(?:[eE][+-]?\d+)?[fFdDlL]?\b)|([A-Za-z_$][\w$]*)/g;
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('pre code').forEach(el=>{
+    const src=el.textContent;
+    let out='',last=0,m;RE.lastIndex=0;
+    while((m=RE.exec(src))){
+      out+=esc(src.slice(last,m.index));
+      const t=m[0];
+      if(m[1]||m[2])out+='<span class="tok-c">'+esc(t)+'</span>';
+      else if(m[3])out+='<span class="tok-s">'+esc(t)+'</span>';
+      else if(m[4])out+='<span class="tok-a">'+esc(t)+'</span>';
+      else if(m[5])out+='<span class="tok-n">'+esc(t)+'</span>';
+      else if(KW.has(m[6]))out+='<span class="tok-k">'+esc(m[6])+'</span>';
+      else if(/^[A-Z]/.test(m[6]))out+='<span class="tok-t">'+esc(m[6])+'</span>';
+      else out+=esc(t);
+      last=m.index+t.length;
+    }
+    el.innerHTML=out+esc(src.slice(last));
+  });
+})();
+
+// 代码块一键复制（零依赖，保持页面离线自包含）
+(function(){
+  const done=btn=>{btn.textContent='已复制 ✓';setTimeout(()=>btn.textContent='复制',1200);};
+  const fallback=(text,btn)=>{
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done(btn);}catch(e){}
+    ta.remove();
+  };
+  document.querySelectorAll('pre').forEach(pre=>{
+    if(pre.querySelector('.copy-btn'))return;
+    const btn=document.createElement('button');
+    btn.className='copy-btn';btn.type='button';btn.textContent='复制';
+    btn.addEventListener('click',()=>{
+      const code=pre.querySelector('code');
+      const text=(code||pre).innerText;
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(()=>done(btn),()=>fallback(text,btn));
+      else fallback(text,btn);
+    });
+    pre.appendChild(btn);
+  });
+})();
+</script>
+</body>
+</html>

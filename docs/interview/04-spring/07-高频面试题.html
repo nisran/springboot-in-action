@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 07 章 · 高频面试题串讲 — Spring 与框架生态</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  h4{font-size:16px;margin:22px 0 8px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.7;margin:14px 0}
+  pre code{background:none;color:inherit;padding:0;font-size:inherit}
+  pre .cm{color:#94a3b8}
+  pre .tok-c{color:#94a3b8;font-style:italic}
+  pre .tok-k{color:#c084fc}
+  pre .tok-t{color:#7dd3fc}
+  pre .tok-s{color:#7ee787}
+  pre .tok-n{color:#fbbf24}
+  pre .tok-a{color:#fb923c}
+  pre{position:relative}
+  pre .copy-btn{position:absolute;top:8px;right:8px;opacity:.45;transition:opacity .2s;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#cbd5e1;font-size:12px;line-height:1;padding:5px 10px;border-radius:7px;cursor:pointer;user-select:none;font-family:inherit}
+  pre:hover .copy-btn{opacity:1}
+  pre .copy-btn:active{background:rgba(255,255,255,.16)}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .qa{border-left:4px solid var(--primary)}
+  .qa ol{margin:6px 0 0}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  .pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px}
+  .pager a{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;text-decoration:none;color:var(--ink);font-size:14px}
+  .pager a:hover{border-color:var(--primary);color:var(--primary)}
+  .pager .next{text-align:right}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="README.html">⬅ 04 Spring 与框架生态</a></div>
+  <a href="#qa">面试怎么考</a>
+  <a href="#q">高频题快问快答</a>
+  <a href="#factory">FactoryBean vs BeanFactory ⭐</a>
+  <a href="#patterns">Spring 中的设计模式 ⭐</a>
+  <a href="#scene">场景串讲</a>
+  <a href="#checklist">自查清单</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">章节导航</div>
+  <a href="06-SpringCloud.html">⬅ 上一章：06 Spring Cloud 组件族</a>
+  <a href="08-SpringData与JPA.html">下一章：08 Spring Data 与 JPA →</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>第 07 章 · 高频面试题串讲</h1>
+    <div class="sub">全家桶快问快答 · FactoryBean vs BeanFactory · Spring 中的设计模式 —— 面试前最后一遍的速查页</div>
+    <div class="meta">
+      <span>⭐ 速查定位：每题两行答案要点 + 链回详解章</span>
+      <span>蓝本：JavaGuide Spring 常见题 + 面经通行考点</span>
+      <span class="tag exist">四源生成：JavaGuide + 官网 ✅</span>
+      <span class="tag exist">设计模式节补全笔记 todo ✅</span>
+    </div>
+  </div>
+</header>
+
+<section id="qa">
+  <h2><span class="no">01</span>本章定位</h2>
+  <p>这一章是<strong>复习与自测页</strong>：前面六章的知识压缩成"一题两行"的快问快答（考点出处链回对应章），加两块独立内容——FactoryBean vs BeanFactory（最易混专问）和 Spring 设计模式（笔记里的 todo 在此补全）。<strong>面试前一晚过一遍这页，答不上的回对应章补</strong>。</p>
+</section>
+
+<section id="q">
+  <h2><span class="no">02</span>高频题快问快答（按主题分组）</h2>
+  <h3>IoC / Bean（<a href="01-IoC与Bean.html">第 01 章</a>）</h3>
+  <ul>
+    <li><strong>Spring Bean 是单例的吗？线程安全吗？</strong>→ 默认 singleton；Bean 无状态就安全，有可变成员就有并发问题——答"无状态化"。</li>
+    <li><strong>@Autowired 装配不上（NoUniqueBeanDefinitionException）怎么办？</strong>→ @Primary / @Qualifier / @Resource 按名。</li>
+    <li><strong>Bean 生命周期回调三种顺序？</strong>→ @PostConstruct → afterPropertiesSet → init-method（注解→接口→配置）。</li>
+    <li><strong>怎么在所有 Bean 创建完之后做事？</strong>→ CommandLineRunner / ApplicationRunner（Boot 语境）或 @EventListener(ApplicationReadyEvent)。</li>
+    <li><strong>Spring 怎么解决循环依赖？</strong>→ 三级缓存 + 提前暴露早期引用；构造器与 prototype 无解；Boot 2.6+ 默认禁止（官网口径）。</li>
+  </ul>
+  <h3>AOP（<a href="02-AOP.html">第 02 章</a>）</h3>
+  <ul>
+    <li><strong>Spring AOP 和 AspectJ？</strong>→ 运行时代理 vs 编译期织入；Spring 借了注解与切点语法，实现是自己的。</li>
+    <li><strong>@Around 里不调 proceed() 会怎样？</strong>→ 目标方法被吞掉不执行（权限拦截就靠它）。</li>
+    <li><strong>切面能不能切 private？</strong>→ 不能，代理只拦 public（官方口径）。</li>
+    <li><strong>怎么拿到切点方法入参？</strong>→ JoinPoint.getArgs() 或注解绑定 args(name)。</li>
+  </ul>
+  <h3>事务（<a href="03-事务.html">第 03 章</a>）</h3>
+  <ul>
+    <li><strong>@Transactional 失效四种起手答案？</strong>→ 自调用 / 非 public / 异常被吞 / 受检异常没配 rollbackFor。</li>
+    <li><strong>事务里发 MQ，怎么保证提交后才发？</strong>→ @TransactionalEventListener(AFTER_COMMIT) 或事务消息。</li>
+    <li><strong>只读事务？</strong>→ readOnly 提示优化（不脏检查）+ 从库路由，非强约束。</li>
+  </ul>
+  <h3>Boot（<a href="04-SpringBoot.html">第 04 章</a>）</h3>
+  <ul>
+    <li><strong>@SpringBootApplication 三个注解？</strong>→ @SpringBootConfiguration（就是 @Configuration）+ @EnableAutoConfiguration + @ComponentScan。</li>
+    <li><strong>自动装配原理四句？</strong>→ EnableAutoConfiguration → ImportSelector → 清单文件（2.7+ imports）→ 条件注解过滤。</li>
+    <li><strong>怎么排除某个自动配置？</strong>→ exclude = XxxAutoConfiguration.class 或配置项 enabled=false。</li>
+    <li><strong>Boot 3 升级的代价？</strong>→ JDK 17 基线 + javax→jakarta 全生态迁移；收益 AOT/Native、可观测。</li>
+  </ul>
+  <h3>MVC / Cloud（<a href="05-SpringMVC.html">第 05 章</a> / <a href="06-SpringCloud.html">第 06 章</a>）</h3>
+  <ul>
+    <li><strong>一次请求的流程？</strong>→ Filter → DispatcherServlet → HandlerMapping → 拦截器 pre → Adapter 调 Handler → 消息转换 → post → afterCompletion。</li>
+    <li><strong>@RestController = ？</strong>→ @Controller + @ResponseBody（返回值走 HttpMessageConverter，不过 ViewResolver——笔记口径）。</li>
+    <li><strong>Nacos AP/CP？</strong>→ 默认 AP（临时实例心跳），持久实例走 CP Raft。</li>
+    <li><strong>Feign 调用为什么会丢请求头？</strong>→ 新 HTTP 请求不自动透传，RequestInterceptor 手动拷。</li>
+  </ul>
+</section>
+
+<section id="factory">
+  <h2><span class="no">03</span>FactoryBean vs BeanFactory ⭐（最易混专问）</h2>
+  <table>
+    <tr><th></th><th>BeanFactory</th><th>FactoryBean</th></tr>
+    <tr><td>身份</td><td><strong>IoC 容器顶层接口</strong>（工厂本身）</td><td><strong>一个特殊的 Bean</strong>（生产 Bean 的工厂 Bean）</td></tr>
+    <tr><td>关系</td><td>管理所有 Bean 的创建与获取（getBean）</td><td>被 BeanFactory 管理；getObject() 的返回值才是注入给别人的对象</td></tr>
+    <tr><td>为什么需要 FactoryBean</td><td>—</td><td>创建过程<strong>复杂的对象</strong>（需要编码逻辑，不是简单 new + 反射）：MyBatis 的 SqlSessionFactoryBean、OpenFeign 的 FeignClientFactoryBean</td></tr>
+    <tr><td>获取方式</td><td>context.getBean("name")</td><td>getBean("name") 拿到的是 getObject() 产物；加 <code>&amp;</code> 前缀（getBean("&amp;name")）才拿 FactoryBean 本身</td></tr>
+  </table>
+  <pre><code>@Component
+public class SmsClientFactoryBean implements FactoryBean&lt;SmsClient&gt; {
+    public SmsClient getObject() { return new SmsClient(buildFromConfig()); } // 注入给别人的
+    public Class&lt;?&gt; getObjectType() { return SmsClient.class; }
+}
+// 面试口诀：BeanFactory 是"造所有 Bean 的工厂"，FactoryBean 是"一个会造 Bean 的 Bean"</code></pre>
+  <div class="box tip"><p>追问高频："MyBatis 整合 Spring 为什么没有 Mapper 实现类也能注入？"——MapperScannerConfigurer 把每个 Mapper 接口注册成 <strong>FactoryBean（MapperFactoryBean）</strong>，getObject() 返回动态代理（JDK 代理，因为 Mapper 是接口）。这一答能把 FactoryBean + 动态代理 + MyBatis 三个考点串成一条线。</p></div>
+</section>
+
+<section id="patterns">
+  <h2><span class="no">04</span>Spring 中的设计模式 ⭐（笔记 todo 补全）</h2>
+  <table>
+    <tr><th>模式</th><th>Spring 在哪用</th><th>面试一句话</th></tr>
+    <tr><td><strong>工厂</strong></td><td>BeanFactory / ApplicationContext 体系</td><td>"造对象"这件事本身就是 Spring 的主业；BeanFactory 是简单工厂/抽象工厂的集大成（笔记第 3 行链的就是 JavaGuide 工厂模式节）</td></tr>
+    <tr><td><strong>单例</strong></td><td>Bean 默认 singleton 作用域（注册表式单例，非饿汉/懒汉）</td><td>Spring 的单例是"容器级"且靠 Map 缓存实现——与 GoF 单例实现不同，答出这层区别</td></tr>
+    <tr><td><strong>代理</strong></td><td>AOP（JDK/CGLIB，第 02 章）</td><td>运行时动态代理是 Spring 最重的模式，事务/缓存/安全全靠它</td></tr>
+    <tr><td><strong>模板方法</strong></td><td>JdbcTemplate / RedisTemplate / refresh() 流程</td><td>固定骨架（获取连接→执行→释放）留钩子（回调传 SQL）——把"流程不变、步骤可变"抽象成基类</td></tr>
+    <tr><td><strong>观察者</strong></td><td>ApplicationEvent + @EventListener</td><td>容器事件解耦（ApplicationReadyEvent、TransactionalEventListener 都是它）</td></tr>
+    <tr><td><strong>适配器</strong></td><td>HandlerAdapter（第 05 章）；springmvc 中 Controller 形态各异</td><td>"找"与"调"分离的核心机制</td></tr>
+    <tr><td><strong>策略</strong></td><td>Resource 加载（ClassPath/File/URL）、实例化策略、InstantiationStrategy</td><td>同一接口多实现按场景选择</td></tr>
+    <tr><td><strong>装饰器</strong></td><td>Java IO 经典对照；Spring 里 BeanWrapper、HttpServletRequestWrapper</td><td>不改变接口增强功能（链 01-java/11 IO 与 NIO）</td></tr>
+    <tr><td><strong>责任链</strong></td><td>拦截器链（preHandle 链）、Gateway 的 Filter 链、Security 的 FilterChain（第 09 章）</td><td>请求一层层过，每层可拦截可放行</td></tr>
+  </table>
+  <div class="box note"><p><strong>答题技巧</strong>：别只报名字——每个模式答"Spring 在哪用了它 + 它解决了什么"，最好带一个自己的场景（比如"我们用策略模式 + Map 注入做多租户计费"）。链 <a href="../07-LLD/README.html">07-LLD 设计模式专章</a>（模式本身的展开归 LLD 板块）。</p></div>
+</section>
+
+<section id="scene">
+  <h2><span class="no">05</span>场景串讲（把六章连成一件事）</h2>
+  <ul>
+    <li><strong>场景一：接口偶发 500 且无堆栈</strong>→ 兜底 handler 只打日志没回传？检查统一异常处理四层是否漏分类（<a href="05-SpringMVC.html">第 05 章</a>）。</li>
+    <li><strong>场景二：Service 里的异步任务报"事务已提交/拿不到 Bean"</strong>→ 自调用进 @Async 失效（代理）+ 子线程无事务上下文（<a href="02-AOP.html">第 02 章</a>+<a href="03-事务.html">第 03 章</a>）。</li>
+    <li><strong>场景三：配置改了没生效</strong>→ @Value 需要 @RefreshScope / @ConfigurationProperties 才自动重绑（<a href="04-SpringBoot.html">第 04 章</a>+<a href="06-SpringCloud.html">第 06 章</a>）。</li>
+    <li><strong>场景四：网关后端某服务全 503</strong>→ Nacos 健康检查把实例摘了 / Sentinel 熔断打开——先查注册中心再看熔断规则（<a href="06-SpringCloud.html">第 06 章</a>）。</li>
+  </ul>
+</section>
+
+<section id="checklist">
+  <h2><span class="no">06</span>自查清单</h2>
+  <ol>
+    <li>五个主题分组的快问快答每题都能两行答出；答不上的当天回对应章节。</li>
+    <li>FactoryBean vs BeanFactory：身份、getObject 语义、& 前缀、MyBatis Mapper 的例子。</li>
+    <li>九大设计模式各自"Spring 在哪 + 一句话"；单例的"容器级"区别能讲。</li>
+    <li>四个场景串讲能复述成自己的排查故事。</li>
+  </ol>
+  <div class="pager">
+    <a href="06-SpringCloud.html">⬅ 上一章：Spring Cloud 组件族</a>
+    <a class="next" href="08-SpringData与JPA.html">下一章：Spring Data 与 JPA →</a>
+  </div>
+</section>
+
+<div class="box note">
+  <p><strong>本章来源</strong>（2026-10-21 四源交叉生成）：② <a href="https://javaguide.cn/system-design/framework/spring">JavaGuide Spring 专题</a>（常见题总结与设计模式总结，笔记第 3 行链接的正是 JavaGuide 工厂模式节）；④ <a href="https://docs.spring.io/spring-framework/reference/core/beans.html">Spring 官方文档</a>（FactoryBean 与生命周期口径）；既有笔记 Java/Spring.md 设计模式节（532-536 行 todo 在此补全）。</p>
+</div>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · <a href="README.html">04 Spring 与框架生态</a> · 第 07 章 高频面试题串讲</footer>
+</div></main>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0% -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+// 内联轻量 Java 语法高亮（零依赖，保持页面离线自包含）
+(function(){
+  const KW=new Set('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public record return short static strictfp super switch synchronized this throw throws transient try var void volatile while yield true false null'.split(' '));
+  const RE=/(\/\*[\s\S]*?(?:\*\/|$))|(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|(@[A-Za-z_]\w*)|(\b0[xXbB][0-9a-fA-F_]+\b|\b\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?[fFdDlL]?\b|\.\d[\d_]*(?:[eE][+-]?\d+)?[fFdDlL]?\b)|([A-Za-z_$][\w$]*)/g;
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('pre code').forEach(el=>{
+    const src=el.textContent;
+    let out='',last=0,m;RE.lastIndex=0;
+    while((m=RE.exec(src))){
+      out+=esc(src.slice(last,m.index));
+      const t=m[0];
+      if(m[1]||m[2])out+='<span class="tok-c">'+esc(t)+'</span>';
+      else if(m[3])out+='<span class="tok-s">'+esc(t)+'</span>';
+      else if(m[4])out+='<span class="tok-a">'+esc(t)+'</span>';
+      else if(m[5])out+='<span class="tok-n">'+esc(t)+'</span>';
+      else if(KW.has(m[6]))out+='<span class="tok-k">'+esc(m[6])+'</span>';
+      else if(/^[A-Z]/.test(m[6]))out+='<span class="tok-t">'+esc(m[6])+'</span>';
+      else out+=esc(t);
+      last=m.index+t.length;
+    }
+    el.innerHTML=out+esc(src.slice(last));
+  });
+})();
+
+// 代码块一键复制（零依赖，保持页面离线自包含）
+(function(){
+  const done=btn=>{btn.textContent='已复制 ✓';setTimeout(()=>btn.textContent='复制',1200);};
+  const fallback=(text,btn)=>{
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done(btn);}catch(e){}
+    ta.remove();
+  };
+  document.querySelectorAll('pre').forEach(pre=>{
+    if(pre.querySelector('.copy-btn'))return;
+    const btn=document.createElement('button');
+    btn.className='copy-btn';btn.type='button';btn.textContent='复制';
+    btn.addEventListener('click',()=>{
+      const code=pre.querySelector('code');
+      const text=(code||pre).innerText;
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(()=>done(btn),()=>fallback(text,btn));
+      else fallback(text,btn);
+    });
+    pre.appendChild(btn);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>09 · API 设计 — Java 后端面试知识地图</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .chapters{list-style:none;padding:0;margin:16px 0}
+  .chapters li{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;margin:8px 0}
+  .chapters .ch-no{display:inline-block;min-width:46px;font-weight:700;color:var(--primary)}
+  .chapters .ch-title{font-weight:600}
+  .chapters .ch-desc{color:var(--muted);font-size:14px;margin-top:2px}
+  .tag{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+  .tag.plan{background:var(--amber-soft);color:var(--amber)}
+  .tag.exist{background:var(--green-soft);color:var(--green)}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="../README.html">⬅ Java 面试知识地图</a></div>
+  <a href="#toc">章节目录</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">相邻板块</div>
+  <a href="../08-HLD/README.html">← 08 HLD 系统设计</a>
+  <a href="../10-microservices/README.html">10 微服务与分布式 →</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>09 · API 设计</h1>
+    <div class="sub">REST 资源建模 · 序列化契约 · 幂等 · 认证授权 · 版本演进 · AI API</div>
+    <div class="meta">
+      <span>蓝本：AlgoMaster API Design · 17 节 124 章</span>
+      <span class="tag plan">📐 目录已建 · 内容待写</span>
+    </div>
+  </div>
+</header>
+
+<div class="box note">
+  <p><strong>关联与去重</strong>：本板块是 API 主题的<strong>主阵地</strong>；<a href="../08-HLD/README.html">08-HLD/04</a> 只保留速览；HTTP/TLS 机制在 <a href="../13-networks/README.html">13-networks</a>；gRPC 在微服务的使用见 <a href="../10-microservices/README.html">10-microservices/04</a>；MCP 的 AI 工程视角在 <a href="../14-ai-engineering/README.html">14-ai-engineering/07</a>。<strong>Jackson 机制</strong>（MessageConverter/内容协商）在 <a href="../04-spring/05-SpringMVC.html">04-spring/05-SpringMVC</a>，实体序列化坑（循环引用/懒加载）在 <a href="../04-spring/08-SpringData与JPA.html">04-spring/08-SpringData与JPA</a>；本板块只讲表示层<strong>契约设计</strong>。</p>
+</div>
+
+<section id="toc">
+  <h2><span class="no">01</span>章节目录</h2>
+  <ul class="chapters">
+    <li><span class="ch-no">01</span><a class="ch-title" href="01-API基础.html">API 基础</a><div class="ch-desc">什么是好 API / 公开 vs 内部 / 同步 vs 异步 / 设计原则</div></li>
+    <li><span class="ch-no">02</span><a class="ch-title" href="02-HTTP语义.html">HTTP 语义</a><div class="ch-desc">方法语义 / 安全性-幂等性-可缓存性 ⭐ / 内容协商 / 条件请求与 HTTP 缓存</div></li>
+    <li><span class="ch-no">03</span><a class="ch-title" href="03-资源建模.html">REST 资源建模</a> ⭐<div class="ch-desc">一切皆资源 / URL 设计规则 / 方法映射 / 动作类接口（状态转移）⭐ / 嵌套层级 / 标识符设计</div></li>
+    <li><span class="ch-no">04</span><a class="ch-title" href="04-集合设计.html">集合设计</a><div class="ch-desc">CRUD 设计 / PUT vs PATCH ⭐ / 字段掩码 / Upsert / 过滤与排序 / 分页（offset vs cursor）⭐ / 批量操作</div></li>
+    <li><span class="ch-no">05</span><a class="ch-title" href="05-错误处理.html">错误处理</a><div class="ch-desc">状态码选择 ⭐ / 错误体设计（{code,message} vs Result vs ProblemDetail/RFC 9457）/ 校验错误 / 可重试 vs 不可重试 / 部分失败</div></li>
+    <li><span class="ch-no">06</span><a class="ch-title" href="06-幂等与并发.html">幂等与并发</a> ⭐<div class="ch-desc">幂等键设计 ⭐ / 重试风暴 / 丢失更新 / 乐观并发（If-Match / ETag）⭐ —— 本教程幂等的唯一主页</div></li>
+    <li><span class="ch-no">07</span><a class="ch-title" href="07-认证授权.html">认证与授权</a><div class="ch-desc">API Key / OAuth 2.0 四种模式 ⭐ / OIDC / JWT 结构与争议 ⭐ / access·refresh token / 服务间认证 / RBAC vs ABAC / 多租户</div></li>
+    <li><span class="ch-no">08</span><a class="ch-title" href="08-安全.html">API 安全</a><div class="ch-desc">OWASP API Top 10 ⭐ / 输入校验 / 限流与配额 / CORS 与 CSRF ⭐ / 数据脱敏</div></li>
+    <li><span class="ch-no">09</span><a class="ch-title" href="09-性能.html">性能与缓存</a><div class="ch-desc">延迟预算与长尾 / 超时-重试-指数退避 ⭐ / 连接复用 / CDN 与边缘缓存</div></li>
+    <li><span class="ch-no">10</span><a class="ch-title" href="10-实时与事件.html">实时与事件驱动</a> ⭐<div class="ch-desc">长轮询 vs SSE vs WebSocket ⭐（本教程选型对比主页）/ Webhook 设计（签名、重放防护）/ 长任务异步模式 ⭐ / 流式响应</div></li>
+    <li><span class="ch-no">11</span><a class="ch-title" href="11-版本管理.html">版本管理</a><div class="ch-desc">破坏性 vs 非破坏性变更 ⭐ / 版本策略（URL/Header）/ 弃用与迁移 / Sunset</div></li>
+    <li><span class="ch-no">12</span><a class="ch-title" href="12-OpenAPI.html">OpenAPI 与 API-First</a><div class="ch-desc">文档结构 / 组件复用 / Mock 与代码生成 / API-First 工作流</div></li>
+    <li><span class="ch-no">13</span><a class="ch-title" href="13-GraphQL.html">GraphQL</a><div class="ch-desc">Schema 设计 / Query·Mutation / Resolver / N+1 与 DataLoader ⭐ / 分页 / Federation</div></li>
+    <li><span class="ch-no">14</span><a class="ch-title" href="14-gRPC.html">gRPC</a><div class="ch-desc">Protobuf / 四种流式 ⭐ / Deadline 与取消 / 与 REST 对比选型 ⭐ —— 本教程 gRPC 主页</div></li>
+    <li><span class="ch-no">15</span><a class="ch-title" href="15-AI-API设计.html">AI API 设计</a> ⭐<div class="ch-desc">LLM API 模式（流式、结构化输出）/ 工具友好设计 / MCP 服务 ⭐ / Agent 安全 —— 协议视角，AI 工程视角在 <a href="../14-ai-engineering/README.html">14/07</a></div></li>
+    <li><span class="ch-no">16</span><a class="ch-title" href="16-生产实践.html">生产实践</a><div class="ch-desc">网关 / BFF / SLI-SLO / 测试策略 / 可观测 / 风格指南与治理 / 反模式清单</div></li>
+    <li><span class="ch-no">17</span><a class="ch-title" href="17-序列化契约.html">序列化契约（Jackson）</a><div class="ch-desc">字段命名与别名（@JsonAlias）/ 长 ID 与金额精度 / 日期时区 / 枚举 code-label / 脱敏与 @JsonView / 多态安全 / PATCH 的 absent vs null / 循环引用与懒加载 · Boot 4 / Jackson 3 差异</div></li>
+  </ul>
+</section>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · 09 API 设计</footer>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0px -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+</script>
+</body>
+</html>

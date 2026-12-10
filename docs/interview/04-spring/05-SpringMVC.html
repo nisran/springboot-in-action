@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 05 章 · Spring MVC — Spring 与框架生态</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  h4{font-size:16px;margin:22px 0 8px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.7;margin:14px 0}
+  pre code{background:none;color:inherit;padding:0;font-size:inherit}
+  pre .cm{color:#94a3b8}
+  pre .tok-c{color:#94a3b8;font-style:italic}
+  pre .tok-k{color:#c084fc}
+  pre .tok-t{color:#7dd3fc}
+  pre .tok-s{color:#7ee787}
+  pre .tok-n{color:#fbbf24}
+  pre .tok-a{color:#fb923c}
+  pre{position:relative}
+  pre .copy-btn{position:absolute;top:8px;right:8px;opacity:.45;transition:opacity .2s;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#cbd5e1;font-size:12px;line-height:1;padding:5px 10px;border-radius:7px;cursor:pointer;user-select:none;font-family:inherit}
+  pre:hover .copy-btn{opacity:1}
+  pre .copy-btn:active{background:rgba(255,255,255,.16)}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .qa{border-left:4px solid var(--primary)}
+  .qa ol{margin:6px 0 0}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  .pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px}
+  .pager a{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;text-decoration:none;color:var(--ink);font-size:14px}
+  .pager a:hover{border-color:var(--primary);color:var(--primary)}
+  .pager .next{text-align:right}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="README.html">⬅ 04 Spring 与框架生态</a></div>
+  <a href="#qa">面试怎么考</a>
+  <a href="#flow">DispatcherServlet 请求流程 ⭐⭐</a>
+  <a href="#components">九大组件</a>
+  <a href="#interceptor">拦截器 vs 过滤器 ⭐</a>
+  <a href="#interceptor-scenarios" class="lvl2">实际场景与选型</a>
+  <a href="#bind">参数绑定与校验</a>
+  <a href="#exception">统一异常处理 ⭐（笔记全量）</a>
+  <a href="#rest">RESTful 规范（笔记）</a>
+  <a href="#followup">高频追问与陷阱</a>
+  <a href="#checklist">自查清单</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">章节导航</div>
+  <a href="04-SpringBoot.html">⬅ 上一章：04 Spring Boot</a>
+  <a href="06-SpringCloud.html">下一章：06 Spring Cloud 组件族 →</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>第 05 章 · Spring MVC</h1>
+    <div class="sub">DispatcherServlet 请求流程 · 九大组件 · 拦截器 vs 过滤器 · 统一异常处理 —— 一次 HTTP 请求在 Spring 里的完整旅程</div>
+    <div class="meta">
+      <span>⭐ 高频：请求完整流程 · 拦截器 vs Filter 顺序 · 全局异常处理</span>
+      <span>蓝本：AlgoMaster + 面试通行考点</span>
+      <span class="tag exist">四源生成：JavaGuide + pdai + 官网 ✅</span>
+      <span class="tag exist">已合并：Java/Spring.md MVC 节（70-145 行）✅</span>
+    </div>
+  </div>
+</header>
+
+<section id="qa">
+  <h2><span class="no">01</span>面试怎么考</h2>
+  <div class="box note qa">
+    <ol>
+      <li>Spring MVC 处理一个请求的完整流程？（说到组件名才算全）⭐⭐</li>
+      <li>DispatcherServlet 是什么？它是单例的吗？⭐</li>
+      <li>HandlerMapping 和 HandlerAdapter 为什么要分开两个？⭐（好问题，多数人没想过）</li>
+      <li>拦截器和过滤器的区别？执行顺序？⭐</li>
+      <li>拦截器的三个回调时机（pre/post/afterCompletion）各在什么阶段？</li>
+      <li>全局异常处理怎么写？能拦截到 Filter 里的异常吗？⭐（笔记原坑）</li>
+      <li>@ControllerAdvice 的原理是什么？（又回到 AOP 时代？不——是 HandlerExceptionResolver）</li>
+      <li>RESTful 怎么设计 URI 和状态码？（笔记三要素）</li>
+      <li>参数校验 @Valid 什么阶段生效？分组校验怎么做？</li>
+      <li>HTTP 状态码和业务 errorCode 怎么分工？（笔记：解耦）</li>
+    </ol>
+  </div>
+  <p>请求流程是这章的骨架题，<strong>统一异常处理是实战题</strong>——笔记里那套"四层分类 + traceId + ProblemDetail"已经写到生产级水准，本章全量收编，面试直接当自己的案例讲。</p>
+</section>
+
+<section id="flow">
+  <h2><span class="no">02</span>DispatcherServlet 请求流程 ⭐⭐（官方文档口径）</h2>
+  <pre><code>请求 →（Filter 链先走完 Servlet 规范的部分）→ DispatcherServlet（前端控制器，单例）
+ ① DispatcherServlet → HandlerMapping：谁处理？→ 返回 HandlerExecutionChain
+     （Handler + 一组 HandlerInterceptor 拦截器）
+ ② 逐个执行 preHandle() —— 返回 false 直接短路（触发 afterCompletion 反向退出）
+ ③ HandlerAdapter.handle(handler, request)：
+     参数解析（HandlerMethodArgumentResolver）→ 目标 Controller 方法 → 返回值处理
+     （HandlerMethodReturnValueHandler：@ResponseBody 走 HttpMessageConverter 序列化 JSON）
+ ④ postHandle()（正常返回才走）
+ ⑤ 渲染/写回（@RestController 无 ViewResolver，直接写响应体 —— 笔记原文）
+ ⑥ afterCompletion()（无论如何都走，finally 语义，清理资源）</code></pre>
+  <ul>
+    <li><strong>核心角色</strong>：DispatcherServlet = 前端控制器（Front Controller 模式），<strong>单例</strong>（Servlet 默认单例，所以 Controller 也要无状态——线程安全问题的老话题）。</li>
+    <li><strong>HandlerAdapter 存在的理由</strong>（加分答法）：Controller 的形态可以千差万别（@RequestMapping 注解式、老 SimpleFormController、甚至第三方框架的处理器），HandlerMapping 只负责"找到谁"，<strong>Adapter 负责"按它能听懂的方式去调用"</strong>—— adapter 模式隔离了"找"与"调"，新处理器类型只需加 Adapter 不动核心流程。</li>
+  </ul>
+  <div class="box tip"><p><strong>背法</strong>：两大对象（HandlerExecutionChain、ModelAndView）+ 三段回调（pre / post / afterCompletion）+ 一个序列化点（HttpMessageConverter）。流程题答到这个颗粒度就到位，再深（源码 doDispatch）只在被追问时下探。</p></div>
+</section>
+
+<section id="components">
+  <h2><span class="no">03</span>九大组件（见过全名即可，重点五个）</h2>
+  <table>
+    <tr><th>组件</th><th>干什么</th><th>面试权重</th></tr>
+    <tr><td>HandlerMapping</td><td>URL → Handler 映射（笔记重点组件）</td><td>⭐ 必背</td></tr>
+    <tr><td>HandlerAdapter</td><td>适配并调用 Handler（笔记重点组件）</td><td>⭐ 必背</td></tr>
+    <tr><td>HandlerExceptionResolver</td><td>异常解析（@ControllerAdvice 的落点）</td><td>⭐ 必背</td></tr>
+    <tr><td>ViewResolver</td><td>视图名 → View（笔记：@RestController 不经过它）</td><td>⭐ 理解</td></tr>
+    <tr><td>RequestToViewNameTranslator / LocaleResolver / ThemeResolver / MultipartResolver / FlashMapManager</td><td>视图名回退 / 国际化 / 主题 / 文件上传 / 重定向参数传递</td><td>了解名字</td></tr>
+  </table>
+</section>
+
+<section id="interceptor">
+  <h2><span class="no">04</span>拦截器 vs 过滤器 ⭐</h2>
+  <table>
+    <tr><th></th><th>Filter 过滤器</th><th>HandlerInterceptor 拦截器</th></tr>
+    <tr><td>规范</td><td><strong>Servlet 规范</strong>（容器层）</td><td><strong>Spring MVC 机制</strong></td></tr>
+    <tr><td>作用范围</td><td>几乎所有请求（含静态资源、非 DispatcherServlet 的）</td><td>只走 DispatcherServlet 的 Handler 请求</td></tr>
+    <tr><td>能否拿 Spring Bean</td><td>注册成 Bean 后可以（Boot 自动注册 FilterRegistrationBean）</td><td>天然在容器里，随便注入</td></tr>
+    <tr><td>典型用途</td><td>编码、CORS、安全过滤链（<a href="09-SpringSecurity.html">Security 就是一串 Filter</a>）、XSS 清洗</td><td>登录态/权限、日志 traceId、接口幂等预处理</td></tr>
+    <tr><td>粒度</td><td>粗（进出各一次）</td><td>细（pre/post/afterCompletion 三点）</td></tr>
+  </table>
+  <pre><code>完整执行顺序（一句话版）：
+Filter#doFilter(前) → DispatcherServlet → Interceptor#preHandle
+  → Controller → Interceptor#postHandle → 视图/写回
+  → Interceptor#afterCompletion → Filter#doFilter(后)
+// 外层是 Filter（洋葱最外皮），异常同理：advice 接不到 Filter 层的异常（笔记原坑）</code></pre>
+
+  <h3 id="interceptor-scenarios">04.1 实际场景与工程选型（生产视角）</h3>
+  <p>面试问"拦截器能干什么"，按<strong>回调点</strong>答，再补一句"为什么不是 Filter/AOP"就够了。</p>
+  <table>
+    <tr><th>回调</th><th>真实场景</th><th>生产常见度</th><th>本项目落点</th></tr>
+    <tr><td>pre</td><td>requestId / 请求上下文：透传或生成 ID，写 MDC + 响应头</td><td>几乎必备</td><td>✅ 04-05 代码</td></tr>
+    <tr><td>pre</td><td>登录态 + ThreadLocal 用户；不清理会串用户</td><td>存量项目高，新项目用 Security</td><td>只文档</td></tr>
+    <tr><td>pre</td><td>权限注解：读 HandlerMethod 上的注解</td><td>自研常见，官方推荐 Security</td><td>只文档</td></tr>
+    <tr><td>pre</td><td>幂等键 / 防重复提交：支付、下单、回调</td><td>高</td><td>后续章节</td></tr>
+    <tr><td>pre</td><td>租户 / 灰度 / 接口版本上下文</td><td>SaaS / 网关</td><td>只文档（单租户是假场景）</td></tr>
+    <tr><td>pre</td><td>签名验签 / 防重放：要原始 body</td><td>开放平台</td><td>❌ 反例，用 Filter</td></tr>
+    <tr><td>post</td><td>给视图 Model 塞公共数据</td><td>老 MVC</td><td>只文档（@ResponseBody 无感）</td></tr>
+    <tr><td>post</td><td>改响应头 / 响应体</td><td>—</td><td>❌ 反例，@ResponseBody 已写回</td></tr>
+    <tr><td>after</td><td>清理 MDC / ThreadLocal</td><td>必备，与 pre 配对</td><td>✅ 04-05 代码</td></tr>
+    <tr><td>after</td><td>访问日志 / 耗时统计</td><td>必备</td><td>✅ 04-05 代码</td></tr>
+    <tr><td>after</td><td>埋点 / 审计</td><td>大厂常见；审计要落库</td><td>只文档</td></tr>
+  </table>
+  <div class="box tip">
+    <p><strong>选型口诀</strong>：容器层 <code>Filter</code>（换 req/res、碰 body），Handler 层 <code>Interceptor</code>（能读注解、能短路、请求级 finally），方法层 <code>AOP</code>（Service 内部、非 HTTP、异步）。</p>
+  </div>
+
+  <h4>优先级：能不能留在生产代码</h4>
+  <table>
+    <tr><th>优先级</th><th>场景</th><th>将来谁替换</th><th>替换成本</th><th>结论</th></tr>
+    <tr><td>P0</td><td>requestId</td><td>Micrometer Tracing</td><td>删类 / 改名，无业务耦合</td><td>落代码</td></tr>
+    <tr><td>P0</td><td>访问日志 / 耗时</td><td>Tomcat accesslog / APM 指标</td><td>删类，无业务引用</td><td>落代码</td></tr>
+    <tr><td>P1</td><td>幂等 / 防重复提交</td><td>教学内存版 → Redis</td><td>只换 store 实现</td><td>后续章节</td></tr>
+    <tr><td>P2</td><td>登录态 / 权限注解</td><td>Spring Security</td><td>整段删除 + 改测试</td><td>只文档</td></tr>
+    <tr><td>P2</td><td>租户上下文</td><td>全表加 tenant_id</td><td>数据库级改造</td><td>只文档</td></tr>
+    <tr><td>P2</td><td>限流 / 防刷</td><td>已有 AOP 版；生产 Sentinel / 网关</td><td>重复建设</td><td>只文档</td></tr>
+    <tr><td>P3</td><td>统一响应包装</td><td>ResponseBodyAdvice</td><td>契约变更</td><td>只文档</td></tr>
+  </table>
+  <p>判定标准：① 真实横切需求；② 替换时只删一个类、不动业务代码；③ 不与已有实现重复；④ API 契约只做加法；⑤ 拦截器里不缠业务逻辑。</p>
+
+  <h4>requestId ≠ traceId（同名不同义）</h4>
+  <table>
+    <tr><th></th><th>requestId</th><th>traceId</th></tr>
+    <tr><td>概念</td><td>一次 HTTP 请求的关联 ID，用于日志排查 / 工单</td><td>一条分布式调用链的全局 ID，跨服务 / MQ / 线程</td></tr>
+    <tr><td>谁生成</td><td>网关或第一个服务，业务透传</td><td>追踪系统（Micrometer / OTel）按 W3C traceparent 生成</td></tr>
+    <tr><td>格式</td><td>任意字符串（本项目 32 位 hex）</td><td>固定 32 位 hex，配套 spanId</td></tr>
+    <tr><td>MDC key</td><td><code>requestId</code></td><td><code>traceId</code> / <code>spanId</code>（框架保留 key）</td></tr>
+    <tr><td>能否互相替代</td><td>不能画调用树</td><td>强依赖 instrumentation，且可采样</td></tr>
+  </table>
+  <table>
+    <tr><th>形态</th><th>做法</th><th>适用</th></tr>
+    <tr><td>单 ID</td><td>只有 requestId，日志靠它串</td><td>单体 / 未接追踪</td></tr>
+    <tr><td>分开</td><td>网关 requestId + tracing traceId，访问日志两个都打</td><td>微服务 / 标准 APM（大厂默认）</td></tr>
+    <tr><td>展示合并</td><td>响应头 <code>X-Request-Id</code> 直接用 root traceId</td><td>工单 ID 直接跳 APM</td></tr>
+  </table>
+
+  <h4>三个容易答错的边界</h4>
+  <ul>
+    <li><strong>afterCompletion 的 ex 参数</strong>：只带"没被异常解析器处理掉"的异常；被 <code>@ExceptionHandler</code> 处理掉的是 <code>null</code>，判断成败看 <code>response.getStatus()</code>。</li>
+    <li><strong>postHandle 改不了 @ResponseBody 的响应</strong>：JSON 在 <code>handle()</code> 里已经写回，postHandle 时太晚；要包装响应体用 <code>ResponseBodyAdvice</code>。</li>
+    <li><strong>异步请求</strong>：原线程 preHandle 返回后请求线程就结束，MDC 不会自动跨线程；清理要用 <code>AsyncHandlerInterceptor</code> 或 TaskDecorator。</li>
+  </ul>
+  <p>网关补充：Spring Cloud Gateway 用 <code>GlobalFilter</code> 生成 / 透传 <code>X-Request-Id</code>（无内置自动生成）；下游服务仍需要拦截器做 MDC 绑定 / 清理和缺失兜底——网关是 WebFlux，<code>HandlerInterceptor</code> 在网关不生效。</p>
+</section>
+
+<section id="bind">
+  <h2><span class="no">05</span>参数绑定与校验</h2>
+  <ul>
+    <li><strong>绑定链</strong>：@RequestParam（query/form）→ @PathVariable（路径变量）→ @RequestBody（HttpMessageConverter 反序列化，一请求只有一次）→ @RequestHeader。对象绑定走 WebDataBinder（属性名匹配）。</li>
+    <li><strong>校验</strong>：Bean Validation（Jakarta Validation）注解 @NotNull / @Size / @Email 标在 DTO 上，Controller 参数加 <code>@Valid</code>（或 @Validated）触发 → 失败抛 MethodArgumentNotValidException（统一异常处理接住它，笔记第二个 handler 就是）。</li>
+    <li><strong>分组校验</strong>：@Validated(Insert.class) 同一 DTO 在新增/修改用不同规则；<strong>类级 @Validated + 方法参数校验</strong>走 MethodValidationPostProcessor（本质是 AOP 代理——又是第 02 章）。</li>
+  </ul>
+</section>
+
+<section id="exception">
+  <h2><span class="no">06</span>统一异常处理 ⭐（笔记全量并入，生产级成品）</h2>
+  <p>> 一句话（笔记原文）：<code>@RestControllerAdvice</code> + <code>@ExceptionHandler</code> 全局捕获，按"业务 / 校验 / 框架 / 兜底"四层分类。</p>
+  <pre><code>@Slf4j
+@RestControllerAdvice   // = @ControllerAdvice + @ResponseBody
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(BizException.class)         // ① 业务
+    public Result&lt;Void&gt; handleBiz(BizException e) {
+        log.warn("biz: {}", e.getMessage());
+        return Result.fail(e.getErrorCode(), e.getMessage());
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)  // ② 校验
+    public Result&lt;Void&gt; handleValidation(MethodArgumentNotValidException e) {
+        String msg = e.getBindingResult().getAllErrors().stream()
+                .map(DefaultMessageSourceResolvable::getDefaultMessage)
+                .collect(Collectors.joining("; "));
+        return Result.fail(400, msg);
+    }
+
+    @ExceptionHandler(Throwable.class)            // ④ 兜底：只打日志，绝不暴露 stack
+    public Result&lt;Void&gt; handleAny(Throwable e) {
+        log.error("unhandled", e);
+        return Result.fail(500, "系统繁忙");
+    }
+    // ③ 框架异常（405/415 等）可以继承 ResponseEntityExceptionHandler 省事
+}</code></pre>
+  <ul>
+    <li><strong>匹配优先级（笔记）</strong>：精确类型 &gt; 父类——先注册具体异常、再留 Throwable 兜底。</li>
+    <li><strong>自定义业务异常（笔记）</strong>：继承 RuntimeException（不污染签名），带 errorCode 字段 + 带 cause 的构造器（保留异常链）。</li>
+    <li><strong>状态码设计（笔记）</strong>：HTTP status 表达网络层语义（4xx/5xx），业务 errorCode 表达业务语义，<strong>两者解耦</strong>——多数业务失败仍返 200，前端看 code 判定。</li>
+    <li><strong>统一返回 body（笔记）</strong>：必须带 traceId（从 MDC 拿）：`{ "code", "msg", "data", "traceId" }`。</li>
+    <li><strong>进阶（笔记）</strong>：Spring 6 / Boot 3 支持 <strong>ProblemDetail（RFC 7807）</strong>标准错误体替代自研 Result。</li>
+    <li><strong>其它机制（笔记四条）</strong>：HandlerExceptionResolver（内部接口，自写不推荐）；<strong>Filter/Interceptor 层异常 advice 捕不到，这层自己 try-catch 兜</strong>；AOP @AfterThrowing 过时仅日志；BasicErrorController（/error）是 404 路由不到 controller 的 fallback。</li>
+  </ul>
+  <div class="box warn"><p><strong>原理追问</strong>：@ControllerAdvice 不是 AOP——是 <strong>HandlerExceptionResolver（ExceptionHandlerExceptionResolver）</strong>在 doDispatch 的异常处理环节扫描所有 advice 的 @ExceptionHandler 方法表来分派。能纠正"是不是 AOP"这个想当然，就是细节分。</p></div>
+  <div class="box note">
+    <p><strong>口径对照（2026-12-01 补）</strong>：上面带"笔记"的三条是<strong>旧项目/面试通用口径</strong>——Result 包装、多数业务失败返 200、body 带 <code>traceId</code>。旧项目这么做通常是：前端统一拦截 <code>code</code>、老网关/代理对 4xx/5xx 有额外处理、RPC 时代把 HTTP 当传输层；<strong>它不是 REST 规范，代价是网关/监控/重试读不到错误语义</strong>。本项目不采用"业务失败返 200"：成功直接返回资源；失败用 HTTP 404/400/500 + <code>{code,message}</code>；错误体不重复放 <code>requestId</code>，链路 ID 一律看响应头 <code>X-Request-Id</code>（日志 MDC 同名 key）；<code>traceId</code> 等 Micrometer Tracing 进场后再加。包一层 <code>data</code> 与 RESTful 不冲突，前提是<strong>保留状态码</strong>；冲突的只是"全 200"。</p>
+  </div>
+</section>
+
+<section id="rest">
+  <h2><span class="no">07</span>RESTful 规范（笔记三要素）</h2>
+  <table>
+    <tr><th>要素</th><th>笔记口径</th><th>示例</th></tr>
+    <tr><td>URI = 资源</td><td>一个 URI 一个资源，<strong>用复数</strong></td><td>/orders/123、/orders/123/items</td></tr>
+    <tr><td>请求类型 = 操作</td><td>动词由 HTTP method 表达</td><td>GET 查 / POST 建 / PUT 改 / DELETE 删</td></tr>
+    <tr><td>状态码 = 结果</td><td>操作结果用 HTTP code 表达</td><td>200/201/204/400/404/409</td></tr>
+  </table>
+  <ul>
+    <li>实践补充：批量与复杂动作退化为 POST + 动词子资源（/orders/123/cancel）比硬套 REST 更干净；删除用 204 或 200+body 按团队约定统一。</li>
+    <li>链 <a href="../09-api-design/README.html">09-api-design 板块</a>（API 设计主页，REST 完整规范归那边）。</li>
+  </ul>
+</section>
+
+<section id="followup">
+  <h2><span class="no">08</span>高频追问与陷阱</h2>
+  <ul>
+    <li><strong>追问链：请求流程 → @ResponseBody 谁转的 JSON →</strong>→ HandlerMethodReturnValueHandler → HttpMessageConverter（Jackson）→ 内容协商（Accept 头）→ 顺势被问 Jackson 细节（日期格式、循环引用）。</li>
+    <li><strong>追问链：拦截器 preHandle 抛异常 →</strong>→ afterCompletion 不会执行（还没注册完成的拦截器不补回调）、异常走 advice → 再问 afterCompletion 一定执行吗 → 只要该拦截器 preHandle 返回 true 且已执行，就一定执行（异常也走）。</li>
+    <li><strong>陷阱：404 走不走 advice →</strong>→ 默认不走（没匹配到 Handler），由 BasicErrorController 兜；想统一 404 也走 advice 要开 throw-exception-if-no-handler-found + NoHandlerFoundException（或全局异常里接 NoResourceFoundException，Boot 3.2+ 默认抛它）。</li>
+    <li><strong>陷阱：拦截器里 @Autowired 的 service 为 null →</strong>→ 大概率是 new 出来的拦截器没交给容器（WebMvcConfigurer 里 addInterceptors 要用注入的 Bean，不是 new 的）。</li>
+    <li><strong>场景题：接口 RT 高，怎么定位是哪一环 →</strong>→ AccessFilter 埋进出时间戳、拦截器 pre/post 记录 Handler 耗时、APM 分段——把 Filter/Interceptor/Controller 三层的时间线讲清楚就是答案。</li>
+  </ul>
+</section>
+
+<section id="checklist">
+  <h2><span class="no">09</span>面试自查清单</h2>
+  <ol>
+    <li>请求流程六步能按组件名走完；HandlerMapping 与 Adapter 分工（找 vs 调，适配器模式）。</li>
+    <li>DispatcherServlet 单例 → Controller 无状态口径。</li>
+    <li>Filter vs Interceptor 对比表 + 完整顺序（Filter 最外层）。</li>
+    <li>三个回调时机：pre 可短路、post 正常才走、afterCompletion 是 finally。</li>
+    <li>统一异常处理四层分类 + 匹配优先级 + traceId + ProblemDetail（RFC 7807）——笔记全量。</li>
+    <li>advice 捕不到 Filter 层异常（笔记原坑）；404 的 fallback 机制。</li>
+    <li>RESTful 三要素（URI 复数资源 / method 动词 / code 结果）+ 何时合理退化。</li>
+  </ol>
+  <div class="pager">
+    <a href="04-SpringBoot.html">⬅ 上一章：Spring Boot</a>
+    <a class="next" href="06-SpringCloud.html">下一章：Spring Cloud 组件族 →</a>
+  </div>
+</section>
+
+<div class="box note">
+  <p><strong>本章来源</strong>（2026-10-21 四源交叉生成）：① 蓝本 AlgoMaster + 通行考点；② <a href="https://javaguide.cn/system-design/framework/spring">JavaGuide Spring 专题</a>（MVC 常见题）；③ <a href="https://pdai.tech/md/spring/spring.html">pdai.tech Spring 系列</a>（MVC 源码篇）；④ <a href="https://docs.spring.io/spring-framework/reference/web/webmvc.html">Spring 官方文档 · Web MVC</a>（DispatcherServlet 流程、拦截器契约）；既有笔记 Java/Spring.md MVC 节（70-145 行：组件、RESTful、统一异常处理全量并入）。</p>
+</div>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · <a href="README.html">04 Spring 与框架生态</a> · 第 05 章 Spring MVC</footer>
+</div></main>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0% -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+// 内联轻量 Java 语法高亮（零依赖，保持页面离线自包含）
+(function(){
+  const KW=new Set('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public record return short static strictfp super switch synchronized this throw throws transient try var void volatile while yield true false null'.split(' '));
+  const RE=/(\/\*[\s\S]*?(?:\*\/|$))|(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|(@[A-Za-z_]\w*)|(\b0[xXbB][0-9a-fA-F_]+\b|\b\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?[fFdDlL]?\b|\.\d[\d_]*(?:[eE][+-]?\d+)?[fFdDlL]?\b)|([A-Za-z_$][\w$]*)/g;
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('pre code').forEach(el=>{
+    const src=el.textContent;
+    let out='',last=0,m;RE.lastIndex=0;
+    while((m=RE.exec(src))){
+      out+=esc(src.slice(last,m.index));
+      const t=m[0];
+      if(m[1]||m[2])out+='<span class="tok-c">'+esc(t)+'</span>';
+      else if(m[3])out+='<span class="tok-s">'+esc(t)+'</span>';
+      else if(m[4])out+='<span class="tok-a">'+esc(t)+'</span>';
+      else if(m[5])out+='<span class="tok-n">'+esc(t)+'</span>';
+      else if(KW.has(m[6]))out+='<span class="tok-k">'+esc(m[6])+'</span>';
+      else if(/^[A-Z]/.test(m[6]))out+='<span class="tok-t">'+esc(m[6])+'</span>';
+      else out+=esc(t);
+      last=m.index+t.length;
+    }
+    el.innerHTML=out+esc(src.slice(last));
+  });
+})();
+
+// 代码块一键复制（零依赖，保持页面离线自包含）
+(function(){
+  const done=btn=>{btn.textContent='已复制 ✓';setTimeout(()=>btn.textContent='复制',1200);};
+  const fallback=(text,btn)=>{
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done(btn);}catch(e){}
+    ta.remove();
+  };
+  document.querySelectorAll('pre').forEach(pre=>{
+    if(pre.querySelector('.copy-btn'))return;
+    const btn=document.createElement('button');
+    btn.className='copy-btn';btn.type='button';btn.textContent='复制';
+    btn.addEventListener('click',()=>{
+      const code=pre.querySelector('code');
+      const text=(code||pre).innerText;
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(()=>done(btn),()=>fallback(text,btn));
+      else fallback(text,btn);
+    });
+    pre.appendChild(btn);
+  });
+})();
+</script>
+</body>
+</html>

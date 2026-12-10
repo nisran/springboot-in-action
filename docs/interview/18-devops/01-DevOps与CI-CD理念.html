@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 01 章 · DevOps 与 CI/CD 理念 — 18 DevOps 与云原生</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  h4{font-size:16px;margin:22px 0 8px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.7;margin:14px 0}
+  pre code{background:none;color:inherit;padding:0;font-size:inherit}
+  pre .cm{color:#94a3b8}
+  pre .tok-c{color:#94a3b8;font-style:italic}
+  pre .tok-k{color:#c084fc}
+  pre .tok-t{color:#7dd3fc}
+  pre .tok-s{color:#7ee787}
+  pre .tok-n{color:#fbbf24}
+  pre .tok-a{color:#fb923c}
+  pre{position:relative}
+  pre .copy-btn{position:absolute;top:8px;right:8px;opacity:.45;transition:opacity .2s;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#cbd5e1;font-size:12px;line-height:1;padding:5px 10px;border-radius:7px;cursor:pointer;user-select:none;font-family:inherit}
+  pre:hover .copy-btn{opacity:1}
+  pre .copy-btn:active{background:rgba(255,255,255,.16)}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .qa{border-left:4px solid var(--primary)}
+  .qa ol{margin:6px 0 0}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  .pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px}
+  .pager a{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;text-decoration:none;color:var(--ink);font-size:14px}
+  .pager a:hover{border-color:var(--primary);color:var(--primary)}
+  .pager .next{text-align:right}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="README.html">⬅ 18 DevOps 与云原生</a></div>
+  <a href="#qa">面试怎么考</a>
+  <a href="#what">DevOps 是什么 ⭐</a>
+  <a href="#cicd">CI / CD / CD 三段 ⭐⭐</a>
+  <a href="#pipeline">流水线解剖与质量门禁</a>
+  <a href="#git">Git 工作流三流派 ⭐</a>
+  <a href="#version">版本与制品管理</a>
+  <a href="#factor">12-Factor 精选</a>
+  <a href="#dora">DORA 四指标 ⭐</a>
+  <a href="#followup">高频追问与陷阱</a>
+  <a href="#checklist">自查清单</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">章节导航</div>
+  <a href="../17-business/README.html">⬅ 上一板块：17 业务领域知识</a>
+  <a href="02-Docker核心.html">下一章：02 Docker 核心 →</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>第 01 章 · DevOps 与 CI/CD 理念</h1>
+    <div class="sub">DevOps 三层拆解 · CI/持续交付/持续部署 · 流水线与质量门禁 · Git 工作流选型 · 语义化版本与制品 · 12-Factor · DORA 四指标 —— 全板块的"世界观"章，后面七章都是它的展开</div>
+    <div class="meta">
+      <span>⭐ 高频：CI/CD 区别 · 你们怎么发布</span>
+      <span>蓝本：无（自建目录 · 对标 JD 与面经）</span>
+      <span>来源：DORA · Google SRE · 12-Factor（章末来源框）</span>
+    </div>
+  </div>
+</header>
+
+<section id="qa">
+  <h2><span class="no">01</span>面试怎么考</h2>
+  <div class="box note qa">
+    <ol>
+      <li>DevOps 是什么？和敏捷（Agile）什么关系？⭐</li>
+      <li>CI、持续交付、持续部署的区别？你们团队在哪个阶段？⭐⭐</li>
+      <li>描述一下你们的发布流程：从代码合并到生产要经过哪些环节？哪里卡质量、哪里能一键回滚？⭐⭐（项目深挖必问）</li>
+      <li>你们用什么分支策略？为什么不建议长期分支？⭐</li>
+      <li>版本号怎么管理？镜像 tag 为什么不允许用 latest 部署生产？⭐</li>
+      <li>怎么衡量研发效能？（能说出 DORA 四指标的都加分）⭐</li>
+    </ol>
+  </div>
+  <p>这一章的特点是<strong>"概念题答准、场景题答出自己的流水线"</strong>。概念部分人人都能背，差距在场景题：面试官问"你们怎么发布"，其实是在验证你真的参与过工程化建设，还是只写完代码就扔给运维。答的时候带上<strong>具体环节、具体门禁、具体指标</strong>（哪怕团队小，说出"PR 触发构建 + 单测 + 镜像扫描 + 测试环境自动部署 + 生产手动审批"也比"我们用 Jenkins"强十倍）。</p>
+</section>
+
+<section id="what">
+  <h2><span class="no">02</span>DevOps 是什么 ⭐</h2>
+  <h3>三层拆解（背诵骨架）</h3>
+  <table>
+    <thead><tr><th>层</th><th>内容</th><th>一句话</th></tr></thead>
+    <tbody>
+      <tr><td><strong>文化层</strong></td><td>开发（Dev）与运维（Ops）打破部门墙，共同对"代码跑在生产上"负责——从需求到上线到运维是一个团队的责任</td><td>谁构建，谁运行（You build it, you run it）</td></tr>
+      <tr><td><strong>实践层</strong></td><td>自动化流水线、小批量频繁发布、基础设施即代码（IaC）、监控与反馈闭环、故障不追责而做复盘（blameless postmortem）</td><td>把发布从"事件"变成"日常"</td></tr>
+      <tr><td><strong>工具层</strong></td><td>Git、CI 服务器、Docker、K8s、Prometheus、Argo CD……工具是文化的放大器，只买工具不改协作 = 伪 DevOps</td><td>工具链支撑上面两层</td></tr>
+    </tbody>
+  </table>
+  <div class="box warn"><p><strong>陷阱</strong>："我们组有个 DevOps 同学"——把 DevOps 当岗位名是常见误答。DevOps 是<strong>协作模式与实践集合</strong>，不是一个人一个团队；真正 DevOps 成熟的团队里，<strong>开发自己有能力发布、回滚、看监控</strong>。面试时说"我们开发可以自助发布，运维同学负责平台与容量"就比"我们有个运维帮我发"高一个段位。</p></div>
+  <h3>与敏捷的关系</h3>
+  <p>敏捷解决<strong>"怎么更快地开发正确的软件"</strong>（迭代、反馈），DevOps 解决<strong>"怎么更快更稳地把软件送到生产"</strong>（自动化、可观测）。敏捷止步于"可工作的软件"，DevOps 把链条延伸到部署、运行与反馈。两者共用同一个价值观：小批量、短反馈环、自动化。</p>
+</section>
+
+<section id="cicd">
+  <h2><span class="no">03</span>CI / CD / CD 三段 ⭐⭐</h2>
+  <p>三个缩写两个 D，面试标准题。按"自动化到哪一步"递进：</p>
+  <table>
+    <thead><tr><th>阶段</th><th>全称</th><th>自动化到哪</th><th>人还做什么</th></tr></thead>
+    <tbody>
+      <tr><td><strong>CI</strong></td><td>持续集成 Continuous Integration</td><td>代码合并 → 自动构建 + 单测 + 静态检查，产出<strong>可部署制品</strong>（jar/镜像）</td><td>写代码、审 PR、决定何时合并</td></tr>
+      <tr><td><strong>CD¹</strong></td><td>持续交付 Continuous Delivery</td><td>制品<strong>随时可部署</strong>：自动部署到测试/预发环境并完成验证，生产发布需<strong>人工点击批准</strong></td><td>决定"现在发不发"（业务决策）</td></tr>
+      <tr><td><strong>CD²</strong></td><td>持续部署 Continuous Deployment</td><td>合并即生产：验证全过就<strong>自动推到生产</strong>，无人工关卡</td><td>事后监控与回滚</td></tr>
+    </tbody>
+  </table>
+  <div class="box tip"><p><strong>答题口径</strong>：区别的钥匙是"<strong>人工批准点在哪</strong>"——持续交付保留一个发布审批门（多数公司的现实选择，金融/电商核心链路基本都停在这级）；持续部署连这个门也拆了（Twitter/Netflix/怪兽级 SaaS 才玩得起，前提是发布策略 + 监控 + 自动回滚极其成熟）。国内大多数团队说的"我们做了 CI/CD"实际是 CI + 持续交付。</p></div>
+  <h3>一条 Java 服务的流水线长什么样</h3>
+  <pre><code># PR / merge 触发的典型阶段（07 章逐段展开，这里建立全景）
+git push → 触发流水线
+ ├─ ① 拉代码 + 检出（缓存 .m2 仓库，加速依赖下载）
+ ├─ ② 编译 + 单元测试 + 覆盖率（质量门：覆盖率不降、失败即终止）
+ ├─ ③ 静态扫描（Sonar 代码 smells）+ 依赖漏洞扫描（CVE）+ 镜像扫描
+ ├─ ④ 打包镜像（多阶段构建，tag = git commit SHA）→ 推镜像仓库
+ ├─ ⑤ 自动部署 dev/test 环境（K8s，见 06/07 章）+ 冒烟测试 / 接口回归
+ ├─ ⑥ 预发（staging）：晋升同一个镜像制品（配置不同，镜像不变）
+ └─ ⑦ 生产：人工审批 → 滚动/金丝雀发布 → 自动健康检查 → 失败自动回滚</code></pre>
+  <p>注意两个关键词：<strong>制品即证据</strong>（测试环境验过的镜像和生产部署的镜像是同一个文件，只是配置不同）与<strong>门禁前移</strong>（问题越早拦住成本越低，"pipeline 里 5 分钟拦住"远胜"生产事故 5 小时"）。</p>
+</section>
+
+<section id="pipeline">
+  <h2><span class="no">04</span>流水线解剖与质量门禁</h2>
+  <h3>核心构件</h3>
+  <ul>
+    <li><strong>触发器</strong>：PR 触发（轻量校验）/ merge 到主干触发（完整流水线）/ 定时（ nightly 回归）/ 手动。</li>
+    <li><strong>阶段（Stage）与并行</strong>：编译是串行根，单测、静态扫描、打包可并行；阶段失败要<strong>快速失败</strong>且明确报告是哪个门没过。</li>
+    <li><strong>制品（Artifact）</strong>：流水线的输出——jar 或镜像。制品<strong>不可变</strong>：同一个 tag 不允许重新推送（镜像仓库开 immutable 配置）。</li>
+    <li><strong>环境晋升（Promotion）</strong>：dev → test → staging → prod，晋升的是<strong>同一个制品引用</strong>，环境差异全部走配置（见第 07 节）。</li>
+  </ul>
+  <h3>质量门禁设计（7 年经验视角）</h3>
+  <table>
+    <thead><tr><th>门禁</th><th>拦什么</th><th>口径建议</th></tr></thead>
+    <tbody>
+      <tr><td>编译 + 单测</td><td>低级错误、行为回归</td><td>必须全绿；覆盖率<strong>增量考核</strong>（新增代码 ≥70%）比全量考核更可落地</td></tr>
+      <tr><td>静态扫描（Sonar 等）</td><td>坏味道、空指针风险、重复率</td><td>阻断"新增严重问题"，存量问题立整改单分期还</td></tr>
+      <tr><td>依赖/镜像漏洞扫描</td><td>CVE、高危依赖（典型：fastjson 老版本）</td><td>高危 CVE 阻断发布；扫描要在<strong>镜像构建后</strong>再做一次（基础镜像也有洞）</td></tr>
+      <tr><td>冒烟/接口回归</td><td>部署级故障（起不来、依赖连不上）</td><td>部署 test 后自动跑核心接口用例，结合 K8s readiness（06 章）</td></tr>
+      <tr><td>生产发布门</td><td>业务风险</td><td>人工审批 + 变更单/公告；发布窗口避开流量高峰与大促冻结期</td></tr>
+    </tbody>
+  </table>
+  <div class="box warn"><p><strong>门禁的坑</strong>：门禁太多太严 → 大家绕过（本地改代码骗过检查）或流水线跑 40 分钟没人等 → 合并积压。原则：<strong>每道门都该对应一类真实事故</strong>，没有事故来源的门禁砍掉；全程控制在 10~15 分钟内（缓存 + 并行，见 07 章）。</p></div>
+</section>
+
+<section id="git">
+  <h2><span class="no">05</span>Git 工作流三流派 ⭐</h2>
+  <table>
+    <thead><tr><th>流派</th><th>分支结构</th><th>适配场景</th><th>代价</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Git Flow</strong></td><td>main + develop + feature/* + release/* + hotfix/*</td><td>版本化交付、多版本并行维护（客户端 App、打包软件）</td><td>分支多、合并冲突频繁、反馈慢——<strong>互联网后端基本弃用</strong></td></tr>
+      <tr><td><strong>GitHub Flow</strong></td><td>main 唯一长期分支 + 短命 feature 分支，PR 审查后合并即部署</td><td>持续部署型 Web 服务</td><td>需要强 CI 兜底（main 必须随时可发布）</td></tr>
+      <tr><td><strong>Trunk-Based（主干开发）</strong> ⭐</td><td>所有人频繁向 main 提交（小提交、每日多次），未完成功能用 <strong>Feature Flag</strong> 隐藏，需要长期开发的部分用短命分支缓冲</td><td><strong>Google/Netflix 等大厂主流</strong>，国内大团队也普遍转向它；CI/CD 的最佳拍档</td><td>纪律要求高：拆小任务、必须写开关、主干质量红线</td></tr>
+    </tbody>
+  </table>
+  <p><strong>为什么 CI 偏爱主干开发</strong>：持续集成的本义是"频繁集成、尽早暴露集成问题"。长命分支 = 集成被推迟 = 合并日变成"集成地狱"。Feature Flag 把"<strong>代码部署</strong>"与"<strong>功能上线</strong>"解耦——代码可以天天发，功能由运营开关灰度控制（开关本身就是一种部署策略，与 07 章金丝雀互补）。</p>
+  <div class="box tip"><p><strong>面试口径</strong>：说清"我们是什么 + 为什么"。例："我们是主干开发 + PR 审查 + 特性开关，因为发版节奏是按天甚至按小时，长分支撑不住；大促期间有发布冻结，靠开关提前埋好功能。"这比背三个流派的名字值钱。</p></div>
+</section>
+
+<section id="version">
+  <h2><span class="no">06</span>版本与制品管理</h2>
+  <h3>语义化版本（SemVer）</h3>
+  <pre><code>MAJOR.MINOR.PATCH   如 2.11.3
+# MAJOR：不兼容的 API 变更（升级要改代码）
+# MINOR：向下兼容的功能新增
+# PATCH：向下兼容的缺陷修复
+# 预发布后缀：2.12.0-RC1 / 2.12.0-SNAPSHOT（SNAPSHOT = 不稳定，禁止进生产）</code></pre>
+  <p>对外提供 SDK/API 的团队尤其要守约——版本号就是一份兼容性承诺。服务内部部署用<strong>不可变的部署标识</strong>更实用：<code>镜像 tag = git commit SHA</code>（如 <code>order-svc:1f3a9c2</code>），天然可追溯：看到 Pod 就能反查到那一次提交与流水线运行记录。</p>
+  <h3>latest 禁令 ⭐</h3>
+  <ul>
+    <li><code>latest</code> 是<strong>会漂移的指针</strong>：今天拉的和明天拉的可能不是一个镜像，无法复现。</li>
+    <li><code>kubectl rollout undo</code>（07 章）依赖历史 ReplicaSet 的镜像引用——都是 latest 就回滚了个寂寞（新拉的还是坏镜像）。</li>
+    <li>规范：部署清单里出现 <code>image: xxx:latest</code> 直接当缺陷处理；用 SHA 或版本号 tag，且镜像仓库开启<strong>不可变 tag</strong>（防覆盖）。</li>
+  </ul>
+</section>
+
+<section id="factor">
+  <h2><span class="no">07</span>12-Factor 精选（面试常被追问的三条）</h2>
+  <p><a href="https://12factor.net/zh_cn/">十二要素应用</a>是 SaaS 化应用的方法论清单，与容器/K8s 天然契合。全表了解即可，这三条最高频：</p>
+  <table>
+    <thead><tr><th>要素</th><th>主张</th><th>在 K8s 里的对应</th></tr></thead>
+    <tbody>
+      <tr><td><strong>配置存在环境里</strong>（Ⅲ）</td><td>代码与配置严格分离，同一份制品跑不同环境；配置从环境变量注入</td><td>ConfigMap / Secret 注入 env 或 volume（05 章）；环境间只换配置不换镜像</td></tr>
+      <tr><td><strong>无状态进程</strong>（Ⅵ）</td><td>进程随时可杀可重建，状态外置（DB/缓存/对象存储）</td><td>Pod 随时可被调度漂移；本地磁盘不可信——有状态需求走 StatefulSet/PV（05 章）</td></tr>
+      <tr><td><strong>日志当事件流</strong>（Ⅺ）</td><td>应用只往 stdout/stderr 写，不管理日志文件的路由与存储</td><td>容器 stdout 由节点采集（DaemonSet Agent）汇聚，应用内不写文件不囤日志（06/08 章）</td></tr>
+    </tbody>
+  </table>
+  <div class="box note"><p>这三条正好是 05、06 章大量"为什么"的答案来源：为什么 Pod 要求无状态？为什么配置不烧进镜像？为什么日志建议打 stdout？——引用 12-Factor 作为依据，显出方法论功底。</p></div>
+</section>
+
+<section id="dora">
+  <h2><span class="no">08</span>DORA 四指标 ⭐</h2>
+  <p><a href="https://dora.dev/">DORA</a>（DevOps Research &amp; Assessment）多年调研得出的四个效能指标——<strong>两快两稳</strong>：</p>
+  <table>
+    <thead><tr><th>指标</th><th>衡量</th><th>高效能团队量级（口径）</th></tr></thead>
+    <tbody>
+      <tr><td><strong>部署频率</strong> Deployment Frequency</td><td>多久发一次（速度·吞吐）</td><td>精英级：按需、一天多次</td></tr>
+      <tr><td><strong>变更前置时间</strong> Lead Time for Changes</td><td>从提交代码到跑在生产多久（速度）</td><td>精英级：小时级（不到一天）</td></tr>
+      <tr><td><strong>变更失败率</strong> Change Failure Rate</td><td>发布后引发故障/回滚的比例（稳定）</td><td>精英级：≤ 15%（更早口径 0~15%）</td></tr>
+      <tr><td><strong>服务恢复时间</strong> MTTR（Failed Deployment Recovery Time）</td><td>故障到恢复多久（稳定）</td><td>精英级：小时级以内</td></tr>
+    </tbody>
+  </table>
+  <p><strong>精髓在两两张力</strong>：只快不稳是"瞎发"（失败率高），只稳不快是"僵化"（季度发版）。DevOps 的目标是用自动化 + 小批量 + 快速回滚，<strong>同时</strong>改善速度与稳定性——DORA 数据表明两者正相关，这是"发布是日常事件，所以不可怕；越不可怕越敢发"的飞轮。</p>
+  <div class="box tip"><p>被问"怎么衡量研发效能"时，先报四指标再补一句落地："我们流水线上部署频率和前置时间直接可测；变更失败率统计触发回滚/热修的发布占比；MTTR 从告警到恢复有值班记录。个人绩效不建议直接挂钩这些数字（会被玩坏），它们用来发现流程瓶颈。"——最后这句是管理成熟度的加分项。</p></div>
+</section>
+
+<section id="followup">
+  <h2><span class="no">09</span>高频追问与陷阱</h2>
+  <div class="box warn qa">
+    <p><strong>追问链 1：发布流程 → 回滚 → 数据库变更</strong></p>
+    <ol>
+      <li>"你们怎么发布？"→ 按 §03 流水线答。</li>
+      <li>"发坏了怎么办？"→ 应用层回滚（重新部署上一个镜像版本，分钟级，07 章 rollout undo）；<strong>但数据库变更不随应用回滚</strong>——Schema 迁移要向后兼容（先加列后删列、双写过渡），这正是 08-HLD/16 "Schema 迁移与回滚"的主题。</li>
+      <li>"为什么不停在持续交付，不做持续部署？"→ 业务审批诉求 + 核心链路风险偏好；先把回滚与监控做成肌肉记忆再谈拆掉审批门。</li>
+    </ol>
+  </div>
+  <div class="box warn qa">
+    <p><strong>追问链 2：CI 很慢怎么办（工程能力题）</strong></p>
+    <ol>
+      <li>先量化：分阶段耗时打点，找到是编译、单测还是镜像构建慢。</li>
+      <li>三板斧：依赖缓存（.m2/node_modules 按锁文件缓存）、阶段并行、Docker 层缓存 + 多阶段构建（02 章）；Java 侧还有增量编译与测试分片。</li>
+      <li>根治：拆模块——大单体连编译都是全局的，模块化后按变更范围只构建受影响模块。</li>
+    </ol>
+  </div>
+  <div class="box warn qa">
+    <p><strong>常见陷阱</strong></p>
+    <ol>
+      <li>把 CI/CD 混为一谈——"CI/CD"连着说没错，但被追问区别时必须能拆开（§03 的人工批准点）。</li>
+      <li>说"我们用 Jenkins 就是 DevOps"——工具 ≠ 实践；反问自己：开发能自助发布吗？故障多久恢复？</li>
+      <li>配置烧进镜像（test 镜像/prod 镜像分开打）——违反 12-Factor Ⅲ，环境晋升变成"重新构建"，测过的和发出去的不是同一个制品，测试白做。</li>
+    </ol>
+  </div>
+</section>
+
+<section id="checklist">
+  <h2><span class="no">10</span>面试自查清单</h2>
+  <ol>
+    <li>能用三层（文化/实践/工具）讲清 DevOps，并指出"DevOps 不是岗位"。</li>
+    <li>CI、持续交付、持续部署的区别 = 人工批准点的位置；知道自己团队在哪一级。</li>
+    <li>能白板画出自己项目的流水线：触发 → 各阶段 → 制品 → 环境晋升 → 生产审批。</li>
+    <li>质量门禁的取舍：每道门对应一类真实事故，全程 10~15 分钟。</li>
+    <li>三大 Git 流派的适配场景；为什么 CI 偏爱主干开发 + Feature Flag。</li>
+    <li>镜像 tag 用 commit SHA、禁 latest 的两个理由（漂移、回滚失效）。</li>
+    <li>12-Factor 的三条高频要素及其 K8s 对应物。</li>
+    <li>DORA 四指标"两快两稳"，能说出量级口径与用途（找瓶颈，不是考个人）。</li>
+  </ol>
+  <div class="pager">
+    <a class="prev" href="../17-business/README.html">⬅ 上一板块：17 业务领域知识</a>
+    <a class="next" href="02-Docker核心.html">下一章：02 Docker 核心 镜像与容器 →</a>
+  </div>
+</section>
+
+<div class="box note">
+  <p><strong>本章来源</strong>（2026-11-10 成文）：① <a href="https://dora.dev/">DORA · DevOps 指标与研究结论</a>（四指标与精英级量级口径）；② <a href="https://sre.google/books/">Google SRE 系列在线书</a>（blameless 复盘、You build it, you run it 文化层出处）；③ <a href="https://12factor.net/zh_cn/">《十二要素应用》中文版</a>；④ <a href="https://semver.org/lang/zh-CN/">语义化版本 SemVer 规范</a>；⑤ <a href="https://trunkbaseddevelopment.com/">Trunk Based Development</a>（分支策略对照）；⑥ <a href="https://docs.github.com/actions">GitHub Actions 文档</a>（流水线阶段构成参照）。蓝本：无（自建目录）。</p>
+</div>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · <a href="README.html">18 DevOps 与云原生</a> · 第 01 章 DevOps 与 CI/CD 理念</footer>
+</div></main>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0px -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+// 内联轻量多语言语法高亮（Dockerfile/YAML/Bash/Java，零依赖，保持页面离线自包含）
+(function(){
+  const KW=new Set(('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public record return short static strictfp super switch synchronized this throw throws transient try var void volatile while yield true false null do done then fi esac function export set echo cd ls cp mv rm mkdir apt apk yum sudo').split(' '));
+  const RE=/(\/\*[\s\S]*?(?:\*\/|$))|(\/\/[^\n]*)|(#[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|(@[A-Za-z_]\w*)|(\b\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?[a-zA-Z%]*\b)|([A-Za-z_$][\w$-]*)/g;
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('pre code').forEach(el=>{
+    const src=el.textContent;
+    let out='',last=0,m;RE.lastIndex=0;
+    while((m=RE.exec(src))){
+      out+=esc(src.slice(last,m.index));
+      const t=m[0];
+      if(m[1]||m[2]||m[3])out+='<span class="tok-c">'+esc(t)+'</span>';
+      else if(m[4])out+='<span class="tok-s">'+esc(t)+'</span>';
+      else if(m[5])out+='<span class="tok-a">'+esc(t)+'</span>';
+      else if(m[6])out+='<span class="tok-n">'+esc(t)+'</span>';
+      else if(KW.has(m[7]))out+='<span class="tok-k">'+esc(m[7])+'</span>';
+      else if(/^[A-Z]/.test(m[7]))out+='<span class="tok-t">'+esc(m[7])+'</span>';
+      else out+=esc(t);
+      last=m.index+t.length;
+    }
+    el.innerHTML=out+esc(src.slice(last));
+  });
+})();
+
+// 代码块一键复制（零依赖，保持页面离线自包含）
+(function(){
+  const done=btn=>{btn.textContent='已复制 ✓';setTimeout(()=>btn.textContent='复制',1200);};
+  const fallback=(text,btn)=>{
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done(btn);}catch(e){}
+    ta.remove();
+  };
+  document.querySelectorAll('pre').forEach(pre=>{
+    if(pre.querySelector('.copy-btn'))return;
+    const btn=document.createElement('button');
+    btn.className='copy-btn';btn.type='button';btn.textContent='复制';
+    btn.addEventListener('click',()=>{
+      const code=pre.querySelector('code');
+      const text=(code||pre).innerText;
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(()=>done(btn),()=>fallback(text,btn));
+      else fallback(text,btn);
+    });
+    pre.appendChild(btn);
+  });
+})();
+</script>
+</body>
+</html>

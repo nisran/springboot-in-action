@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 08 章 · Spring Data 与 JPA — Spring 与框架生态</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  h4{font-size:16px;margin:22px 0 8px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.7;margin:14px 0}
+  pre code{background:none;color:inherit;padding:0;font-size:inherit}
+  pre .cm{color:#94a3b8}
+  pre .tok-c{color:#94a3b8;font-style:italic}
+  pre .tok-k{color:#c084fc}
+  pre .tok-t{color:#7dd3fc}
+  pre .tok-s{color:#7ee787}
+  pre .tok-n{color:#fbbf24}
+  pre .tok-a{color:#fb923c}
+  pre{position:relative}
+  pre .copy-btn{position:absolute;top:8px;right:8px;opacity:.45;transition:opacity .2s;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#cbd5e1;font-size:12px;line-height:1;padding:5px 10px;border-radius:7px;cursor:pointer;user-select:none;font-family:inherit}
+  pre:hover .copy-btn{opacity:1}
+  pre .copy-btn:active{background:rgba(255,255,255,.16)}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .qa{border-left:4px solid var(--primary)}
+  .qa ol{margin:6px 0 0}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  .pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px}
+  .pager a{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;text-decoration:none;color:var(--ink);font-size:14px}
+  .pager a:hover{border-color:var(--primary);color:var(--primary)}
+  .pager .next{text-align:right}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="README.html">⬅ 04 Spring 与框架生态</a></div>
+  <a href="#qa">面试怎么考</a>
+  <a href="#repo">Repository 体系与查询 ⭐</a>
+  <a href="#audit">Auditing 与实体回调</a>
+  <a href="#em">EntityManager 与持久化上下文 ⭐</a>
+  <a href="#state">Entity 四种状态 ⭐</a>
+  <a href="#optlock">@Version 乐观锁</a>
+  <a href="#n1">N+1 问题</a>
+  <a href="#vs">JPA vs MyBatis ⭐</a>
+  <a href="#followup">高频追问与陷阱</a>
+  <a href="#checklist">自查清单</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">章节导航</div>
+  <a href="07-高频面试题.html">⬅ 上一章：07 高频面试题串讲</a>
+  <a href="09-SpringSecurity.html">下一章：09 Spring Security →</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>第 08 章 · Spring Data 与 JPA</h1>
+    <div class="sub">Repository 体系 · 方法名派生 · EntityManager 与持久化上下文 · 四种实体状态 · 乐观锁 · JPA vs MyBatis —— 你真实在用的技术栈，讲得出深度就是主场</div>
+    <div class="meta">
+      <span>⭐ 高频（JPA 技术栈岗）：持久化上下文 · 四状态 · N+1 · JPA vs MyBatis</span>
+      <span>蓝本：通行考点 + 官方 Reference</span>
+      <span class="tag exist">四源生成：JavaGuide + 官网 + 笔记 ✅</span>
+      <span class="tag exist">已合并：Java/Spring.md JPA 节（161-296 行）✅</span>
+    </div>
+  </div>
+</header>
+
+<section id="qa">
+  <h2><span class="no">01</span>面试怎么考</h2>
+  <div class="box note qa">
+    <ol>
+      <li>Spring Data JPA 的 Repository 体系？为什么只写接口方法名就能查库？⭐</li>
+      <li>JpaRepository 和 CrudRepository 的区别？</li>
+      <li>方法名派生的解析规则？findByLastNameAndAgeGreaterThan 这样的怎么实现的？</li>
+      <li>EntityManager 是什么？Persistence Context（持久化上下文）是干嘛的？⭐⭐</li>
+      <li>一级缓存是什么？同一事务里两次 findById 发几条 SQL？⭐</li>
+      <li>Entity 的四种状态？detach 之后会发生什么？⭐⭐</li>
+      <li>脏检查（dirty check）什么时候发生？update SQL 是怎么来的？⭐</li>
+      <li>JPA 的乐观锁 @Version 怎么工作？和数据库悲观锁怎么选？⭐</li>
+      <li>N+1 问题是什么？怎么发现、怎么解？⭐（必考性能题）</li>
+      <li>JPA 和 MyBatis 怎么选？（笔记有一张完整对比表）⭐⭐</li>
+    </ol>
+  </div>
+  <p>这是<strong>你的主场章</strong>：简历上写着 Spring Data JPA，面试官一定会挑这里深挖——而多数候选人只到"方法名派生"就到头了。<strong>持久化上下文、脏检查、四种状态</strong>这三件套是 Hibernate 的灵魂，答出来就是"真用过且懂原理"。</p>
+</section>
+
+<section id="repo">
+  <h2><span class="no">02</span>Repository 体系与查询 ⭐（笔记全量并入）</h2>
+  <pre><code>Repository ← CrudRepository ← PagingAndSortingRepository ← JpaRepository   // 笔记继承链
+// 每层加的能力：CRUD 基础方法 → 分页排序 → saveAll/flush/deleteInBatch 等批量强化</code></pre>
+  <ul>
+    <li><strong>为什么只写接口就能查库（原理，高频）</strong>：启动时 Spring Data 为 Repository 接口生成<strong>代理</strong>（FactoryBean + 动态代理，链 <a href="07-高频面试题.html">第 07 章 MapperFactoryBean 同款机制</a>）；方法调用进入 <code>QueryExecutorMethodInterceptor</code>：解析方法名 → 构造派生查询，或读 @Query 注解，或落到 CRUD 默认实现。</li>
+    <li><strong>方法名派生</strong>：find…By…And…/Or…/Between/GreaterThan/LessThan/OrderBy…Desc/Like/In/NotNull——前缀（findBy/getBy/queryBy）、去重 Distinct、限制 Top/First。</li>
+    <li><strong>@Query（笔记）</strong>：JPQL（面向实体）或原生 SQL（nativeQuery = true）；改写加 @Modifying + 事务。</li>
+    <li><strong>分页与排序（笔记代码照收）</strong>：</li>
+  </ul>
+  <pre><code>Page&lt;User&gt; findByAge(int age, Pageable pageable);
+List&lt;User&gt; findByLastName(String lastname, Sort sort);</code></pre>
+  <ul>
+    <li><strong>Projection（笔记）</strong>：只查需要的字段（接口投影 / DTO 构造表达式），避免查整实体浪费带宽。</li>
+    <li><strong>Specification（笔记）</strong>：基于 JPA Criteria API 的动态查询——复杂可组合条件（where a and (b or c)）的官方姿势；更现代的替代是 QueryDSL（类型安全）。</li>
+  </ul>
+</section>
+
+<section id="audit">
+  <h2><span class="no">03</span>Auditing 与实体生命周期回调（笔记全量并入）</h2>
+  <ul>
+    <li><strong>Auditing 四注解（笔记）</strong>：@CreatedDate / @CreatedBy / @LastModifiedDate / @LastModifiedBy——配 @EnableJpaAuditing + AuditorAware&lt;String&gt;（从 SecurityContext 取当前人，链 <a href="09-SpringSecurity.html">第 09 章</a>）。</li>
+    <li><strong>实体回调七钩子（笔记代码）</strong>：@PrePersist / @PostPersist / @PreUpdate / @PostUpdate / @PreRemove / @PostRemove / @PostLoad——笔记点睛：<strong>字段级 changelog</strong> 的挂点（审计谁改了什么字段，在 @PreUpdate 里 diff 新旧值发事件）。</li>
+  </ul>
+</section>
+
+<section id="em">
+  <h2><span class="no">04</span>EntityManager 与持久化上下文 ⭐⭐（笔记并入）</h2>
+  <ul>
+    <li><strong>EntityManager（笔记）</strong>：JPA 持久化操作的核心接口，增删改查（persist/merge/remove/find）都要经它。</li>
+    <li><strong>Persistence Context（笔记原文）</strong>：EntityManager 管理的<strong>一级缓存区域</strong>，两大职责：
+      <ul>
+        <li><strong>对象一致性（实体注册表 / Identity Map）</strong>：同一事务里多次查同一 id <strong>返回同一个 Java 对象</strong>（笔记：多次查数据返回同一个数据）——所以两次 findById 只发一条 SQL，第二次命中一级缓存。</li>
+        <li><strong>脏检查（dirty check，笔记）</strong>：事务提交时 EM 对比实体快照与当前值，<strong>变了就自动生成 update</strong>——你从没写 update，SQL 却发了，JPA 新人第一惊吓。</li>
+      </ul>
+    </li>
+    <li>刷新时机：flush（提交前/查询前自动）把变更刷成 SQL；<strong>事务边界 = 持久化上下文生命周期</strong>（@Transactional 结束，上下文关闭、连接归还——这也是<a href="03-事务.html">第 03 章</a>懒加载坑的根源）。</li>
+  </ul>
+  <div class="box tip"><p><strong>答题口径</strong>：被问"JPA 一级缓存"别只说"有缓存"——完整链是 <strong>持久化上下文 = 一级缓存（Identity Map）+ 脏检查 + 事务绑定</strong>三件事，一句话把三个考点全占了。</p></div>
+</section>
+
+<section id="state">
+  <h2><span class="no">05</span>Entity 四种状态 ⭐⭐（笔记并入 + 转换图）</h2>
+  <pre><code>   new/transient ──persist──► managed ──remove──► removed
+   （new 出来没进上下文）        │  ▲                    │ 提交后删除
+   detach ◄────事务结束/清除上下文─┘  │find/merge 返回
+      │                            │
+      └───merge（把游离改动并入新上下文，返回【新的受管实例】）──► managed
+
+managed 是核心态：受一级缓存 + 脏检查管辖，提交时自动 flush 变更</code></pre>
+  <table>
+    <tr><th>状态（笔记口径）</th><th>在上下文里？</th><th>对应表数据</th><th>典型操作</th></tr>
+    <tr><td>New / Transient</td><td>否</td><td>无记录</td><td>new 完还没 persist</td></tr>
+    <tr><td><strong>Managed / Persistent</strong></td><td><strong>是</strong></td><td>有（或待 insert）</td><td>find 返回、persist 后</td></tr>
+    <tr><td>Detached</td><td>否（曾受管）</td><td>有</td><td>事务结束后的实体；改了不会自动 update</td></tr>
+    <tr><td>Removed</td><td>是（待删）</td><td>有（待 delete）</td><td>remove 后提交删除</td></tr>
+  </table>
+  <ul>
+    <li><strong>高频坑</strong>：detached 实体上 set 字段<strong>不会</strong>触发 update（没有脏检查）；要 merge 回上下文。而 managed 实体上 set 完提交就自动 update——"为什么我没调 save 数据也变了"的答案。</li>
+    <li>save() 的语义辨析：JpaRepository.save 对<strong>新实体</strong>走 persist、对<strong>有 id 的游离实体</strong>走 merge（JDK 代理里 instanceof JpaEntityInformation 判断 isNew）——所以"save 到底是 insert 还是 update"的答案是"看它判断是否新实体（id 或 @Version 为空）"。</li>
+  </ul>
+</section>
+
+<section id="optlock">
+  <h2><span class="no">06</span>@Version 乐观锁（笔记 optLock todo 补全）</h2>
+  <pre><code>@Entity
+public class Account {
+    @Id private Long id;
+    private Long balance;
+    @Version private Long version;   // ⭐ 乐观锁版本列
+}
+
+// 提交时 Hibernate 生成的 update 自带版本比对：
+// UPDATE account SET balance=?, version=version+1
+//  WHERE id=? AND version=?        ← 读时的版本
+// 两个事务读同一行：先提交者 version+1 成功；
+// 后提交者 update 命中 0 行 → 抛 OptimisticLockException（ObjectOptimisticLockingFailureException）</code></pre>
+  <ul>
+    <li><strong>笔记 todo 的思考题回答（几种锁的利用场景）</strong>：
+      <ul>
+        <li><strong>@Version 乐观锁</strong>：冲突少的更新（用户资料、配置）；失败方捕获异常重试或提示。</li>
+        <li><strong>悲观锁</strong>（EM 用 hint 或 @Lock(PESSIMISTIC_WRITE) → select … for update）：冲突激烈且必须强一致（账户扣减的热点行）——持有期锁行，别忘它在事务里（链 <a href="03-事务.html">第 03 章</a>：长事务 + 悲观锁 = 锁持有过久）。</li>
+        <li><strong>"SQL 执行总有锁"</strong>（笔记问：数据库本来不是锁但执行总得有 synchronized 类似的锁吧）：InnoDB 的行锁在 DML 时天然存在（两阶段锁协议，事务提交才全放）——悲观锁只是<strong>显式提前</strong>了锁的获取；乐观锁则是<strong>不上读锁、提交时验证</strong>。这是把"锁"从数据库原理链过来的正确姿势（深入 <a href="../06-sql/README.html">06-sql</a>）。</li>
+      </ul>
+    </li>
+    <li>注意：version 自增发生在<strong>同一实体的并发修改</strong>场景；批量操作（jpql update）不触发 version 检查，要手动加 where version。</li>
+  </ul>
+</section>
+
+<section id="n1">
+  <h2><span class="no">07</span>N+1 问题（JPA 性能必考）</h2>
+  <ul>
+    <li><strong>现象</strong>：查 1 次 list（1 条 SQL），随后每个元素的关联字段懒加载各发 1 条（N 条）——共 N+1 条；笔记在 JPA vs MyBatis 对比里点名（黑盒生成 SQL 的代表问题）。</li>
+    <li><strong>发现</strong>：开 SQL 日志（hibernate.session.events.log / p6spy）、APM 里看一条接口的 SQL 条数骤增。</li>
+    <li><strong>解法三连</strong>：
+      <ul>
+        <li><code>@EntityGraph(attributePaths = "orders")</code> 或 <code>fetch = FetchType.EAGER</code>（慎用，全局贪婪）——一条 SQL join 出来；</li>
+        <li>JPQL 的 <code>join fetch</code>：select u from User u join fetch u.orders；</li>
+        <li>批量取（@BatchSize / default_batch_fetch_size）：懒加载时 in (…) 一次取一批——介于两者之间。</li>
+      </ul>
+    </li>
+  </ul>
+  <div class="box warn"><p><strong>陷阱</strong>：N+1 不只懒加载有——<strong>EAGER 关联在 list 查询时同样 N+1</strong>（除非查询层面 join fetch）。判断"有没有 N+1"永远看<strong>实际 SQL 条数</strong>，不是看 fetch 类型。</p></div>
+</section>
+
+<section id="vs">
+  <h2><span class="no">08</span>JPA vs MyBatis ⭐⭐（笔记对比表全量并入）</h2>
+  <table>
+    <tr><th>维度（笔记六维 + 场景）</th><th>MyBatis（SQL Mapping）</th><th>JPA / Hibernate（ORM）</th></tr>
+    <tr><td>核心思想</td><td>SQL 映射 / 数据映射器</td><td>对象关系映射</td></tr>
+    <tr><td>SQL 控制</td><td>开发者写全部 SQL（或 Generator）</td><td><strong>有限控制</strong>：框架生成 + @Query 可写本地 SQL（笔记原文）</td></tr>
+    <tr><td>学习曲线</td><td><strong>平缓</strong>：会 SQL 就能上手</td><td><strong>陡峭</strong>：缓存、延迟加载、会话、继承映射（笔记原文）</td></tr>
+    <tr><td>数据库耦合</td><td>高：SQL 绑方言，移植差</td><td>低：JPQL 面向对象，换库改方言即可（笔记原文）</td></tr>
+    <tr><td>开发效率</td><td>简单 CRUD 慢（手写 SQL+映射）、<strong>复杂查询快</strong></td><td><strong>简单 CRUD 极快</strong>（方法名派生）、复杂查询慢（调生成 SQL）</td></tr>
+    <tr><td>性能调优</td><td><strong>直接透明</strong>：写的 SQL 就是执行的 SQL</td><td><strong>间接黑盒</strong>：要监控生成 SQL，可能 N+1（笔记原文）</td></tr>
+    <tr><td>缓存</td><td>一级（SqlSession）+ 二级，功能简单</td><td>一级（Session）+ 二级 + 查询缓存，核心特性之一</td></tr>
+  </table>
+  <h3>分场景怎么选（笔记四场景 + 结论）</h3>
+  <ul>
+    <li><strong>简单 CRUD</strong>：JPA 完胜（JpaRepository 零代码）；<strong>复杂/动态查询</strong>：MyBatis 优势巨大（if/foreach 动态 SQL 清晰；JPA 的 Specification 冗长难读，QueryDSL 略好，笔记原文口径）。</li>
+    <li><strong>对象图导航</strong>：JPA 更对象思维（user.getOrders() + 懒加载）；MyBatis 手写 JOIN + resultMap collection 嵌套。</li>
+    <li><strong>移植性</strong>：JPA 是设计目标；MyBatis 用了 Oracle ROWNUM / PG 特有函数就是迁移噩梦（笔记例子）。</li>
+    <li><strong>结论（笔记）</strong>：DDD 导向 / CRUD 为主 / 要移植性 → JPA；大量高性能复杂 SQL（报表、OLTP 极致）/ 表结构非常规的遗留系统 → MyBatis。国内现状补充：MyBatis(-Plus) 占主导，JPA 多见于外企与领域建模团队——答出"为什么国内偏 MB"（SQL 可控、DBA 文化、复杂报表需求）更显思考。</li>
+  </ul>
+</section>
+
+<section id="followup">
+  <h2><span class="no">09</span>高频追问与陷阱</h2>
+  <ul>
+    <li><strong>追问链：save 一个实体为什么报 detached entity passed to persist →</strong>→ 有 id 的实体被当新实体 persist → 状态机（第 05 节）判定错乱：id 生成策略是手动赋值时isNew 判断不成立——用 merge/saveOrUpdate 语义或改.GenerationType。</li>
+    <li><strong>追问链：同一事务两次查询结果不一样（别人改了）→</strong>→ 一级缓存命中不重查 → 要强制刷新用 em.refresh() / Repository 的 refresh（JpaEntityInformation）——把"缓存"答成特性而不是 bug。</li>
+    <li><strong>追问：懒加载 LazyInitializationException →</strong>→ 出了事务访问代理关联（链 <a href="03-事务.html">第 03 章笔记原坑</a>）→ 解法：事务内取、DTO 投影、@EntityGraph。</li>
+    <li><strong>陷阱：以为 @Transactional 加在 Repository 上才有效 →</strong>→ SimpleJpaRepository 自带事务（@Transactional(readOnly) 默认读事务），Service 层再包一层才有业务边界——两层各管什么是标准答法。</li>
+    <li><strong>场景题：列表接口 300ms 里 280ms 是 SQL →</strong>→ p6spy 数 SQL 条数 → N+1 用 EntityGraph/join fetch → 还有慢 SQL 看执行计划（链 <a href="../06-sql/README.html">06-sql</a>）。</li>
+  </ul>
+</section>
+
+<section id="checklist">
+  <h2><span class="no">10</span>自查清单</h2>
+  <ol>
+    <li>Repository 四层继承链 + "接口即实现"的代理原理（链第 07 章 FactoryBean）。</li>
+    <li>方法名派生 / @Query / 分页排序 / Projection / Specification 各自适用。</li>
+    <li>Auditing 四注解 + 实体七回调（changelog 挂点）。</li>
+    <li>持久化上下文三件事：Identity Map 一级缓存、脏检查、事务绑定——两次查询一条 SQL 的原理。</li>
+    <li>四种状态转换图能画；detached 改了不生效、merge 返回新实例、save 的 isNew 判断。</li>
+    <li>@Version 乐观锁的生成 SQL 与冲突行为；悲观锁（for update）的选型；笔记"SQL 总有锁"的思考已闭环。</li>
+    <li>N+1 的发现与三种解法；EAGER 也会有 N+1。</li>
+    <li>JPA vs MyBatis 六维表 + 四场景 + 国内为什么偏 MB。</li>
+  </ol>
+  <div class="pager">
+    <a href="07-高频面试题.html">⬅ 上一章：高频面试题串讲</a>
+    <a class="next" href="09-SpringSecurity.html">下一章：Spring Security →</a>
+  </div>
+</section>
+
+<div class="box note">
+  <p><strong>本章来源</strong>（2026-10-21 四源交叉生成）：④ <a href="https://docs.spring.io/spring-data/jpa/reference/">Spring Data JPA 官方 Reference</a>（Repository 代理机制、Projection、Auditing 口径）与 <a href="https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative.html">事务文档</a>；② <a href="https://javaguide.cn/system-design/framework/spring">JavaGuide</a>（ORM 对比通行口径）；既有笔记 Java/Spring.md JPA 节（161-296 行：Repository 链、方法派生、@Query、分页、Projection、Specification、Auditing、实体回调、EntityManager、四种状态、JPA vs MyBatis 六维对比全量并入；optLock todo 以场景化答案补全）。</p>
+</div>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · <a href="README.html">04 Spring 与框架生态</a> · 第 08 章 Spring Data 与 JPA</footer>
+</div></main>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0% -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+// 内联轻量 Java 语法高亮（零依赖，保持页面离线自包含）
+(function(){
+  const KW=new Set('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public record return short static strictfp super switch synchronized this throw throws transient try var void volatile while yield true false null'.split(' '));
+  const RE=/(\/\*[\s\S]*?(?:\*\/|$))|(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|(@[A-Za-z_]\w*)|(\b0[xXbB][0-9a-fA-F_]+\b|\b\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?[fFdDlL]?\b|\.\d[\d_]*(?:[eE][+-]?\d+)?[fFdDlL]?\b)|([A-Za-z_$][\w$]*)/g;
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('pre code').forEach(el=>{
+    const src=el.textContent;
+    let out='',last=0,m;RE.lastIndex=0;
+    while((m=RE.exec(src))){
+      out+=esc(src.slice(last,m.index));
+      const t=m[0];
+      if(m[1]||m[2])out+='<span class="tok-c">'+esc(t)+'</span>';
+      else if(m[3])out+='<span class="tok-s">'+esc(t)+'</span>';
+      else if(m[4])out+='<span class="tok-a">'+esc(t)+'</span>';
+      else if(m[5])out+='<span class="tok-n">'+esc(t)+'</span>';
+      else if(KW.has(m[6]))out+='<span class="tok-k">'+esc(m[6])+'</span>';
+      else if(/^[A-Z]/.test(m[6]))out+='<span class="tok-t">'+esc(m[6])+'</span>';
+      else out+=esc(t);
+      last=m.index+t.length;
+    }
+    el.innerHTML=out+esc(src.slice(last));
+  });
+})();
+
+// 代码块一键复制（零依赖，保持页面离线自包含）
+(function(){
+  const done=btn=>{btn.textContent='已复制 ✓';setTimeout(()=>btn.textContent='复制',1200);};
+  const fallback=(text,btn)=>{
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done(btn);}catch(e){}
+    ta.remove();
+  };
+  document.querySelectorAll('pre').forEach(pre=>{
+    if(pre.querySelector('.copy-btn'))return;
+    const btn=document.createElement('button');
+    btn.className='copy-btn';btn.type='button';btn.textContent='复制';
+    btn.addEventListener('click',()=>{
+      const code=pre.querySelector('code');
+      const text=(code||pre).innerText;
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(()=>done(btn),()=>fallback(text,btn));
+      else fallback(text,btn);
+    });
+    pre.appendChild(btn);
+  });
+})();
+</script>
+</body>
+</html>

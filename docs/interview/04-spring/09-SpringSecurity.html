@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 09 章 · Spring Security — Spring 与框架生态</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  h4{font-size:16px;margin:22px 0 8px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.7;margin:14px 0}
+  pre code{background:none;color:inherit;padding:0;font-size:inherit}
+  pre .cm{color:#94a3b8}
+  pre .tok-c{color:#94a3b8;font-style:italic}
+  pre .tok-k{color:#c084fc}
+  pre .tok-t{color:#7dd3fc}
+  pre .tok-s{color:#7ee787}
+  pre .tok-n{color:#fbbf24}
+  pre .tok-a{color:#fb923c}
+  pre{position:relative}
+  pre .copy-btn{position:absolute;top:8px;right:8px;opacity:.45;transition:opacity .2s;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#cbd5e1;font-size:12px;line-height:1;padding:5px 10px;border-radius:7px;cursor:pointer;user-select:none;font-family:inherit}
+  pre:hover .copy-btn{opacity:1}
+  pre .copy-btn:active{background:rgba(255,255,255,.16)}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .qa{border-left:4px solid var(--primary)}
+  .qa ol{margin:6px 0 0}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  .pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px}
+  .pager a{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;text-decoration:none;color:var(--ink);font-size:14px}
+  .pager a:hover{border-color:var(--primary);color:var(--primary)}
+  .pager .next{text-align:right}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="README.html">⬅ 04 Spring 与框架生态</a></div>
+  <a href="#qa">面试怎么考</a>
+  <a href="#core">核心模型：Filter 链 ⭐</a>
+  <a href="#config">5.7+ 新写法（笔记全量）</a>
+  <a href="#auth">认证流程 ⭐</a>
+  <a href="#authz">授权两套机制 ⭐</a>
+  <a href="#jwt">JWT 集成（笔记全量）</a>
+  <a href="#oauth">OAuth2 资源服务器</a>
+  <a href="#exception">异常处理 401/403（笔记）</a>
+  <a href="#async">异步上下文传播 ⭐（笔记）</a>
+  <a href="#followup">高频追问与踩坑</a>
+  <a href="#checklist">自查清单</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">章节导航</div>
+  <a href="08-SpringData与JPA.html">⬅ 上一章：08 Spring Data 与 JPA</a>
+  <a href="../05-dsa/README.html">05 数据结构与算法（下一板块）→</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>第 09 章 · Spring Security</h1>
+    <div class="sub">Filter 链 · 认证流程 · 双套授权 · JWT · OAuth2 资源服务器 · 异步上下文传播 —— 笔记里写得最深的一块，全量升级为专章</div>
+    <div class="meta">
+      <span>⭐ 高频：SecurityContextHolder 存哪 · JWT 三件套 · 401 vs 403 · @PreAuthorize 失效</span>
+      <span>蓝本：通行考点 + 官方 Reference</span>
+      <span class="tag exist">四源生成：官网 + JavaGuide + 笔记 ✅</span>
+      <span class="tag exist">已合并：Java/Spring.md Security 节（297-531 行）✅</span>
+    </div>
+  </div>
+</header>
+
+<section id="qa">
+  <h2><span class="no">01</span>面试怎么考</h2>
+  <div class="box note qa">
+    <ol>
+      <li>Spring Security 的核心是什么？（一句话：一串 Servlet Filter 链）⭐⭐</li>
+      <li>认证流程走一遍：从 Filter 到 SecurityContextHolder？⭐⭐</li>
+      <li>SecurityContextHolder 默认存在哪？为什么异步拿不到？⭐⭐</li>
+      <li>5.7 之后配置怎么写？WebSecurityConfigurerAdapter 为什么没了？⭐（笔记新写法）</li>
+      <li>URL 级授权和方法级授权怎么分工？@PreAuthorize 和 @Secured 区别？⭐</li>
+      <li>JWT 模式三件套？（csrf off + STATELESS + 自定义 401）⭐（笔记）</li>
+      <li>Security 的异常为什么 @RestControllerAdvice 接不住？⭐（笔记名坑）</li>
+      <li>401 和 403 怎么区分？前端怎么处理？⭐</li>
+      <li>密码怎么存？BCrypt 好在哪？⭐</li>
+      <li>OAuth 2.0 是认证还是授权？资源服务器怎么配？⭐（笔记）</li>
+    </ol>
+  </div>
+  <p>笔记里这 235 行已经是<strong>生产级实战沉淀</strong>（5.7+ 新写法、JWT 三件套、401/403 出口、异步传播三策略），本章把它体系化并挂到面试问法上——Security 是 Spring 板块里<strong>最能讲出"踩坑经历"</strong>的一章。</p>
+</section>
+
+<section id="core">
+  <h2><span class="no">02</span>核心模型：一串 Servlet Filter 链 ⭐（笔记全量并入）</h2>
+  <p>笔记开篇定调：核心就是<strong>一串 Servlet Filter 链</strong>，每个请求走完整条 Filter，最末端的 <code>AuthorizationFilter</code> 负责最终鉴权。</p>
+  <pre><code>SecurityContextHolderFilter → HeaderWriterFilter → CorsFilter → CsrfFilter
+  → LogoutFilter → UsernamePasswordAuthenticationFilter → BasicAuthenticationFilter
+  → RequestCacheAwareFilter → AnonymousAuthenticationFilter
+  → SessionManagementFilter → ExceptionTranslationFilter
+  → AuthorizationFilter  ← —— 最终鉴权
+// 自定义 filter 的入口：HttpSecurity.addFilterBefore / After / At(...)
+// 与 MVC 的关系：这串 Filter 在 DispatcherServlet 之前 —— 所以 advice 接不到它的异常（第 07 节）</code></pre>
+  <ul>
+    <li>理解钥匙：Security 是<strong>Servlet 规范层的 Filter</strong>（链 <a href="05-SpringMVC.html">第 05 章 Filter vs Interceptor</a>：Filter 在最外层）——认证鉴权必须在进业务前完成。</li>
+    <li>ExceptionTranslationFilter 的位置（倒数第二）是设计精髓：<strong>兜住后面 AuthorizationFilter 抛的鉴权异常</strong>并翻译成 401/403 响应——它就是第 07 节两个出口的消费者。</li>
+  </ul>
+</section>
+
+<section id="config">
+  <h2><span class="no">03</span>核心配置：5.7+ 新写法（笔记代码全量保留）</h2>
+  <pre><code>@Configuration
+@EnableMethodSecurity   // 启用 @PreAuthorize 等
+public class SecurityConfig {
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        return http
+            .csrf(csrf -&gt; csrf.disable())         // 前后端分离：不用 cookie，关 CSRF
+            .cors(cors -&gt; cors.configurationSource(corsConfigurationSource()))
+            .sessionManagement(s -&gt; s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(auth -&gt; auth
+                .requestMatchers("/login", "/register").permitAll()
+                .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/users/**").hasAuthority("user:read")
+                .anyRequest().authenticated())
+            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+            .exceptionHandling(ex -&gt; ex
+                .authenticationEntryPoint((req, resp, e) -&gt; resp.sendError(401))
+                .accessDeniedHandler((req, resp, e) -&gt; resp.sendError(403)))
+            .build();
+    }
+}</code></pre>
+  <div class="box warn"><p><strong>版本口径（笔记 + 官网）</strong>：旧写法 <code>WebSecurityConfigurerAdapter</code>（继承 + configure 覆写）已 <strong>deprecated</strong>（5.7 起），新项目一律 <strong>SecurityFilterChain Bean + lambda DSL</strong>。面试还答老写法会被追问版本——主动说出这个迁移就是加分。</p></div>
+</section>
+
+<section id="auth">
+  <h2><span class="no">04</span>认证流程 ⭐⭐（笔记流程图并入）</h2>
+  <pre><code>Filter 提取凭证 → AuthenticationManager (ProviderManager)
+  → 遍历 AuthenticationProvider
+  → DaoAuthenticationProvider / JwtAuthenticationProvider
+  → UserDetailsService.loadUserByUsername() → UserDetails
+  → PasswordEncoder.matches() 校验
+  → 认证成功 → SecurityContextHolder（默认 ThreadLocal）</code></pre>
+  <ul>
+    <li><strong>三个最常自定义的扩展点</strong>（笔记口径）：UserDetailsService（查 DB/调远程取用户）、PasswordEncoder（必用 BCrypt）、自定义 Filter（JWT 解析）。</li>
+    <li><strong>SecurityContextHolder 三策略（笔记）</strong>：默认 ThreadLocal；可换 InheritableThreadLocal / Global——但<strong>生产都别换</strong>（第 08 节细讲为什么）。</li>
+    <li><strong>BCrypt 为什么好（笔记）</strong>：自动加盐（同密码两次哈希结果不同）+ 慢哈希（抗暴力破解）；<strong>不要自己写 MD5/SHA</strong>——彩虹表与快速碰撞的经典反例。</li>
+  </ul>
+</section>
+
+<section id="authz">
+  <h2><span class="no">05</span>授权两套机制 ⭐（笔记全量并入）</h2>
+  <h3>URL 级（粗粒度，SecurityConfig 里）</h3>
+  <pre><code>auth.requestMatchers("/admin/**").hasRole("ADMIN")
+    .requestMatchers("/users/**").hasAuthority("user:read")
+    .anyRequest().authenticated();</code></pre>
+  <h3>方法级（细粒度，Service/Controller 上）</h3>
+  <pre><code>@PreAuthorize("hasRole('ADMIN') and #userId == authentication.principal.id")
+public void deleteUser(Long userId) { ... }        // 进方法前校验，SpEL 能拿参数
+
+@PostAuthorize("returnObject.owner == authentication.username")
+public Document getDoc(Long id) { ... }            // 返回后再校验（读权限过滤）</code></pre>
+  <ul>
+    <li><strong>@PreAuthorize vs @Secured（笔记）</strong>：前者 SpEL 更强大（能比参数、取 principal），新项目主流；后者只能检角色，不推荐。</li>
+    <li><strong>分工口径</strong>：URL 级挡"入口大面"（后台整个 /admin），方法级做"业务细粒度"（本人/本部门）——两层都要有，只靠任何一层都有洞。</li>
+    <li>方法级失效的两大原因（笔记踩坑）：没加 <code>@EnableMethodSecurity</code>（旧版 @EnableGlobalMethodSecurity），或 <strong>内部 this 调用不过代理</strong>——又回到 <a href="02-AOP.html">第 02 章</a>的同一把钥匙。</li>
+  </ul>
+</section>
+
+<section id="jwt">
+  <h2><span class="no">06</span>JWT 集成（最常见场景，笔记代码全量）</h2>
+  <pre><code>// 1) 登录成功后颁发 token（笔记原码）
+String token = Jwts.builder()
+    .setSubject(user.getUsername())
+    .claim("userId", user.getId())
+    .setExpiration(new Date(System.currentTimeMillis() + 3600_000))
+    .signWith(SignatureAlgorithm.HS256, secretKey)
+    .compact();
+
+// 2) 自定义 OncePerRequestFilter 解析 token（笔记原码，框架骨架保留）
+public class JwtFilter extends OncePerRequestFilter {
+    @Override
+    protected void doFilterInternal(HttpServletRequest req, HttpServletResponse resp, FilterChain chain) {
+        String token = req.getHeader("Authorization");
+        if (token != null && token.startsWith("Bearer ")) {
+            Claims claims = Jwts.parser().setSigningKey(secretKey)
+                .parseClaimsJws(token.substring(7)).getBody();
+            UserDetails user = userDetailsService.loadUserByUsername(claims.getSubject());
+            UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+                user, null, user.getAuthorities());
+            SecurityContextHolder.getContext().setAuthentication(auth);
+        }
+        chain.doFilter(req, resp);
+    }
+}</code></pre>
+  <div class="box tip"><p><strong>JWT 模式三件套（笔记原话，背）</strong>：<code>csrf().disable()</code>（不用 cookie 无 CSRF 面）+ <code>SessionCreationPolicy.STATELESS</code>（不建 session）+ 自定义 <code>AuthenticationEntryPoint</code> 把 401 翻译成统一 JSON（接 <a href="05-SpringMVC.html">GlobalExceptionHandler</a> 同款格式）。——三件套说全，JWT 集成这题就闭环了。</p></div>
+</section>
+
+<section id="oauth">
+  <h2><span class="no">07</span>OAuth 2.0 资源服务器（SSO / 第三方登录）</h2>
+  <pre><code># 极简配置：自动校验 JWT（笔记原配置）
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://auth.example.com
+          jwk-set-uri: https://auth.example.com/.well-known/jwks.json</code></pre>
+  <ul>
+    <li>引入 spring-boot-starter-oauth2-resource-server，<code>HttpSecurity.oauth2ResourceServer(jwt -&gt; ...)</code> 启用（笔记原文）。</li>
+    <li><strong>要自己发 token</strong> 用 <strong>Spring Authorization Server</strong>（笔记口径；老 spring-security-oauth2 已废弃）。</li>
+    <li><strong>OAuth 2.0 是认证还是授权（笔记高频题）</strong>：<strong>授权框架</strong>——"让第三方应用在用户授权下访问资源"，认证（OIDC）只是其上的扩展层；四种授权模式与完整流程在 <a href="../../Java/微服务&amp;分布式.md">微服务&分布式笔记</a>与 <a href="../10-microservices/README.html">10-microservices</a> 展开。</li>
+  </ul>
+</section>
+
+<section id="exception">
+  <h2><span class="no">08</span>异常处理：401 / 403 的正确出口（笔记全量）</h2>
+  <div class="box warn"><p><strong>名坑（笔记原话）</strong>：<code>@RestControllerAdvice</code> <strong>接不到 Security 异常</strong>——它们在 Filter 链里就被 <code>ExceptionTranslationFilter</code> 吃掉了，<strong>轮不到 DispatcherServlet</strong>。所以要单独配两个口子。</p></div>
+  <table>
+    <tr><th>触发</th><th>接口</th><th>写什么</th></tr>
+    <tr><td>未认证（没 token / 过期）</td><td><code>AuthenticationEntryPoint</code></td><td>401 + 统一 JSON</td></tr>
+    <tr><td>已认证但权限不够</td><td><code>AccessDeniedHandler</code></td><td>403 + 统一 JSON</td></tr>
+  </table>
+  <pre><code>// 笔记原实现：与 GlobalExceptionHandler 同一套 Result 格式
+@Component
+public class SecurityExceptionHandlers {
+
+    @Autowired ObjectMapper om;
+
+    public AuthenticationEntryPoint entryPoint() {
+        return (req, resp, e) -&gt; {
+            resp.setStatus(401);
+            resp.setContentType("application/json;charset=utf-8");
+            resp.getWriter().write(om.writeValueAsString(Result.fail(401, "未登录或登录已过期")));
+        };
+    }
+    public AccessDeniedHandler deniedHandler() { /* 同款 403 */ }
+}</code></pre>
+  <ul>
+    <li><strong>401 vs 403 前端分流（笔记）</strong>：401 = 未认证 → 跳登录；403 = 已认证无权限 → 弹提示，<strong>别跳登录</strong>（用户明明登录着，跳登录页是最常见的体验 bug）。</li>
+    <li><strong>顺序坑（笔记踩坑）</strong>：JWT filter 必须 addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)，顺序错异常冒到外层变 500。</li>
+  </ul>
+</section>
+
+<section id="async">
+  <h2><span class="no">09</span>异步场景：SecurityContext 传播 ⭐（笔记全量）</h2>
+  <p>默认 ThreadLocal，子线程看不到。<strong>别改 MODE_INHERITABLETHREADLOCAL</strong>（笔记警告）——线程池复用时拿到的是<strong>上次任务</strong>的 Context，会出用户错乱/信息泄露。</p>
+  <table>
+    <tr><th>策略（笔记三行表）</th><th>行为</th><th>结论</th></tr>
+    <tr><td>MODE_THREADLOCAL（默认）</td><td>线程隔离</td><td>异步拿不到（正常现象）</td></tr>
+    <tr><td>MODE_INHERITABLETHREADLOCAL</td><td>new Thread 构造时继承</td><td><strong>线程池无效</strong>（线程早建好了）</td></tr>
+    <tr><td>MODE_GLOBAL</td><td>全局共享</td><td>线程安全灾难，不推荐</td></tr>
+  </table>
+  <pre><code>// 手动 capture + restore（笔记基础版）
+SecurityContext ctx = SecurityContextHolder.getContext();
+executor.submit(() -&gt; {
+    SecurityContextHolder.setContext(ctx);
+    try { /* 业务，能拿到 auth */ }
+    finally { SecurityContextHolder.clearContext(); }   // 必清，线程要回池
+});
+
+// 工程化推荐（笔记）：DelegatingSecurityContextExecutorService 包装整个池
+@Bean
+public ExecutorService taskExecutor() {
+    return new DelegatingSecurityContextExecutorService(Executors.newFixedThreadPool(10));
+}
+// 所有 submit 的 task 自动传播 SecurityContext，调用方无感</code></pre>
+  <ul>
+    <li>@Async 配法（笔记）：AsyncConfigurer 里把 executor 包成 DelegatingSecurityContextTaskExecutor。</li>
+    <li>Reactive 场景用 ReactiveSecurityContextHolder 走 Reactor Context，不是 ThreadLocal（笔记）。</li>
+    <li><strong>微服务红线（笔记）</strong>：SecurityContext 是 JVM 单机的，<strong>不能跨进程</strong>——微服务间只能靠 token 传递。——这题答出红线，说明真懂边界。</li>
+  </ul>
+</section>
+
+<section id="followup">
+  <h2><span class="no">10</span>高频追问与踩坑（笔记八问 + 补充）</h2>
+  <ul>
+    <li><strong>笔记高频八问速答</strong>：① Filter 链怎么执行——顺序链、末端 AuthorizationFilter 鉴权；② Context 存哪——ThreadLocal 三策略；③ @PreAuthorize vs @Secured——SpEL vs 只检角色；④ 密码怎么存——BCrypt；⑤ 为什么能关 CSRF——前后端分离不用 cookie；⑥ JWT vs Session——无状态签名防伪 vs 服务端存状态；⑦ OAuth2 是授权框架；⑧ 方法注解不生效——没开 @EnableMethodSecurity 或 this 调用。</li>
+    <li><strong>踩坑四连（笔记）</strong>：异步拿不到 Context（第 09 节）；内部 this 调用失效；UserDetails 没设 authorities（所有 hasRole 都不过——新手第一坑）；password 返回前端（DTO @JsonIgnore）。</li>
+    <li><strong>追问：JWT 怎么注销/踢人 →</strong>→ JWT 无状态签发后无法收回 → 方案：短有效期 + refresh token 轮换、黑名单（Redis 记 jti，网关/Filter 查）、网关层 token 版本号——答出"无状态的代价与三种补救"就到位。</li>
+    <li><strong>追问：静态资源 401 →</strong>→ 笔记坑：/static/**、favicon.ico 要 permitAll，否则浏览器 favicon 都 401。</li>
+    <li><strong>场景题：登录后调用接口偶尔 401 →</strong>→ 排查顺序：JWT 过期时间/时钟偏差 → 网关与服务的 secret 不一致 → Filter 顺序 → token 前缀（Bearer 大小写）——按链路排查的口径答。</li>
+  </ul>
+</section>
+
+<section id="checklist">
+  <h2><span class="no">11</span>自查清单</h2>
+  <ol>
+    <li>一句话模型：一串 Servlet Filter + 末端 AuthorizationFilter；ExceptionTranslationFilter 的兜底位置。</li>
+    <li>5.7+ 新写法（SecurityFilterChain + lambda）能写；知道 Adapter 已废弃。</li>
+    <li>认证流程链（Filter → ProviderManager → DaoAuthenticationProvider → UserDetailsService → BCrypt → SecurityContextHolder）。</li>
+    <li>双授权分工 + @PreAuthorize SpEL 能拿参数/principal + 失效两原因。</li>
+    <li>JWT 三件套 + OncePerRequestFilter 代码骨架 + 注销的三种补救。</li>
+    <li>401/403 双出口为什么 advice 接不到 + 前端分流口径。</li>
+    <li>异步传播：三策略为什么都不换、Delegating 包装器、微服务不能跨进程红线。</li>
+    <li>笔记踩坑四连 + OAuth2 是授权（资源服务器极简配置）。</li>
+  </ol>
+  <div class="pager">
+    <a href="08-SpringData与JPA.html">⬅ 上一章：Spring Data 与 JPA</a>
+    <a class="next" href="../05-dsa/README.html">05 数据结构与算法（下一板块）→</a>
+  </div>
+</section>
+
+<div class="box note">
+  <p><strong>本章来源</strong>（2026-10-21 四源交叉生成）：④ <a href="https://docs.spring.io/spring-security/reference/">Spring Security 官方 Reference</a>（5.7+ SecurityFilterChain 新写法、异步传播 Delegating 系列口径）；② <a href="https://javaguide.cn/system-design/framework/spring">JavaGuide</a>（安全部分通行口径）；既有笔记 Java/Spring.md Security 节（297-531 行全量并入：Filter 链、新写法配置、认证流程、双授权、JWT 代码、OAuth2 配置、401/403 出口、高频八问、踩坑、异步传播三策略与包装器）。</p>
+</div>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · <a href="README.html">04 Spring 与框架生态</a> · 第 09 章 Spring Security</footer>
+</div></main>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0% -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+// 内联轻量 Java 语法高亮（零依赖，保持页面离线自包含）
+(function(){
+  const KW=new Set('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public record return short static strictfp super switch synchronized this throw throws transient try var void volatile while yield true false null'.split(' '));
+  const RE=/(\/\*[\s\S]*?(?:\*\/|$))|(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|(@[A-Za-z_]\w*)|(\b0[xXbB][0-9a-fA-F_]+\b|\b\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?[fFdDlL]?\b|\.\d[\d_]*(?:[eE][+-]?\d+)?[fFdDlL]?\b)|([A-Za-z_$][\w$]*)/g;
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('pre code').forEach(el=>{
+    const src=el.textContent;
+    let out='',last=0,m;RE.lastIndex=0;
+    while((m=RE.exec(src))){
+      out+=esc(src.slice(last,m.index));
+      const t=m[0];
+      if(m[1]||m[2])out+='<span class="tok-c">'+esc(t)+'</span>';
+      else if(m[3])out+='<span class="tok-s">'+esc(t)+'</span>';
+      else if(m[4])out+='<span class="tok-a">'+esc(t)+'</span>';
+      else if(m[5])out+='<span class="tok-n">'+esc(t)+'</span>';
+      else if(KW.has(m[6]))out+='<span class="tok-k">'+esc(m[6])+'</span>';
+      else if(/^[A-Z]/.test(m[6]))out+='<span class="tok-t">'+esc(m[6])+'</span>';
+      else out+=esc(t);
+      last=m.index+t.length;
+    }
+    el.innerHTML=out+esc(src.slice(last));
+  });
+})();
+
+// 代码块一键复制（零依赖，保持页面离线自包含）
+(function(){
+  const done=btn=>{btn.textContent='已复制 ✓';setTimeout(()=>btn.textContent='复制',1200);};
+  const fallback=(text,btn)=>{
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done(btn);}catch(e){}
+    ta.remove();
+  };
+  document.querySelectorAll('pre').forEach(pre=>{
+    if(pre.querySelector('.copy-btn'))return;
+    const btn=document.createElement('button');
+    btn.className='copy-btn';btn.type='button';btn.textContent='复制';
+    btn.addEventListener('click',()=>{
+      const code=pre.querySelector('code');
+      const text=(code||pre).innerText;
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(()=>done(btn),()=>fallback(text,btn));
+      else fallback(text,btn);
+    });
+    pre.appendChild(btn);
+  });
+})();
+</script>
+</body>
+</html>

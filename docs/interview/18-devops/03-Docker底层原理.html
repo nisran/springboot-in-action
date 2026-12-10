@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 03 章 · Docker 底层原理 — 18 DevOps 与云原生</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  h4{font-size:16px;margin:22px 0 8px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.7;margin:14px 0}
+  pre code{background:none;color:inherit;padding:0;font-size:inherit}
+  pre .cm{color:#94a3b8}
+  pre .tok-c{color:#94a3b8;font-style:italic}
+  pre .tok-k{color:#c084fc}
+  pre .tok-t{color:#7dd3fc}
+  pre .tok-s{color:#7ee787}
+  pre .tok-n{color:#fbbf24}
+  pre .tok-a{color:#fb923c}
+  pre{position:relative}
+  pre .copy-btn{position:absolute;top:8px;right:8px;opacity:.45;transition:opacity .2s;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#cbd5e1;font-size:12px;line-height:1;padding:5px 10px;border-radius:7px;cursor:pointer;user-select:none;font-family:inherit}
+  pre:hover .copy-btn{opacity:1}
+  pre .copy-btn:active{background:rgba(255,255,255,.16)}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .qa{border-left:4px solid var(--primary)}
+  .qa ol{margin:6px 0 0}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  .pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px}
+  .pager a{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;text-decoration:none;color:var(--ink);font-size:14px}
+  .pager a:hover{border-color:var(--primary);color:var(--primary)}
+  .pager .next{text-align:right}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="README.html">⬅ 18 DevOps 与云原生</a></div>
+  <a href="#qa">面试怎么考</a>
+  <a href="#process">容器本质是进程 ⭐⭐</a>
+  <a href="#ns">Namespace 六种 ⭐</a>
+  <a href="#cg">Cgroups 资源限制 ⭐</a>
+  <a href="#fs">Overlay2 与镜像分层 ⭐⭐</a>
+  <a href="#oci">OCI 与 containerd·runc ⭐</a>
+  <a href="#run">docker run 全链路</a>
+  <a href="#jvm">容器里跑 JVM 的坑</a>
+  <a href="#followup">高频追问与陷阱</a>
+  <a href="#checklist">自查清单</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">章节导航</div>
+  <a href="02-Docker核心.html">⬅ 上一章：02 Docker 核心</a>
+  <a href="04-K8s架构与组件.html">下一章：04 K8s 架构 →</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>第 03 章 · Docker 底层原理</h1>
+    <div class="sub">容器本质是受限进程 · Namespace 六种 · Cgroups · Overlay2 联合文件系统 · OCI 与 containerd/runc · docker run 全链路 —— "容器没有虚拟机，那它靠什么隔离"的完整答案</div>
+    <div class="meta">
+      <span>⭐⭐ 必考：容器 vs VM 的底层依据 · namespace 与 cgroup 分工</span>
+      <span>来源：Linux man-pages · 内核文档 · OCI/Docker 文档（章末来源框）</span>
+      <span>内核机制深挖主场：<a href="../12-os/README.html" style="color:#c7d2fe">12-os/11 容器原理</a></span>
+    </div>
+  </div>
+</header>
+
+<section id="qa">
+  <h2><span class="no">01</span>面试怎么考</h2>
+  <div class="box note qa">
+    <ol>
+      <li>Docker 并没有虚拟化硬件，那容器到底靠什么实现"隔离"？⭐⭐</li>
+      <li>namespace 和 cgroups 分别解决什么问题？各举两个类型。⭐⭐</li>
+      <li>容器里 top 看到的资源和宿主不一样，为什么？容器里 JVM 默认会按几个 CPU 算并行度？⭐</li>
+      <li>镜像分层在磁盘上是怎么存的？容器里改一个基础镜像的文件发生了什么？⭐</li>
+      <li>Docker、containerd、runc 是什么关系？K8s 为什么"抛弃"了 Docker（dockershim 移除）？⭐</li>
+    </ol>
+  </div>
+  <p>这一章是<strong>高级岗分水岭题</strong>。会用 Docker 的人答到"隔离靠 namespace"就停了；能画出"<strong>namespace 管视图、cgroup 管配额、overlay 管文件系统</strong>"三件套分工、并且知道每一件在 JVM/Java 侧的连锁反应（CPU 感知、OOM 137、镜像增量），才是 7 年该有的深度。</p>
+</section>
+
+<section id="process">
+  <h2><span class="no">02</span>容器本质是"被特殊对待的进程" ⭐⭐</h2>
+  <p>一句话总纲：<strong>容器 = 一个被 namespace 隔离视图、被 cgroup 限制配额、由 overlay 文件系统提供独立根目录的普通 Linux 进程</strong>。没有 hypervisor、没有 guest 内核，宿主机 <code>ps -e</code> 能直接看到每个容器里的 1 号进程（你的 java）。</p>
+  <pre><code># 宿主机上验证：容器里的 java 就是宿主上的一个普通进程
+$ ps -ef | grep java
+app         4321   4300  9 10:00 ?  00:03:11 java -jar app.jar    # 某容器的进程
+
+# 同一个 PID，在容器内看是 1，在宿主看是 4321 —— 这就是 PID namespace 的"视图"</code></pre>
+  <p>由此推出容器的所有特性：启动快（fork 进程而已）、镜像小（不用带 OS 内核，只带 userland 差异）、性能好（没有指令翻译层）；也推出它的边界：<strong>隔离不等于安全边界</strong>（共享内核，内核漏洞影响所有容器），Linux 容器跑不了别的内核 ABI（Windows 程序）。</p>
+</section>
+
+<section id="ns">
+  <h2><span class="no">03</span>Namespace：隔离"看得见什么" ⭐</h2>
+  <p>namespace 是内核提供的<strong>资源视图隔离</strong>机制：给进程一副"眼镜"，让它以为某些全局资源是自己独享的。<strong>只改变视图，不限制用量</strong>——限量是 cgroup 的事。</p>
+  <table>
+    <thead><tr><th>Namespace</th><th>隔离什么</th><th>容器里的表现 / 关联考点</th></tr></thead>
+    <tbody>
+      <tr><td><code>PID</code></td><td>进程编号空间</td><td>容器内 java 是 PID 1 → 引出 PID 1 的信号语义与僵尸进程问题（<a href="06-K8s生产实践.html">06 章优雅停机</a>）</td></tr>
+      <tr><td><code>NET</code></td><td>网络栈：网卡、IP、端口、路由表、iptables</td><td>每个容器独立 IP；<code>-p</code> 端口发布靠宿主 NAT；K8s Pod 共享 netns 的基础（<a href="05-K8s核心对象.html">05 章 Pod</a>）</td></tr>
+      <tr><td><code>MNT</code></td><td>挂载点（文件系统视图）</td><td>配合 pivot_root 切换根目录到镜像的 overlay 视图，容器有了"自己的 /"</td></tr>
+      <tr><td><code>UTS</code></td><td>主机名</td><td>容器 hostname = 容器 ID；K8s 里 Pod 主机名可当服务实例标识</td></tr>
+      <tr><td><code>IPC</code></td><td>信号量/共享内存等 IPC 对象</td><td>同 Pod 容器共享 IPC（可共享内存）</td></tr>
+      <tr><td><code>USER</code></td><td>UID/GID 映射</td><td>容器内 root 可映射为宿主普通用户（user namespace，安全加固用）</td></tr>
+      <tr><td><code>Cgroup</code>（v2 新增）</td><td>cgroup 视图</td><td>容器内只看到自己的 cgroup 根，看不到宿主整棵树</td></tr>
+    </tbody>
+  </table>
+  <div class="box tip"><p><strong>答题口径</strong>："namespace 管<strong>视图</strong>（看见什么），cgroup 管<strong>配额</strong>（能用多少），一句话分工说清就赢了一半。"再补一个具体例子（PID namespace 让 java 在容器内是 1 号）立刻具象化。六种 namespace 的内核细节（clone/unset 系统调用、每个 ns 的数据结构）在 <a href="../12-os/README.html">12-os/11</a> 展开。</p></div>
+</section>
+
+<section id="cg">
+  <h2><span class="no">04</span>Cgroups：限制"能用多少" ⭐</h2>
+  <p>cgroup（control groups）把进程分组并对每组施加<strong>资源配额</strong>，内核按组记账与限流。容器主要用三类控制器：</p>
+  <table>
+    <thead><tr><th>控制器</th><th>限制什么</th><th>超限后果（关键！容器事故两大来源）</th></tr></thead>
+    <tbody>
+      <tr><td><code>memory</code></td><td>内存用量上限（<code>docker -m 2g</code> → memory.max）</td><td><strong>不可压缩资源</strong>：超过 → 内核 OOM Killer 直接杀进程，容器退出码 <strong>137</strong>（128+9，SIGKILL）；宿主内存压力大时还可能杀到容器外（12-os OOM Killer）</td></tr>
+      <tr><td><code>cpu</code></td><td>CPU 时间片配额（<code>--cpus=2</code> → period/quota，如每 100ms 最多 200ms）</td><td><strong>可压缩资源</strong>：不杀进程，而是<strong>节流</strong>（throttle）——线程还有 RUNNABLE 却拿不到时间片，表现为"CPU 没满但 RT 飙高"（K8s 对应物见 <a href="06-K8s生产实践.html">06 章 requests/limits</a>）</td></tr>
+      <tr><td><code>pids / blkio / …</code></td><td>进程数、块设备 IO 等</td><td>pids 防进程泄漏（线程爆炸把宿主打挂）；K8s 里 PodPidsLimit 常配</td></tr>
+    </tbody>
+  </table>
+  <pre><code># cgroup v2 视角（当前发行版默认）：一个容器一目录，文件即接口
+/sys/fs/cgroup/&lt;容器ID&gt;/memory.max      # 2147483648（-m 2g）
+/sys/fs/cgroup/&lt;容器ID&gt;/memory.current   # 实际用量
+/sys/fs/cgroup/&lt;容器ID&gt;/cpu.max          # "200000 100000" = 每 100ms 可用 200ms = 2 核
+/sys/fs/cgroup/&lt;容器ID&gt;/cpu.stat         # nr_throttled 不为 0 → 发生了 CPU 节流</code></pre>
+  <div class="box warn"><p><strong>JVM 经典坑（2018 前后著名事故，至今仍在考）</strong>：老 JDK 8 的 JVM 读的是<strong>宿主机</strong>内存与 CPU 数，容器限 2G 它按 64G 宿主算默认堆 → 一启动超 memory.max 被 OOM Kill（exit 137）。JDK 8u191+ / JDK 10+ 引入容器感知（<code>-XX:+UseContainerSupport</code>，默认开）：堆默认按容器上限的 25% 算、<code>Runtime.availableProcessors()</code> 也按配额换算。细节与参数实践在 <a href="06-K8s生产实践.html">06 章 §JVM 容器感知</a>。</p></div>
+</section>
+
+<section id="fs">
+  <h2><span class="no">05</span>Overlay2 与镜像分层 ⭐⭐</h2>
+  <p>镜像是多层只读文件系统差异的堆叠，运行时叠加一个可写层——这套"联合挂载"在 Linux 上默认用 <strong>overlay2</strong> 实现：</p>
+  <pre><code># overlay 挂载的三层结构（merged 即容器看到的根文件系统）
+lowerdir  : 镜像的多个只读层（自下而上堆叠：OS 层 → 依赖层 → 应用层）
+upperdir  : 容器可写层（容器内的所有修改都落在这）
+workdir   : overlay 内部工作目录
+merged    : 联合挂载点 = 容器内的 "/"
+
+容器内视图: cat /app/config.yml   →  逐层向下找，第一个命中的生效（上层遮蔽下层）</code></pre>
+  <h3>写时复制（Copy-Up）与删除（Whiteout）</h3>
+  <ul>
+    <li><strong>改 lowerdir 的文件</strong>：先把整个文件从只读层<strong>复制到 upperdir</strong> 再改——所以"在容器里改基础镜像的大文件"会触发大拷贝，且改的是副本，镜像本身不变。</li>
+    <li><strong>删 lowerdir 的文件</strong>：upperdir 放一个 whiteout 标记（字符设备节点）把它"遮掉"，lower 层文件并未物理删除——<strong>容器里 rm 不能给镜像瘦身</strong>，这是 §02 章瘦身一节"同层清理才有效"的底层原因。</li>
+    <li><strong>层的内容寻址</strong>：每层按内容算 ID，内容相同即共享——不同镜像共用的 ubuntu 层、分层 jar 的依赖层，磁盘与拉取时都只存/传一份（增量拉取）。</li>
+  </ul>
+  <div class="box tip"><p><strong>串联答题</strong>："为什么改一行代码，K8s 节点只要拉几 MB？"→ 业务代码在最后一层，前层内容没变 → 内容寻址命中节点已有层 → 只传差异层。一句话把镜像分层、overlay、发布速度全串起来。</p></div>
+</section>
+
+<section id="oci">
+  <h2><span class="no">06</span>OCI 与 containerd / runc ⭐</h2>
+  <p>Docker 不是一项技术而是一条<strong>分层工具链</strong>；OCI（Open Container Initiative）把"镜像格式"和"运行时行为"标准化后，各层可替换：</p>
+  <pre><code>docker CLI          # 你敲的命令（HTTP 调 dockerd 的 API）
+ └─ dockerd          # Docker 守护进程：构建、卷、网络、API
+     └─ containerd   # 容器生命周期管理（CNCF 毕业，K8s 直接用它）
+         └─ runc     # 真正"造容器"的运行时：clone(带 CLONE_NEW* flags)
+                      #  + cgroup 写入 + pivot_root → 产出容器进程，然后退出
+# OCI 两大规范：Image Spec（镜像怎么存）+ Runtime Spec（容器怎么跑）
+# 遵循同一规范的替代品：镜像可由 buildah/kaniko 构建，运行时可用 crun/Kata</code></pre>
+  <ul>
+    <li><strong>"K8s 抛弃 Docker"的真相</strong>：K8s 通过 CRI（容器运行时接口）对接运行时，从来不直接调 dockerd；早年靠 dockershim 这层适配器借道 containerd，1.24 起移除——<strong>移除的是 shim，不是"K8s 不能跑你 Docker 构建的镜像"</strong>：镜像符合 OCI 规范，在 containerd/CRI-O 上照跑。面试纠正这个误解本身就能加分。</li>
+    <li>今天主流节点的运行时是 <strong>containerd（配合 CRI 插件）</strong>；Podman（无守护进程、rootless）是桌面/安全向的替代品，了解即可。</li>
+  </ul>
+</section>
+
+<section id="run">
+  <h2><span class="no">07</span>docker run 的全链路（把三件套串起来）</h2>
+  <pre><code>docker run -d -m 2g --cpus=2 -p 8080:8080 order-svc:1f3a9c2
+
+1. CLI → dockerd API：解析参数，查本地镜像，没有则从 registry 拉取（按层增量）
+2. dockerd → containerd：创建容器任务（bundle = rootfs + OCI 配置 json）
+3. containerd → runc：fork 出容器进程，runc 完成"三件套"：
+   a. namespace：clone(CLONE_NEWPID|NEWNET|NEWNS|NEWUTS|NEWIPC|NEWUSER...) 建视图
+   b. cgroup   ：写 memory.max / cpu.max → 配额生效
+   c. overlay  ：lowerdir(镜像层) + upperdir(可写层) 联合挂载 → pivot_root 切根
+4. runc 退出，进程交给 containerd/shim 监管（shim 使 dockerd 重启不连累容器）
+5. 网络：建 veth pair，一端入容器 netns（eth0），一端挂 docker0 + iptables NAT(-p)
+6. 容器内 exec 格式的 java 成为该 namespace 里的 PID 1，开始跑
+# 停止时（docker stop / K8s 删 Pod）反向走：SIGTERM → PID 1 → 宽限期 → SIGKILL</code></pre>
+  <p>这一段是全章的"背诵骨架"：任何一环被追问都能下钻成独立考点（第 5 步追问 veth/网桥 → 02 章网络模式；第 6 步追问 PID 1 → 06 章优雅停机；第 3 步追问三件套 → 本章 §03~05）。</p>
+</section>
+
+<section id="jvm">
+  <h2><span class="no">08</span>容器里跑 JVM 的坑（速查）</h2>
+  <table>
+    <thead><tr><th>坑</th><th>现象</th><th>解法 / 详见</th></tr></thead>
+    <tbody>
+      <tr><td>内存感知（JDK 8u191 前）</td><td>启动即 exit 137</td><td>升级 JDK 或显式 <code>-Xmx</code>；现代 JDK 默认容器感知（<a href="06-K8s生产实践.html">06 章</a>）</td></tr>
+      <tr><td>堆外内存被忽略</td><td>-Xmx 设了 1.5G、限 2G 还是 OOM Kill</td><td>堆外（metaspace、线程栈、direct buffer、GC 开销）也要算进上限，用 MaxRAMPercentage 留余量</td></tr>
+      <tr><td>CPU 感知</td><td>limits=2 核，但 GC 并行线程/并行流 forkJoin 池按"看到"的核数建</td><td>JVM 按 cpu quota 换算 availableProcessors；仍要警惕 cpu 节流导致 GC 停顿抖动（06 章）</td></tr>
+      <tr><td>JDK 镜像排障工具缺失</td><td>容器里没有 jstack/jmap</td><td>运行镜像用 JDK 而非 JRE / jattach / K8s ephemeral container（03-jvm/07 排障工具箱）</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="followup">
+  <h2><span class="no">09</span>高频追问与陷阱</h2>
+  <div class="box warn qa">
+    <p><strong>追问链 1：隔离 → 安全</strong></p>
+    <ol>
+      <li>"namespace 隔离 = 安全吗？"→ 不：共享内核（内核漏洞影响全体）、/proc、sysfs 潜在泄漏面；root 容器更是高危。</li>
+      <li>"怎么加固？"→ 非 root 用户（USER 指令）、只读根文件系统、cap drop（去 CAP_SYS_ADMIN 等）、user namespace、seccomp profile；强隔离换 gVisor/Kata（microVM）。K8s 对应 Pod Security Admission 的 restricted 基线。</li>
+    </ol>
+  </div>
+  <div class="box warn qa">
+    <p><strong>追问链 2：为什么容器里 pid 1 有讲究</strong></p>
+    <ol>
+      <li>PID 1 特殊性：只收默认忽略的信号里没有"自动退出"语义（如 SIGTERM 默认被 PID 1 忽略，除非程序注册了处理器——JVM 注册了，sh 没有）+ 需要回收孤儿（否则僵尸堆积）。</li>
+      <li>shell 格式 CMD → sh 是 1 号 → java 收不到 TERM（02 章 §04）；用 exec 格式或 tini/dumb-init 解决。</li>
+      <li>在 K8s 里同样成立：Pod 内共享 PID namespace 时容器主进程的信号处理决定优雅停机成色（06 章全链路）。</li>
+    </ol>
+  </div>
+  <div class="box warn qa">
+    <p><strong>常见陷阱</strong></p>
+    <ol>
+      <li>把 cgroup 说成"隔离"，namespace 说成"限制"——分工正好说反（ns=视图，cg=配额）。</li>
+      <li>"K8s 1.24 后 Docker 镜像不能用了"——错误；OCI 镜像与运行时解耦。</li>
+      <li>"容器里删文件镜像会变小"——whiteout 只遮不删，镜像层不变。</li>
+      <li>拿容器当轻量 VM 顺手 <code>docker exec ... service nginx start</code> 挂一堆进程——单容器单职责，进程管理交给 K8s。</li>
+    </ol>
+  </div>
+</section>
+
+<section id="checklist">
+  <h2><span class="no">10</span>面试自查清单</h2>
+  <ol>
+    <li>能一句话说出容器的三大基石及分工（ns 视图 / cg 配额 / overlay 文件系统）。</li>
+    <li>六种 namespace 的隔离对象，至少每个能举一个容器内的表现。</li>
+    <li>memory 超限与 cpu 超限的不同后果（OOM Kill 137 vs 节流）。</li>
+    <li>overlay 的 lowerdir/upperdir/merged；copy-up 与 whiteout 分别解释"改大文件慢"与"删文件不瘦身"。</li>
+    <li>docker → dockerd → containerd → runc 的链条与 OCI 两规范的作用。</li>
+    <li>能复述 docker run 全链路六步，并说出每步可能的追问方向。</li>
+    <li>"K8s 抛弃 Docker"的准确表述（移除 dockershim ≠ 镜像不兼容）。</li>
+    <li>容器 JVM 四坑：内存感知、堆外、CPU 感知、排障工具缺失。</li>
+  </ol>
+  <div class="pager">
+    <a class="prev" href="02-Docker核心.html">⬅ 上一章：02 Docker 核心：镜像与容器</a>
+    <a class="next" href="04-K8s架构与组件.html">下一章：04 K8s 架构与组件 →</a>
+  </div>
+</section>
+
+<div class="box note">
+  <p><strong>本章来源</strong>（2026-11-10 成文）：① <a href="https://man7.org/linux/man-pages/man7/namespaces.7.html">namespaces(7) 手册</a> 与 <a href="https://man7.org/linux/man-pages/man7/cgroups.7.html">cgroups(7) 手册</a>（六种 namespace、控制器语义）；② <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">内核文档 · cgroup v2</a>（cpu.max / memory.max 接口）；③ <a href="https://docs.docker.com/storage/storagedriver/overlayfs-driver/">Docker 文档 · OverlayFS 存储驱动</a>（lower/upper/merged、copy-up）；④ <a href="https://opencontainers.org/">OCI 官方</a>（Image/Runtime Spec）与 <a href="https://kubernetes.io/zh-cn/docs/concepts/architecture/cri/">K8s 文档 · CRI 与 dockershim 移除说明</a>；⑤ OpenJDK 容器感知（JDK 8u191+ Enhancements，<code>UseContainerSupport</code>）。内核机制深挖见 <a href="../12-os/README.html">12-os/11 容器原理</a>。蓝本：无（自建目录）。</p>
+</div>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · <a href="README.html">18 DevOps 与云原生</a> · 第 03 章 Docker 底层原理</footer>
+</div></main>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0px -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+// 内联轻量多语言语法高亮（Dockerfile/YAML/Bash/Java，零依赖，保持页面离线自包含）
+(function(){
+  const KW=new Set(('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public record return short static strictfp super switch synchronized this throw throws transient try var void volatile while yield true false null do done then fi esac function export set echo cd ls cp mv rm mkdir apt apk yum sudo').split(' '));
+  const RE=/(\/\*[\s\S]*?(?:\*\/|$))|(\/\/[^\n]*)|(#[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|(@[A-Za-z_]\w*)|(\b\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?[a-zA-Z%]*\b)|([A-Za-z_$][\w$-]*)/g;
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('pre code').forEach(el=>{
+    const src=el.textContent;
+    let out='',last=0,m;RE.lastIndex=0;
+    while((m=RE.exec(src))){
+      out+=esc(src.slice(last,m.index));
+      const t=m[0];
+      if(m[1]||m[2]||m[3])out+='<span class="tok-c">'+esc(t)+'</span>';
+      else if(m[4])out+='<span class="tok-s">'+esc(t)+'</span>';
+      else if(m[5])out+='<span class="tok-a">'+esc(t)+'</span>';
+      else if(m[6])out+='<span class="tok-n">'+esc(t)+'</span>';
+      else if(KW.has(m[7]))out+='<span class="tok-k">'+esc(m[7])+'</span>';
+      else if(/^[A-Z]/.test(m[7]))out+='<span class="tok-t">'+esc(m[7])+'</span>';
+      else out+=esc(t);
+      last=m.index+t.length;
+    }
+    el.innerHTML=out+esc(src.slice(last));
+  });
+})();
+
+// 代码块一键复制（零依赖，保持页面离线自包含）
+(function(){
+  const done=btn=>{btn.textContent='已复制 ✓';setTimeout(()=>btn.textContent='复制',1200);};
+  const fallback=(text,btn)=>{
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done(btn);}catch(e){}
+    ta.remove();
+  };
+  document.querySelectorAll('pre').forEach(pre=>{
+    if(pre.querySelector('.copy-btn'))return;
+    const btn=document.createElement('button');
+    btn.className='copy-btn';btn.type='button';btn.textContent='复制';
+    btn.addEventListener('click',()=>{
+      const code=pre.querySelector('code');
+      const text=(code||pre).innerText;
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(()=>done(btn),()=>fallback(text,btn));
+      else fallback(text,btn);
+    });
+    pre.appendChild(btn);
+  });
+})();
+</script>
+</body>
+</html>

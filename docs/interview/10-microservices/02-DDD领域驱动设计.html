@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 02 章 · DDD 领域驱动设计 — 微服务与分布式</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  h4{font-size:16px;margin:22px 0 8px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.7;margin:14px 0}
+  pre code{background:none;color:inherit;padding:0;font-size:inherit}
+  pre .cm{color:#94a3b8}
+  pre .tok-c{color:#94a3b8;font-style:italic}
+  pre .tok-k{color:#c084fc}
+  pre .tok-t{color:#7dd3fc}
+  pre .tok-s{color:#7ee787}
+  pre .tok-n{color:#fbbf24}
+  pre .tok-a{color:#fb923c}
+  pre{position:relative}
+  pre .copy-btn{position:absolute;top:8px;right:8px;opacity:.45;transition:opacity .2s;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#cbd5e1;font-size:12px;line-height:1;padding:5px 10px;border-radius:7px;cursor:pointer;user-select:none;font-family:inherit}
+  pre:hover .copy-btn{opacity:1}
+  pre .copy-btn:active{background:rgba(255,255,255,.16)}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .qa{border-left:4px solid var(--primary)}
+  .qa ol{margin:6px 0 0}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  .pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px}
+  .pager a{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;text-decoration:none;color:var(--ink);font-size:14px}
+  .pager a:hover{border-color:var(--primary);color:var(--primary)}
+  .pager .next{text-align:right}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="README.html">⬅ 10 微服务与分布式</a></div>
+  <a href="#qa">面试怎么考</a>
+  <a href="#what">DDD 是什么 · 解决什么问题</a>
+  <a href="#strategic">战略设计 ⭐⭐</a>
+  <a href="#tactical">战术设计 ⭐⭐</a>
+  <a href="#layered">分层架构 ⭐</a>
+  <a href="#anemic">贫血 vs 充血 ⭐⭐</a>
+  <a href="#practice">落地：包结构与工程实践</a>
+  <a href="#followup">高频追问与陷阱</a>
+  <a href="#checklist">自查清单</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">章节导航</div>
+  <a href="01-微服务基础.html">⬅ 上一章：01 微服务基础</a>
+  <a href="03-服务拆分.html">下一章：03 服务拆分 →</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>第 02 章 · DDD 领域驱动设计</h1>
+    <div class="sub">战略设计 · 限界上下文 · 聚合与聚合根 · 贫血/充血 · 四层架构落地 —— 微服务拆分的方法论基础，先学这章再看「服务拆分」</div>
+    <div class="meta">
+      <span class="tag exist">已有笔记合并 ✅：Other.md DDD 节 · 微服务&分布式.md</span>
+      <span>⭐⭐ 服务拆分必考的方法论</span>
+      <span>蓝本：AlgoMaster Microservices · DDD</span>
+      <span>JavaGuide + pdai 口径对齐</span>
+    </div>
+  </div>
+</header>
+
+<section id="qa">
+  <h2><span class="no">01</span>面试怎么考</h2>
+  <div class="box note qa">
+    <ol>
+      <li>DDD 是什么？解决什么问题？和传统三层架构的本质区别？⭐</li>
+      <li>战略设计和战术设计分别是什么？各包含哪些核心概念？⭐</li>
+      <li>什么是限界上下文？为什么需要它？和微服务是什么关系？⭐⭐</li>
+      <li>核心域 / 通用域 / 支撑域怎么划分？拿你们业务举例子。</li>
+      <li>实体和值对象的区别？怎么判断一个概念该建实体还是值对象？⭐</li>
+      <li>聚合和聚合根是什么？设计聚合有哪些原则？⭐⭐</li>
+      <li>贫血模型和充血模型？你项目里用的哪种？为什么 Spring 生态普遍贫血？⭐⭐</li>
+      <li>领域事件是什么？和 MQ 什么关系？</li>
+      <li>Repository 和 DAO 有什么区别？为什么仓储只针对聚合根？</li>
+      <li>SKU 是不是一个 domain？（考「领域」和「实体」的概念区分）⭐</li>
+      <li>DDD 四层架构是什么？领域层为什么不能依赖基础设施层？</li>
+      <li>你们项目怎么落地 DDD 的？踩过什么坑？什么场景不值得用 DDD？</li>
+    </ol>
+  </div>
+  <p>社招 7 年经验考 DDD，几乎都是<strong>结合拆分场景问</strong>：先是概念题（限界上下文/聚合/贫血充血），再必然落到<strong>「你项目里怎么拆的、怎么落的」</strong>——这是区分「背过」和「做过」的分水岭。答题策略：概念题先给一句话定义 + 电商例子，场景题按「战略定边界 → 战术建模型 → 分层落代码」的三段式讲，随时能把话说回自己的业务上。</p>
+</section>
+
+<section id="what">
+  <h2><span class="no">02</span>DDD 是什么 · 解决什么问题</h2>
+  <ul>
+    <li><strong>一句话定位</strong>：DDD（Domain-Driven Design，领域驱动设计）是一种<strong>以业务领域模型为中心的软件设计方法论</strong>——让<strong>软件的结构与业务的本质保持一致</strong>，业务逻辑不再散落在各个 Controller/Service 的角落里。由 Eric Evans 在 2003 年《Domain-Driven Design》一书中提出，所以这套体系也叫「Evans DDD」。</li>
+    <li><strong>它对抗的核心矛盾</strong>：软件工程里真正难搞的从来不是技术复杂度（中间件、性能），而是<strong>业务复杂度</strong>——需求一直在变、规则一直在加。传统开发模式下，业务规则以「一段段 Service 方法」的形式存在，没有稳定的承载物；DDD 给出的答案是把业务知识沉淀成<strong>领域模型</strong>（Entity/Value Object/Aggregate 这些战术构件），需求变化只冲击模型，代码结构不动摇。</li>
+    <li><strong>通用语言（Ubiquitous Language）⭐</strong>：让开发、产品、业务用<strong>同一套词汇</strong>说话——「订单」「库存」「优惠券」在会议、PRD、代码类名里必须是同一个东西。落地检验标准很朴素：<strong>代码里的类名和方法名，业务人员能听懂</strong>。如果产品说的「核销」在你的代码里叫 <code>consume()</code>，在测试嘴里叫「用券」，这就是通用语言断裂，DDD 要消除的正是它。</li>
+    <li><strong>为什么在微服务时代被重新捧热 ⭐</strong>：微服务最要命的问题是<strong>「边界怎么拆」</strong>——拆错了（按技术层拆、按表拆），拆完的服务彼此纠缠，比单体更惨。DDD 的限界上下文恰好提供了业界最主流的<strong>业务边界划分依据</strong>，所以「DDD + 微服务」成了标配组合：DDD 负责回答「按什么拆」，微服务框架负责回答「拆完怎么通信、怎么治理」。</li>
+    <li><strong>两大阶段总纲</strong>：战略设计回答「<strong>做什么、边界在哪</strong>」（领域划分、通用语言、限界上下文）；战术设计回答「<strong>边界内怎么做</strong>」（实体、值对象、聚合、领域事件、仓储）。面试答 DDD 是什么，就按这两层展开，不会漏。</li>
+  </ul>
+  <div class="box warn"><p><strong>三个常见误解，先排掉</strong>：① DDD <strong>不是框架</strong>，没有任何依赖要引入，它是一套方法论；② DDD <strong>不等于微服务</strong>——模块化单体同样可以用 DDD 划清内部边界（见 <a href="#practice">第 07 节</a>）；③ DDD <strong>不是银弹</strong>——业务逻辑极薄的系统（纯 CRUD、工具类服务）硬上 DDD 是负收益（见 <a href="#anemic">第 06 节</a>）。</p></div>
+  <div class="box note"><p><strong>发展脉络一句话</strong>（答题可当彩蛋）：Evans 2003 原书 → Vernon 2013《实现领域驱动设计》（IDDD，把落地路径写实了）→ 事件风暴（Brandolini）等建模工作坊方法 → 2014 后微服务、中台浪潮把限界上下文推向 C 位。国内语境里常和「阿里中台」「COLA 架构」一起被提起，本质都是「业务边界 + 分层解耦」。</p></div>
+</section>
+
+<section id="strategic">
+  <h2><span class="no">03</span>战略设计 ⭐⭐</h2>
+  <p>战略设计做三件事：<strong>划分子域（问题空间）→ 确定限界上下文（解决方案空间）→ 用上下文映射管理边界之间的关系</strong>。这是面试中「微服务怎么拆」的理论源头。</p>
+
+  <h3>领域与子域：核心 / 通用 / 支撑</h3>
+  <ul>
+    <li><strong>Domain（领域）是什么</strong>：一个<strong>业务问题范围</strong>，比如「电商」「在线教育」。领域内部按重要度再切成若干<strong>子域（Subdomain）</strong>。注意：<strong>Domain 是「一块业务地盘」，不是一个名词、一张表或一个对象</strong>——这是概念题最常见的坑（下面 SKU 那道真题专门考这个）。</li>
+    <li><strong>三分类</strong>及投入策略：</li>
+  </ul>
+  <table>
+    <tr><th>子域类型</th><th>定义</th><th>电商例子</th><th>资源策略</th></tr>
+    <tr><td><strong>核心域 Core</strong></td><td>业务的竞争力来源，做得好能赢</td><td>交易（订单/支付）、商品、营销</td><td>最强人力 + 自研 + 精雕细琢</td></tr>
+    <tr><td><strong>通用域 Generic</strong></td><td>大家都一样、业界有成熟方案</td><td>认证权限、消息通知、文件存储</td><td>买/用开源，不自研</td></tr>
+    <tr><td><strong>支撑域 Supporting</strong></td><td>必需但无差异化价值</td><td>对账、后台审核、客服工单</td><td>够用就好，甚至外包</td></tr>
+  </table>
+  <ul>
+    <li><strong>判断方法一句话</strong>：「这个域做好了，公司会因此多赚钱/赢得市场吗？」会 → 核心域；不会但缺了不行 → 支撑域；谁家做出来都一样 → 通用域。</li>
+    <li><strong>为什么重要</strong>：DDD 的第一性原理就是<strong>好钢用在核心域</strong>——架构资源永远有限，先识别核心域再谈设计，这也是「DDD 指导架构决策」的第一层含义。</li>
+  </ul>
+  <div class="box warn qa"><p><strong>真题复盘：「SKU 是不是一个 domain？」</strong>——不是。<strong>Domain 是业务边界（一块地盘），SKU 是这块地盘里的一个实体/概念（一栋楼）</strong>。正确说法：SKU 是<strong>商品域</strong>中的一个<strong>核心实体</strong>（最小可售单位，价格和库存挂在它上面），通常建模为商品聚合内的实体或独立聚合（SPU 当聚合根、SKU 做聚合内实体是常见组合）。判断一个概念是不是 domain，看的是<strong>业务边界和团队职责</strong>，不是这个名词够不够重要。这道题考的就是 domain / entity 两层概念有没有串：业务概念体系见 <a href="../17-business/README.html">17-business/01 电商交易域</a>。</p></div>
+
+  <h3>限界上下文（Bounded Context）⭐⭐</h3>
+  <ul>
+    <li><strong>定义</strong>：一个<strong>通用语言在边界内语义唯一</strong>的区域。同一个词进了不同的限界上下文，可以（而且应该）有不同含义；出这个边界，它的含义就不再被保证。它既是大模型的边界，也是团队职责、代码库、部署单元的天然候选边界。</li>
+    <li><strong>为什么需要——同名不同义</strong>：大系统里「商品」「用户」这类词必然一词多义，靠全局统一一个「大而全的 Product 类」只会越长越肥、谁都改不动。限界上下文的解法是：<strong>不追求全局统一，只保证边界内统一</strong>：</li>
+  </ul>
+  <table>
+    <tr><th>词</th><th>商品目录上下文</th><th>库存上下文</th><th>交易上下文</th><th>风控上下文</th></tr>
+    <tr><td>「商品」</td><td>SPU/SKU、详情、类目属性</td><td>可售数量、仓库位</td><td>下单快照（价格/标题）</td><td>风险等级、黑名单标记</td></tr>
+    <tr><td>「用户」</td><td>—</td><td>—</td><td>买家 ID、收货地址</td><td>设备指纹、行为序列</td></tr>
+  </table>
+  <ul>
+    <li><strong>和微服务的关系（高频追问）</strong>：<strong>一个限界上下文 ≈ 一个微服务的候选</strong>，但不是硬性一一对应——粒度还要看团队规模（康威定律）、事务一致性需求、性能边界；小系统可以「一个服务装多个上下文（模块化单体）」，大系统可以「一个上下文再拆几个服务」。限界上下文给你的是<strong>「从哪里切开是安全的」</strong>的答案，切多细是工程权衡。</li>
+    <li><strong>两个易混概念</strong>：① <strong>子域 vs 限界上下文</strong>——子域属于问题空间（业务怎么分），限界上下文属于解决方案空间（模型和代码怎么建），理想情况下一个子域对应一个上下文，但遗留系统里经常「一个上下文混了两个子域」或「一个子域散在三个系统里」；② 限界上下文 <strong>≠ 数据库表分组</strong>——它是语义边界，表结构只是它的投影之一。</li>
+  </ul>
+  <div class="box tip"><p><strong>答题技巧</strong>：被问「限界上下文怎么找」时，给两条实用线索：① <strong>语义分歧点</strong>——同一个词在两个团队嘴里含义不同，那里就是边界；② <strong>团队和流程</strong>——两个团队各自维护、各自发布的代码，天然是两个上下文（康威定律反过来用）。</p></div>
+
+  <h3>上下文映射（Context Map）与防腐层（ACL）</h3>
+  <p>多个限界上下文共存时，需要一张<strong>上下文映射图</strong>声明它们之间怎么协作。常见关系模式：</p>
+  <table>
+    <tr><th>模式</th><th>含义</th><th>典型场景</th></tr>
+    <tr><td>共享内核 Shared Kernel</td><td>共享一小部分模型，改动需双方协商</td><td>同团队的两个上下文共享公共构件</td></tr>
+    <tr><td>客户—供应商 Customer–Supplier</td><td>上游照顾下游的需求</td><td>商品域（上游）服务交易域（下游）</td></tr>
+    <tr><td>遵奉者 Conformist</td><td>下游无条件接受上游模型</td><td>对接公司内部强平台</td></tr>
+    <tr><td>开放主机服务 + 发布语言 OHS/PL</td><td>上游提供标准化协议供多方接入</td><td>中台对外开放 API</td></tr>
+    <tr><td><strong>防腐层 Anticorruption Layer ⭐</strong></td><td>下游加一层翻译，<strong>外部模型不入侵本域</strong></td><td>对接老系统、第三方供应商</td></tr>
+  </table>
+  <p>面试重点记<strong>防腐层（ACL）</strong>：它是「保护领域模型纯净性」的代表手段——外部系统的字段、状态码、异常绝不允许直接渗透进本域模型，必须在边界处翻译成本域的通用语言：</p>
+  <pre><code>// 防腐层：把外部营销域的响应翻译成自己上下文里的 Coupon 模型
+@Component
+public class PromoAntiCorruptionLayer {
+    private final PromoClient promoClient;              // 外部营销服务的 Feign 客户端（基础设施细节）
+
+    public Coupon bestCoupon(long userId, long skuId) {
+        PromoResp resp = promoClient.query(userId, skuId);
+        if (resp == null || !"VALID".equals(resp.getStatus())) {
+            return Coupon.NONE;                          // 外部状态码 → 本域语义，绝不外泄
+        }
+        return new Coupon(resp.getCouponId(),
+                          new Money(resp.getOffAmount(), Currency.CNY));   // 字段翻译 + 值对象化
+    }
+}</code></pre>
+  <ul>
+    <li><strong>什么时候必须上 ACL</strong>：对接<strong>遗留系统</strong>（模型烂但改不动）、<strong>外部供应商</strong>（模型不归你管）——这两个场景说出来就是加分项。</li>
+  </ul>
+  <div class="box note"><p><strong>事件风暴（Event Storming）</strong>：战略设计阶段最常用的建模工作坊（Brandolini 提出）——把领域专家和开发关一屋，用便利贴两步走：<strong>发散</strong>——罗列所有领域事件（橙色便签，过去时态：「订单已支付」）；<strong>收敛</strong>——给每个事件找命令、实体、聚合，聚堆成限界上下文。面试只需知道它是「用事件流倒推边界」的工作坊方法，不必展开。</p></div>
+</section>
+<section id="tactical">
+  <h2><span class="no">04</span>战术设计 ⭐⭐</h2>
+  <p>战术设计提供一套<strong>在限界上下文内组织代码</strong>的构建模式：实体、值对象、聚合、领域服务、领域事件、仓储、工厂。它们合起来回答「业务规则写在哪个类里、一致性保在哪个范围里、持久化藏在哪」。</p>
+
+  <h3>实体（Entity）：有身份、有生命周期</h3>
+  <ul>
+    <li><strong>定义</strong>：由<strong>唯一标识（ID）</strong>定义相等性的对象——ID 相同就是同一个东西，即使其他属性全变了；它有连续的生命周期，状态随业务流转。</li>
+    <li><strong>例子</strong>：<code>Order</code>（状态从待支付到已发货，但单号不变，还是那笔单）、<code>User</code>（改了昵称还是同一个用户）。</li>
+    <li><strong>判断口诀</strong>：「问的是『<strong>是哪一个</strong>』还是『<strong>是什么值</strong>』？」——问哪个 → 实体。</li>
+  </ul>
+
+  <h3>值对象（Value Object）⭐：无身份、不可变、按值判等</h3>
+  <ul>
+    <li><strong>定义</strong>：<strong>没有唯一标识</strong>、描述一个「值」的对象——属性全相等就相等；创建后<strong>不可变</strong>，要「改」就是整体换一个新对象。</li>
+    <li><strong>经典例子</strong>：<code>Money</code>（金额 + 币种）、<code>Address</code>（收货地址——挂在 User 上作为属性管理，<strong>不单独建身份</strong>，改地址 = 换一个 Address 对象）、时间区间、坐标。这也是「为什么用户表地址直接内联、不用单独管理」的建模解释。</li>
+  </ul>
+  <pre><code>// 值对象：无 ID、不可变、按值判等 —— 整个对象就是"一个值"
+public final class Money {
+    private final long cents;                 // 只存最小单位（分），避免浮点误差
+    private final Currency currency;
+
+    public Money(long cents, Currency currency) {
+        this.cents = cents;
+        this.currency = currency;
+    }
+
+    public Money add(Money other) {           // 不改自己，返回新对象：值对象的"修改"永远是整体替换
+        checkSameCurrency(other);
+        return new Money(this.cents + other.cents, this.currency);
+    }
+
+    @Override public boolean equals(Object o) {   // 按值判等：cents 和 currency 全等才相等
+        return o instanceof Money m && m.cents == cents && m.currency == currency;
+    }
+    @Override public int hashCode() { return Objects.hash(cents, currency); }
+}</code></pre>
+  <table>
+    <tr><th>维度</th><th>实体 Entity</th><th>值对象 Value Object</th></tr>
+    <tr><td>身份</td><td>有唯一 ID，ID 即身份</td><td>无 ID，属性集合即身份</td></tr>
+    <tr><td>判等</td><td>按 ID</td><td>按所有属性值</td></tr>
+    <tr><td>可变性</td><td>可变（状态随生命周期流转）</td><td><strong>不可变</strong>，修改 = 整体替换</td></tr>
+    <tr><td>生命周期</td><td>连续（创建→变更→归档）</td><td>无独立生命周期，随实体存在</td></tr>
+    <tr><td>例子</td><td>Order、User、SKU</td><td>Money、Address、DateRange</td></tr>
+  </table>
+  <div class="box tip"><p><strong>实战建议</strong>：能用值对象就用值对象——不可变天然线程安全、判等可靠、不会产生「同一个地址对象被三处共享一处改动全局污染」的事故。DTO 里的金额字段升级成 <code>Money</code>，是普通系统里性价比最高的一步 DDD 化。</p></div>
+
+  <h3>聚合与聚合根（Aggregate）⭐⭐</h3>
+  <ul>
+    <li><strong>定义</strong>：聚合是<strong>一组必须一起保持业务规则（不变量）的对象的集合</strong>，是<strong>一致性和事务的边界</strong>；聚合根是这个集合的<strong>唯一对外入口</strong>——外部只能持有根的引用，想改聚合内任何东西，必须通过根的方法。</li>
+    <li><strong>为什么需要</strong>：没有它，任何代码都能 <code>order.getItems().get(0).setPrice(...)</code> 绕过校验直接改内部状态，业务不变量（如「订单金额 = 明细之和」「待支付才能取消」）就没了守门员。</li>
+    <li><strong>例子</strong>：<code>Order</code> 聚合 = 订单根 + <code>OrderItem</code> 明细实体；删单 = 连明细一起删；改明细只能调 <code>order.changeQty(...)</code>，明细自己不对外暴露修改入口。</li>
+  </ul>
+  <pre><code>// 聚合根：对外唯一入口，业务规则内聚，不变量在这里守门
+public class Order {
+    private OrderId id;                          // 聚合身份
+    private List&lt;OrderItem&gt; items;               // 聚合内实体（无全局身份，只在聚合内可寻址）
+    private Money totalAmount;
+    private OrderStatus status;
+    private Long buyerId;                        // 跨聚合引用：只存 ID，不持有 User 对象 ⭐
+    private List&lt;Long&gt; skuIds;                   // SKU 属于商品域的聚合 —— 只存其 ID（SPU/SKU 见 17-business）
+
+    public void pay(PaymentProof proof) {        // 业务方法，而不是 setter 裸奔
+        if (status != OrderStatus.WAIT_PAY)      // 不变量：待支付才能支付
+            throw new IllegalStateException("非待支付订单不能支付：" + status);
+        this.status = OrderStatus.PAID;
+        this.paidAt = proof.paidAt();
+        this.registerEvent(new OrderPaid(id, totalAmount, paidAt));   // 记录领域事件（见下文）
+    }
+}</code></pre>
+  <h4>聚合设计四原则（面试必背）</h4>
+  <ol>
+    <li><strong>聚合内强一致，聚合间最终一致</strong>——一条事务只保证一个聚合的完整；跨聚合靠领域事件异步对齐。</li>
+    <li><strong>聚合尽量小</strong>——默认「一根一实体表」，聚合越大并发冲突越狠、事务越长；拿不准就先拆小。</li>
+    <li><strong>跨聚合只存 ID 引用</strong>——不持有对方对象引用，避免聚合无边界膨胀（上例 buyerId/skuIds）。</li>
+    <li><strong>一次事务只修改一个聚合实例</strong>——要动两个？要么重新划聚合，要么改成「事件 + 最终一致」（追问链见 <a href="#followup">第 08 节</a>）。</li>
+  </ol>
+  <div class="box tip"><p><strong>怎么找聚合边界</strong>：找<strong>不变量（Invariant）</strong>——哪些数据必须同事务保持一致？「订单总额必须等于明细之和」→ 明细和总额必须同聚合；「下单成功库存必须减一」→ 订单和库存可以不同聚合（能容忍毫秒级不一致，甚至本来就该异步）。<strong>不变量画到哪里，聚合就圈到哪里。</strong></p></div>
+
+  <h3>领域服务（Domain Service）</h3>
+  <ul>
+    <li><strong>定位</strong>：一段业务逻辑<strong>放哪个实体都不合适</strong>时的去处——典型是「跨多个聚合协调」或「无状态的计算/转换」。</li>
+    <li><strong>经典例子</strong>：<code>TransferService.transfer(from, to, money)</code>——转账规则同时动两个账户聚合，放任一 <code>Account</code> 里都别扭，放领域服务正合适。</li>
+    <li><strong>注意区分</strong>：领域服务里是<strong>业务规则</strong>（领域层）；应用服务里是<strong>编排动作</strong>（应用层，见 <a href="#layered">第 05 节</a>）。「转账要校验余额、冻结金额」是领域逻辑；「开启事务、调用领域服务、发事件、提交」是应用层编排。</li>
+  </ul>
+
+  <h3>领域事件（Domain Event）⭐</h3>
+  <ul>
+    <li><strong>定义</strong>：领域内<strong>已发生的事实</strong>，命名必须<strong>过去时态</strong>：<code>OrderPaid</code>、<code>OrderCancelled</code>——它不是「要做的事」（那是命令），是「已经发生、别人可能关心」的公告。</li>
+    <li><strong>三大用途</strong>：① <strong>解耦聚合</strong>——本聚合改完发事件，别的聚合自己订阅反应，不产生直接调用；② <strong>构建最终一致性</strong>——跨聚合/跨上下文的旁路数据（积分、通知、缓存失效）异步对齐；③ 是 <strong>CQRS/事件溯源</strong>的地基（本板块 05 章）。</li>
+    <li><strong>和 MQ 的关系（高频追问）</strong>：领域事件是<strong>领域概念</strong>，MQ 是<strong>投递实现</strong>。同一限界上下文内：Spring 事件（进程内，配合 <code>@TransactionalEventListener</code> 保证事务提交后才处理）；跨上下文：事件落 <strong>Outbox 表</strong>再由 MQ 投递，保证「业务写入和事件发出」原子性（本板块 05 章 Outbox）。</li>
+  </ul>
+  <pre><code>// 领域事件：过去时态命名，描述"已发生的事实"，不是"要做的事"
+public record OrderPaid(OrderId orderId, Money amount, Instant paidAt) {}
+
+// 同上下文内：Spring 事件（进程内发布订阅）
+publisher.publishEvent(new OrderPaid(id, totalAmount, Instant.now()));
+//   └─ @TransactionalEventListener(AFTER_COMMIT) 监听：事务提交后才触发，避免脏读回滚数据
+
+// 跨上下文：不走进程内事件 → 事件先写 Outbox 表（与业务同事务），CDC/轮询再投 MQ → 库存、积分上下文消费</code></pre>
+
+  <h3>仓储（Repository）⭐</h3>
+  <ul>
+    <li><strong>定义</strong>：封装聚合的持久化与检索，<strong>只针对聚合根操作</strong>——存根就整棵存（含子实体），取根就整棵取，聚合内部结构对外不可见。</li>
+    <li><strong>位置体现依赖倒置</strong>：<strong>接口定义在领域层</strong>（领域只声明「我需要按 ID 找到订单」），<strong>实现放在基础设施层</strong>（JPA/MyBatis 随便换）——领域层不依赖数据库，数据库依赖领域层。</li>
+  </ul>
+  <pre><code>// 领域层：只有业务语义，不出现任何 SQL/JPA 注解
+public interface OrderRepository {
+    Order find(OrderId id);
+    void save(Order order);          // 只针对聚合根整体存取：OrderItem 随根一起持久化
+}
+
+// 基础设施层：实现可替换 —— JPA / MyBatis / 测试用的内存假实现
+@Repository
+class OrderRepositoryImpl implements OrderRepository {
+    private final JpaOrderDao dao;   // 具体技术细节被关在这一层里
+    ...
+}</code></pre>
+  <table>
+    <tr><th>维度</th><th>仓储 Repository</th><th>DAO</th></tr>
+    <tr><td>操作对象</td><td><strong>聚合根</strong>（整棵聚合）</td><td>数据库表 / 表记录</td></tr>
+    <tr><td>接口归属</td><td>领域层（业务抽象）</td><td>基础设施 / 数据访问层</td></tr>
+    <tr><td>面向</td><td>领域模型（对象图）</td><td>数据结构（行、列）</td></tr>
+    <tr><td>典型方法</td><td><code>save(order)</code>（语义级）</td><td><code>updateOrderStatus()</code>（SQL 级）</td></tr>
+    <tr><td>关系</td><td colspan="2">一个仓储背后可以有多个 DAO 协作（Order + OrderItem 两张表）</td></tr>
+  </table>
+
+  <h3>工厂（Factory）：复杂聚合的出生地</h3>
+  <ul>
+    <li>聚合的组装逻辑复杂（要校验规则、生成单号、算总额）时，不要让客户端 new 完再逐个 set——提供 <code>Order.create(buyerId, items)</code> 静态工厂或独立工厂类，<strong>保证「一出生就是合法的」</strong>。小聚合用静态工厂方法就够，不必为模式而模式。</li>
+  </ul>
+</section>
+
+<section id="layered">
+  <h2><span class="no">05</span>分层架构 ⭐</h2>
+  <p>战术模式要放进正确的分层才能运转。DDD 的经典四层（对比传统三层，应用层是关键新增）：</p>
+  <table>
+    <tr><th>DDD 四层</th><th>职责</th><th>典型内容</th><th>传统三层对应物</th></tr>
+    <tr><td>用户接口层 Interfaces</td><td>协议适配、参数转换</td><td>Controller、VO/DTO、序列化</td><td>Controller 层</td></tr>
+    <tr><td><strong>应用层 Application</strong></td><td><strong>编排用例流程，不含业务规则</strong></td><td>AppService：事务边界、聚合协调、事件发布、权限检查</td><td>（无——传统全塞 Service）</td></tr>
+    <tr><td><strong>领域层 Domain</strong> ⭐</td><td><strong>业务规则本体</strong></td><td>聚合/实体/值对象、领域服务、领域事件、仓储接口</td><td>Service 里的业务部分 + Entity</td></tr>
+    <tr><td>基础设施层 Infrastructure</td><td>技术细节</td><td>仓储实现、Feign/MQ 客户端、配置</td><td>DAO 层</td></tr>
+  </table>
+  <ul>
+    <li><strong>和三层架构的本质区别</strong>：三层的 Service 是个「大杂烩」——业务规则、事务、参数校验、协议处理混在一层；四层的核心动作是<strong>把业务规则从 Service 里剥离进领域层</strong>，Service 只剩编排。所以回答「DDD 和三层有什么区别」，落点是「<strong>业务逻辑的归属变了</strong>」，不是「三层变四层」。</li>
+    <li><strong>依赖方向（加分点：依赖倒置）</strong>：正常依赖自上而下（接口层→应用层→领域层→基础设施层），但<strong>领域层是地基、最稳定</strong>——它<strong>不依赖任何层</strong>；仓储接口定义在领域层、实现落在基础设施层，用依赖倒置把箭头反过来了。因此领域层可以是<strong>纯 POJO，不 import 任何 Spring/MyBatis 类</strong>——这是检验分层是否做对的金标准。</li>
+  </ul>
+  <pre><code>// 一次下单请求的完整流转（四层各司其职）
+@RestController
+class OrderController {                            // ① 用户接口层：HTTP 协议 + VO 转换
+    private final OrderAppService appService;
+    @PostMapping("/orders")
+    public OrderVO create(@Valid CreateOrderReq req) { return appService.create(req.toCmd()); }
+}
+
+@Service
+class OrderAppService {                            // ② 应用层：用例编排，无业务规则
+    private final OrderRepository orderRepo;       //    依赖领域层接口
+    private final PromoAntiCorruptionLayer promo;  //    跨上下文走防腐层（第 03 节）
+    private final InventoryClient inventory;
+
+    @Transactional                                 //    事务边界在应用层
+    public OrderVO create(CreateOrderCmd cmd) {
+        Coupon coupon = promo.bestCoupon(cmd.buyerId(), cmd.skuId());   // 外部域翻译
+        Order order = Order.create(cmd.buyerId(), cmd.items(), coupon); // ③ 领域层：规则在聚合内（工厂创建）
+        orderRepo.save(order);
+        inventory.deduct(order.skuIds());          //    跨上下文协调：扣库存（可改事件化 → 05 章）
+        return OrderVO.from(order);                //    ④ 基础设施层在 save() 背后干持久化的活
+    }
+}</code></pre>
+  <ul>
+    <li><strong>上层建筑（听过的程度即可）</strong>：整洁架构 / 六边形架构（端口与适配器）是同一思想的推广——<strong>领域在中心，外层可替换</strong>；CQRS 则是读写模型分离的进阶玩法，正式讨论在本板块 05 章（分布式数据管理）。</li>
+  </ul>
+  <div class="box warn"><p><strong>追问链</strong>：「领域层连 Spring 都不能引，那事务注解放哪？」→ <code>@Transactional</code> 在应用层；领域层用 <code>registerEvent()</code> 把事件先记在聚合内，应用层提交时统一发布——这就是很多 DDD 脚手架（如 COLA）里聚合基类干的事。</p></div>
+</section>
+<section id="anemic">
+  <h2><span class="no">06</span>贫血模型 vs 充血模型 ⭐⭐</h2>
+  <ul>
+    <li><strong>贫血模型（Anemic Domain Model）</strong>：对象只有 getter/setter 没有业务方法，是一袋数据；<strong>所有业务规则都写在 Service 里</strong>。这个词是 Martin Fowler 带火的，他认为这是「反模式」——因为它把面向对象的封装退化成了数据结构。</li>
+    <li><strong>充血模型（Rich Domain Model）</strong>：业务规则和数据长在一起，<strong>规则藏在对象方法里</strong>，外部只能通过方法改变状态（上一节 <code>order.pay()</code> 就是充血写法）。</li>
+  </ul>
+  <pre><code>// ❌ 贫血：Order 只是数据袋，规则全散在 Service —— 任何代码都能绕过校验直接改状态
+@Service
+class OrderService {
+    public void pay(Long orderId) {
+        Order order = orderDao.selectById(orderId);
+        if (!"WAIT_PAY".equals(order.getStatus())) {        // 不变量靠调用方"记得"检查
+            throw new BizException("状态不对");
+        }
+        order.setStatus("PAID");                            // 下一个开发新写入口时忘了这行 → 线上 bug
+        orderDao.update(order);
+    }
+}
+// 危险写法随时存在：order.setStatus("CANCELLED");  —— 没有任何机制拦住它
+
+// ✅ 充血：规则长在对象身上，不变量有守门员
+order.pay(proof);        // 内部校验 WAIT_PAY 才能支付，违规抛异常 —— 想绕都绕不过去</code></pre>
+  <table>
+    <tr><th>维度</th><th>贫血</th><th>充血</th></tr>
+    <tr><td>业务规则位置</td><td>Service（过程式）</td><td>领域对象方法（面向对象）</td></tr>
+    <tr><td>不变量保护</td><td>靠人肉纪律</td><td>封装强制保证</td></tr>
+    <tr><td>上手/开发速度</td><td><strong>快</strong>，思维成本低</td><td>慢，要建模</td></tr>
+    <tr><td>复杂业务的演进能力</td><td>Service 越长越肥，改一处崩全身</td><td>规则收敛，需求变化冲击小</td></tr>
+    <tr><td>与 ORM/框架配合</td><td>与 MyBatis 表映射天然合拍</td><td>JPA/聚合整体存取更顺手</td></tr>
+    <tr><td>适用</td><td>CRUD、报表、薄业务</td><td><strong>核心域复杂规则</strong></td></tr>
+  </table>
+  <h3>为什么 Spring 生态普遍贫血（高频追问）⭐</h3>
+  <ul>
+    <li><strong>不是 Spring 不支持</strong>——Spring 既能注入领域对象也能管纯 POJO。真正的原因是<strong>路径依赖和效率</strong>：① 早期 Spring MVC + MyBatis 的教程范式就是「Controller → Service → DAO」，表驱动开发效率高、教学成本低；② MyBatis 是表映射框架，查出来就是「数据袋」，往袋子上挂方法不顺手；③ 大量业务确实只是搬运数据，硬建模是杀鸡用牛刀。</li>
+    <li><strong>JPA 与 DDD 更合拍</strong>：JPA 管理的是<strong>对象图</strong>（<code>@OneToMany</code> 级联、聚合整体持久化），天然匹配「聚合根整体存取」的仓储语义——所以选型上「<strong>项目以 DDD 为核心、专注业务对象模型 → JPA；大量复杂高性能 SQL → MyBatis</strong>」是主流口径（详见 <a href="../04-spring/08-SpringData与JPA.html">04-spring/08 Spring Data JPA</a>）。</li>
+  </ul>
+  <div class="box tip"><p><strong>7 年经验的务实口径（建议照这个说）</strong>：「我们不搞教条——<strong>核心域（交易/营销）用充血</strong>，把不变量锁进聚合；<strong>边缘 CRUD 维持 Service + DAO</strong>，不为建模而建模。判断标准就是规则密度：一处逻辑三处校验的走充血，纯搬运的走贫血。」——既展示方法论素养，又展示不被概念绑架的工程判断。</p></div>
+</section>
+
+<section id="practice">
+  <h2><span class="no">07</span>落地：包结构与工程实践</h2>
+  <h3>四层包结构（工程上的样子）</h3>
+  <pre><code>com.shop.order                        // 一个限界上下文 = 一个 Maven 模块（模块化单体也这么切）
+├── interfaces                        // 用户接口层
+│   ├── web/                          //   Controller、VO
+│   └── acl/                          //   防腐层入口（对外部服务的翻译）
+├── application                       // 应用层
+│   ├── OrderAppService               //   用例编排、事务边界、事件发布
+│   └── cmd/                          //   命令对象（入参）
+├── domain                            // 领域层（纯 POJO，不 import Spring/MyBatis）
+│   ├── model/                        //   Order 聚合、Money 值对象、OrderStatus
+│   ├── OrderRepository               //   仓储接口（实现在 infrastructure）
+│   ├── event/                        //   领域事件定义
+│   └── service/                      //   领域服务（跨聚合规则）
+└── infrastructure                    // 基础设施层
+    ├── persistence/                  //   RepositoryImpl、JPA/MyBatis 映射
+    └── client/                       //   Feign 客户端、MQ Producer</code></pre>
+  <h3>落地路线：渐进式，别一步登天</h3>
+  <ol>
+    <li><strong>战略先行</strong>：先用子域/限界上下文把边界想清楚（哪怕先不拆服务），这一步收益最大、成本最低。</li>
+    <li><strong>模块化单体起步完全够用</strong>：按上下文切 Maven 模块、模块间只走接口——「按模块分清业务边界，为未来服务拆分做好准备」；需要微服务时按模块平移，这正好回应「什么时候不该上微服务」的追问（<a href="01-微服务基础.html">01 章</a>）。</li>
+    <li><strong>核心域优先战术化</strong>：只对交易这类核心聚合做充血建模，其余维持轻量 CRUD。</li>
+    <li><strong>用事件解耦</strong>：进程内 Spring 事件起步，流量涨了再换 Outbox + MQ（05 章）。</li>
+  </ol>
+  <div class="box warn"><p><strong>落地五大误区（踩坑合集）</strong>：① <strong>把 DDD 当框架</strong>——引入一堆「DDD 脚手架」依赖就以为会了；② <strong>限界上下文 = 数据库表分组</strong>——表是投影，语义边界才是本体；③ <strong>聚合越做越大</strong>——把用户、商品、订单全塞一个聚合，锁冲突拉满（四原则之「聚合尽量小」）；④ <strong>仓储当 DAO 用</strong>——暴露 <code>updateStatus()</code> 这类 SQL 语义方法，聚合完整性失守；⑤ <strong>业务薄还硬上全套</strong>——工具型服务上 DDD，人力全耗在翻译层上，负收益。</p></div>
+  <div class="box note"><p><strong>成本提醒（面试官想听的实话）</strong>：DDD 的真实代价是<strong>建模能力和团队沟通成本</strong>，不是代码量。核心域 + 长生命周期 + 业务规则频繁变化的系统才值得全套上；外包型、生命周期短的项目，用「战略设计划边界 + 贫血实现」的轻量版更划算。</p></div>
+</section>
+<section id="followup">
+  <h2><span class="no">08</span>高频追问与陷阱</h2>
+  <ul>
+    <li><strong>追问链：限界上下文和微服务必须一一对应吗？→</strong> 不必须。「1 上下文 ≈ 1 微服务候选」——它是<strong>安全的切割线</strong>，不是规定：小团队可以一个服务装多个上下文（模块化单体），超核心的上下文也可以再按性能边界拆多个服务。最终粒度 = 上下文边界 × 团队规模（康威定律）× 事务/性能权衡（<a href="03-服务拆分.html">03 章</a>展开）。</li>
+    <li><strong>追问链：一次操作必须改两个聚合，怎么办？→</strong> 优先级：① 重新审视聚合划分（真需要同事务强一致 → 合并成一个聚合）；② 改造成「改完本聚合 → 发领域事件 → 对方聚合异步反应」（最终一致，如下单发 <code>OrderPaid</code> → 库存异步扣减 + 失败补偿）；③ 少数真强一致场景（同一上下文内）才允许应用层一个事务协调两个仓储——但要知道这是权衡不是常态。</li>
+    <li><strong>追问链：领域事件用进程内还是 MQ？→</strong> 看消费方在哪个边界：<strong>同上下文内</strong>用 Spring 事件（<code>@TransactionalEventListener</code> AFTER_COMMIT，事务提交后才处理，避免读了没提交的数据）；<strong>跨上下文</strong>必须落 Outbox 表再走 MQ——「业务写入 + 事件发出」要原子，直接在事务里发 MQ 会遇到「事务回滚了消息已经飞出去」（<a href="05-数据管理.html">05 章 Outbox</a>）。</li>
+    <li><strong>追问链：贫血模型一定是错的吗？→</strong> 不是。Fowler 说的是「复杂业务领域里贫血是反模式」；<strong>薄业务（CRUD、报表）贫血反而是正解</strong>——规则密度低时建模成本收不回来。有争议的正解是：按子域选模型，核心域充血、支撑域贫血，别一刀切。</li>
+    <li><strong>追问链：domain / subdomain / bounded context 什么关系？→</strong> domain 是「业务问题范围」，subdomain 是它的划分结果（核心/通用/支撑），二者都在<strong>问题空间</strong>；bounded context 在<strong>解决方案空间</strong>——是你为某个子域建的模型的适用边界。理想是一对一，现实允许错位（一个遗留上下文混两个子域）。</li>
+    <li><strong>追问链：Repository 能不能暴露 <code>updateStatus()</code> 这种方法？→</strong> 不能——那是 DAO 语义。仓储方法必须说领域语言（<code>save</code>/<code>find</code>/<code>remove</code>），状态变化只能走聚合根方法（<code>order.pay()</code>），否则聚合不变量失守（第 04 节原则）。</li>
+    <li><strong>陷阱：把值对象当「小实体」建了 ID</strong>——Address 建了 <code>addressId</code> 再被三处共享，改一处全全局污染；值对象判等按值、整体替换，无身份无生命周期。</li>
+    <li><strong>陷阱：聚合根 getter 直接暴露内部集合</strong>——<code>order.getItems()</code> 返回可变 List，外部 <code>add()</code> 一条就绕过了全部校验；正确姿势返回不可变视图（<code>List.copyOf(items)</code>），修改只走聚合方法。</li>
+    <li><strong>陷阱：领域层 import 了 Spring</strong>——为了 <code>@Service</code> 注解把领域类标成 Spring Bean，分层立刻退化为换了名字的三层；领域层保持纯 POJO，Bean 的组装交给配置层/工厂。</li>
+    <li><strong>陷阱：面试只背概念不接业务</strong>——DDD 是社招场景题，答完概念必须落到「我们交易域怎么划上下文、订单聚合怎么设计、为什么核心域用充血」。7 年经验答不出项目例子，概念背得再熟也是减分项。</li>
+  </ul>
+</section>
+
+<section id="checklist">
+  <h2><span class="no">09</span>面试自查清单</h2>
+  <ol>
+    <li>能一句话定位 DDD：让软件结构和业务本质一致的方法论，两大阶段 = 战略设计（做什么/边界）+ 战术设计（怎么做）。</li>
+    <li>能讲通用语言：代码类名业务听得懂；语义分歧点就是限界上下文的边界线索。</li>
+    <li>三域分类张口就来：核心（订单/支付/商品）、通用（认证权限）、支撑（对账），并给出投入策略差异。</li>
+    <li>能答「SKU 是不是 domain」：domain 是边界不是名词，SKU 是商品域的核心实体（SPU 聚合根 + SKU 聚合内实体是常见建模）。</li>
+    <li>限界上下文：定义（通用语言语义唯一的区域）、同名不同义例子、「1 BC ≈ 1 微服务候选但不强制」、BC ≠ 子域（问题空间 vs 解决方案空间）。</li>
+    <li>防腐层：外部模型不入侵本域，边界处翻译；遗留系统/第三方对接必用。</li>
+    <li>实体 vs 值对象五维对比：身份、判等、可变性、生命周期、例子；Money/Address 信手拈来。</li>
+    <li>聚合四原则：聚合内强一致/聚合间最终一致、聚合尽量小、跨聚合只存 ID、一次事务只改一个聚合。</li>
+    <li>能用「不变量」讲清聚合怎么找：订单-明细同聚合，订单-库存跨聚合靠事件。</li>
+    <li>领域事件：过去时态命名；进程内 Spring 事件 vs 跨上下文 Outbox + MQ 的分界。</li>
+    <li>Repository vs DAO：只针对聚合根、接口在领域层实现换基础设施层（依赖倒置）。</li>
+    <li>四层架构：应用层无业务规则、领域层纯 POJO 不依赖框架；「区别在业务逻辑的归属」这个落点。</li>
+    <li>贫血/充血：能现场写对比代码 + 说清 Spring 生态贫血的历史原因 + 「核心域充血、CRUD 贫血」的务实口径。</li>
+    <li>落地故事一条：战略先行 → 模块化单体 → 核心域战术化 → 事件解耦，并知道五大误区。</li>
+  </ol>
+  <div class="pager">
+    <a href="01-微服务基础.html">⬅ 上一章：微服务基础</a>
+    <a class="next" href="03-服务拆分.html">下一章：服务拆分 →</a>
+  </div>
+</section>
+
+<div class="box note">
+  <p><strong>本章来源</strong>（2026-11-09 建立，三源合并）：① 蓝本 AlgoMaster <a href="https://algomaster.io/learn/microservices">Microservices</a>；② <a href="https://javaguide.cn/system-design/">JavaGuide 系统设计篇</a>（微服务/拆分口径）+ <a href="https://pdai.tech/">pdai.tech</a> 架构篇 DDD 实践系列（战术模式深度）；③ 既有笔记并入：<code>Other.md</code> DDD 节（通用语言/聚合根 Address 例子/四层/三域分类）、<code>Java/微服务&分布式.md</code>（DDD 作为拆分依据、单体痛点、模块化单体）、<code>Java/Spring.md</code>（JPA 选型与 DDD 关系）；④ 经典书口径：Eric Evans《Domain-Driven Design》、Vernon《实现领域驱动设计》。业务概念姊妹篇（SPU/SKU/订单状态机本身）见 <a href="../17-business/README.html">17-business/01 电商交易域</a>；拆分应用见 <a href="03-服务拆分.html">03 服务拆分</a>。</p>
+</div>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · <a href="README.html">10 微服务与分布式</a> · 第 02 章 DDD 领域驱动设计</footer>
+</div></main>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0% -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+// 内联轻量 Java 语法高亮（零依赖，保持页面离线自包含）
+(function(){
+  const KW=new Set('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public record return short static strictfp super switch synchronized this throw throws transient try var void volatile while yield true false null'.split(' '));
+  const RE=/(\/\*[\s\S]*?(?:\*\/|$))|(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|(@[A-Za-z_]\w*)|(\b0[xXbB][0-9a-fA-F_]+\b|\b\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?[fFdDlL]?\b|\.\d[\d_]*(?:[eE][+-]?\d+)?[fFdDlL]?\b)|([A-Za-z_$][\w$]*)/g;
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('pre code').forEach(el=>{
+    const src=el.textContent;
+    let out='',last=0,m;RE.lastIndex=0;
+    while((m=RE.exec(src))){
+      out+=esc(src.slice(last,m.index));
+      const t=m[0];
+      if(m[1]||m[2])out+='<span class="tok-c">'+esc(t)+'</span>';
+      else if(m[3])out+='<span class="tok-s">'+esc(t)+'</span>';
+      else if(m[4])out+='<span class="tok-a">'+esc(t)+'</span>';
+      else if(m[5])out+='<span class="tok-n">'+esc(t)+'</span>';
+      else if(KW.has(m[6]))out+='<span class="tok-k">'+esc(m[6])+'</span>';
+      else if(/^[A-Z]/.test(m[6]))out+='<span class="tok-t">'+esc(m[6])+'</span>';
+      else out+=esc(t);
+      last=m.index+t.length;
+    }
+    el.innerHTML=out+esc(src.slice(last));
+  });
+})();
+
+// 代码块一键复制（零依赖，保持页面离线自包含）
+(function(){
+  const done=btn=>{btn.textContent='已复制 ✓';setTimeout(()=>btn.textContent='复制',1200);};
+  const fallback=(text,btn)=>{
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done(btn);}catch(e){}
+    ta.remove();
+  };
+  document.querySelectorAll('pre').forEach(pre=>{
+    if(pre.querySelector('.copy-btn'))return;
+    const btn=document.createElement('button');
+    btn.className='copy-btn';btn.type='button';btn.textContent='复制';
+    btn.addEventListener('click',()=>{
+      const code=pre.querySelector('code');
+      const text=(code||pre).innerText;
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(()=>done(btn),()=>fallback(text,btn));
+      else fallback(text,btn);
+    });
+    pre.appendChild(btn);
+  });
+})();
+</script>
+</body>
+</html>

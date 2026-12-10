@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>17 · 业务领域知识 — Java 后端面试知识地图</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .chapters{list-style:none;padding:0;margin:16px 0}
+  .chapters li{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;margin:8px 0}
+  .chapters .ch-no{display:inline-block;min-width:46px;font-weight:700;color:var(--primary)}
+  .chapters .ch-title{font-weight:600}
+  .chapters .ch-desc{color:var(--muted);font-size:14px;margin-top:2px}
+  .tag{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+  .tag.plan{background:var(--amber-soft);color:var(--amber)}
+  .tag.exist{background:var(--green-soft);color:var(--green)}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="../README.html">⬅ Java 面试知识地图</a></div>
+  <a href="#why">板块定位</a>
+  <a href="#sources">资料来源</a>
+  <a href="#toc">章节规划</a>
+  <a href="#ecommerce">电商交易域</a>
+  <a href="#payment">支付与清结算域</a>
+  <a href="#local">本地生活与出行域</a>
+  <a href="#content">内容与社交域</a>
+  <a href="#platform">通用平台与运营域</a>
+  <a href="#splits">与其他板块分工</a>
+  <a href="#plan">编写计划</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">相邻板块</div>
+  <a href="../16-behavioral/README.html">← 16 行为面与求职</a>
+  <a href="../18-devops/README.html">18 DevOps 与云原生 →</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>17 · 业务领域知识</h1>
+    <div class="sub">行业常识 · 领域概念 · 生命周期 —— 订单 / 库存 / 支付 / 派单 / Feed 这些"业务名词与玩法"，技术板块不讲的都在这</div>
+    <div class="meta">
+      <span>广撒网目录 · 54 个场景已罗列</span>
+      <span>来源：mall · advanced-java · 牛客面经（已列明）</span>
+      <span class="tag plan">📐 目录已建 · 内容边学边补</span>
+    </div>
+  </div>
+</header>
+
+<section id="why">
+  <h2><span class="no">01</span>板块定位：为什么要单开这个板块</h2>
+  <ul>
+    <li><strong>16 个技术板块有个共同盲区</strong>：讲"怎么实现"，不讲"业务上是什么"。比如 02-concurrency 讲了怎么防超卖，但默认你已经知道"库存""SKU""订单状态机"是什么；08-HLD 出了秒杀设计题，但没讲大促在业务上意味着什么。</li>
+    <li><strong>面试真题大量落在常识层</strong>："SKU 是不是一个 domain？""订单 15 分钟未支付自动关闭怎么实现？""一笔订单用了券又满减，退款金额怎么算？""对账系统是干嘛的？"——这些题不考算法不考源码，考的是<strong>业务建模常识 + 领域词汇量</strong>，恰恰是 7 年经验"做过业务系统"的证明点。</li>
+    <li><strong>本板块的职责边界</strong>：只做三件事——① 概念定义（是什么、和谁的区别）② 生命周期（状态怎么流转、谁触发）③ 行业坑（这个业务大家都踩什么）。<strong>技术实现一律互链给对应板块</strong>，见 <a href="#splits">§09 分工表</a>。</li>
+  </ul>
+</section>
+
+<section id="sources">
+  <h2><span class="no">02</span>资料来源（写内容时按此取材）</h2>
+  <p>这块知识<strong>没有权威的现成题库</strong>（外面查过一轮：英文世界只有系统设计 glossary，中文世界散在面经里），素材按下面优先级组装：</p>
+  <table>
+    <thead><tr><th>来源</th><th>类型</th><th>用它补什么</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://github.com/macrozheng/mall">macrozheng/mall</a></td><td>GitHub 电商开源项目（80k+ ★）</td><td><strong>电商业务模块划分的蓝本</strong>：商品/订单/库存/营销/秒杀的模块结构与字段设计，最系统的领域参考</td></tr>
+      <tr><td><a href="https://github.com/doocs/advanced-java">doocs/advanced-java</a></td><td>GitHub 面试向知识库</td><td>高并发业务题解：秒杀削峰、分布式事务、缓存一致性、分库分表——技术衔接点</td></tr>
+      <tr><td>牛客网面经（阿里/京东/美团/拼多多）</td><td>面试经验帖</td><td><strong>真题收口</strong>：各公司业务线实际问过的问题，散装，边遇到边收录进对应场景的"常见考法"列</td></tr>
+      <tr><td><a href="https://javaguide.cn/">JavaGuide</a></td><td>中文知识库</td><td>少量系统设计与场景题口径（与总目录第二内容源同一套）</td></tr>
+      <tr><td>Hello Interview / AlgoMaster</td><td>英文课程</td><td>系统设计题里的领域术语（order lifecycle / inventory reservation / auth vs capture），换算成中文口径</td></tr>
+      <tr><td>本仓库既有笔记</td><td>仓库内</td><td><code>Java/java 基础.md</code>、<code>数据库/MySQL.md</code> 里的场景例子；02-concurrency/13 已用 SKU 举例、04-锁策略已用按 SKU 拆锁举例</td></tr>
+      <tr><td>模型知识</td><td>AI 补全</td><td>概念定义、状态机图、行业坑的兜底（老规矩：多方互补，模型知识收尾）</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="toc">
+  <h2><span class="no">03</span>章节规划（6 章，文件名即未来章节名）</h2>
+  <ul class="chapters">
+    <li><span class="ch-no">01</span><a class="ch-title" href="01-电商交易域.html">电商交易域</a> ⭐⭐<div class="ch-desc">SPU/SKU · 购物车 · 订单状态机 · 库存 · 促销券 · 履约 · 逆向 · 大促 —— 对 Java 后端社招覆盖率最高，最优先写</div></li>
+    <li><span class="ch-no">02</span><a class="ch-title" href="02-支付与清结算域.html">支付与清结算域</a> ⭐<div class="ch-desc">支付链路 · 掉单补偿 · 退款/撤销/冲正 · 钱包记账 · 清分结算 · 分账 · 对账 · 风控</div></li>
+    <li><span class="ch-no">03</span><a class="ch-title" href="03-本地生活与出行域.html">本地生活与出行域</a><div class="ch-desc">外卖接单派单 · 骑手轨迹 · 打车撮合 · 动态调价 · 酒楼房态超售 · 到店核销</div></li>
+    <li><span class="ch-no">04</span><a class="ch-title" href="04-内容与社交域.html">内容与社交域</a><div class="ch-desc">发布审核 · Feed 流 · 点赞计数 · 排行榜 · 关系链 · IM · 直播互动</div></li>
+    <li><span class="ch-no">05</span><a class="ch-title" href="05-通用平台与运营域.html">通用平台与运营域</a><div class="ch-desc">会员体系 · 标签画像 · 营销触达 · 工单 · 增长裂变 · 开放平台 · SaaS 多租户 · 埋点指标</div></li>
+    <li><span class="ch-no">06</span><a class="ch-title" href="06-高频业务题串讲.html">高频业务题串讲</a><div class="ch-desc">按公司面经整理的业务问题清单与答法（持续从牛客收口）</div></li>
+  </ul>
+</section>
+
+<section id="ecommerce">
+  <h2><span class="no">04</span>电商交易域（18 个场景）—— 归属章节：01</h2>
+  <table>
+    <thead><tr><th>场景</th><th>一句话是什么</th><th>常见考法</th><th>深入在哪</th></tr></thead>
+    <tbody>
+      <tr><td>SPU / SKU / 类目 / 属性</td><td>SPU=标准产品单元（iPhone 17 Pro），SKU=可售最小单位（黑钛 256G），价格库存挂 SKU</td><td>"SKU 是不是 domain？""SPU/SKU 表怎么设计？" ⭐</td><td>本章</td></tr>
+      <tr><td>商品搜索与索引</td><td>商品检索靠 ES 建索引，类目 + 属性做筛选聚合</td><td>"商品搜索怎么设计？"</td><td>08-HLD 搜索</td></tr>
+      <tr><td>购物车</td><td>加购/选中态/跨端同步/多端合并/失效价提示</td><td>"购物车存哪？Redis 结构怎么设计？"</td><td>08-HLD</td></tr>
+      <tr><td>下单与拆单</td><td>一单多商家按仓/按店铺拆子单，订单号生成规则</td><td>"下单接口怎么设计？订单号怎么生成？"</td><td>09-api-design</td></tr>
+      <tr><td>订单状态机 ⭐</td><td>待支付→已支付→履约中→已完成 / 已关闭 / 售后中，事件驱动流转</td><td>"画出订单状态机？非法状态流转怎么防？"（状态字段 + 乐观锁）</td><td>本章</td></tr>
+      <tr><td>超时未支付关单 ⭐</td><td>15 分钟不付自动取消、回补库存、释放券</td><td>"关单怎么实现？"（延迟队列 vs 定时扫表对比）</td><td>11-kafka</td></tr>
+      <tr><td>库存模型 ⭐</td><td>下单减 vs 支付减、占用与释放、售罄回补、可售库存 vs 实物库存</td><td>"库存扣在哪个时机？为什么？"</td><td>02-concurrency/11</td></tr>
+      <tr><td>超卖 / 少卖</td><td>并发扣减导致超卖；回补与对账不平导致少卖</td><td>"秒杀怎么防超卖？"（Redis 预扣 + Lua + 兜底校验）</td><td>08-HLD 秒杀</td></tr>
+      <tr><td>价格体系</td><td>一口价/划线价/到手价；下单时落价格快照</td><td>"下单价和商品现价不一致怎么办？"</td><td>本章</td></tr>
+      <tr><td>促销活动</td><td>满减/折扣/N 件优惠；优惠金额按行分摊到子单</td><td>"用了券+满减的订单退款怎么算？"（分摊算法）⭐</td><td>本章</td></tr>
+      <tr><td>优惠券</td><td>券模板/批次、发放、核销、退回、防刷防超发</td><td>"券表怎么设计？怎么防超发？"</td><td>本章</td></tr>
+      <tr><td>秒杀 / 限时抢</td><td>瞬时洪峰卖稀缺库存的业务形态</td><td>"设计一个秒杀系统" ⭐⭐</td><td>08-HLD</td></tr>
+      <tr><td>拼团 / 预售</td><td>成团/退款逻辑；定金膨胀、预售尾款</td><td>场景题配角</td><td>本章</td></tr>
+      <tr><td>会员与积分</td><td>成长值/等级权益；积分发放、抵扣、过期、防刷</td><td>"积分系统怎么设计？"</td><td>本章</td></tr>
+      <tr><td>履约发货</td><td>仓配/厂家直发、拆包合包、电子面单、物流轨迹对接</td><td>"从付款到收货的链路？物流信息怎么同步？"</td><td>本章</td></tr>
+      <tr><td>逆向（退换货）⭐</td><td>仅退款 / 退货退款 / 换货；库存回补、优惠券退回、金额分摊退回</td><td>"退款流程怎么设计？退了券又用了怎么办？"</td><td>本章</td></tr>
+      <tr><td>评价体系</td><td>评价/追评/晒图、审核、商家回复</td><td>场景题配角</td><td>本章</td></tr>
+      <tr><td>大促保障</td><td>预热、热点缓存、扩容、降级预案、复盘对账</td><td>"大促前你们做什么准备？"</td><td>08-HLD</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="payment">
+  <h2><span class="no">05</span>支付与清结算域（11 个场景）—— 归属章节：02</h2>
+  <table>
+    <thead><tr><th>场景</th><th>一句话是什么</th><th>常见考法</th><th>深入在哪</th></tr></thead>
+    <tbody>
+      <tr><td>支付链路 ⭐</td><td>收单 → 渠道路由 → 渠道支付 → 异步回调 → 落单成功</td><td>"讲一遍扫码支付的完整流程"</td><td>本章</td></tr>
+      <tr><td>掉单与补偿</td><td>用户已付但回调丢失/超时，本端状态未推进</td><td>"掉单怎么处理？"（主动查询 + 对账兜底）⭐</td><td>本章</td></tr>
+      <tr><td>授权与请款</td><td>信用卡两段式：auth 预授权冻结，capture 真正请款</td><td>外卡/跨境业务考点</td><td>本章</td></tr>
+      <tr><td>退款 / 撤销 / 冲正</td><td>原路退回；当日撤销原交易，跨日走冲正/退款</td><td>"退款和撤销的区别？"</td><td>本章</td></tr>
+      <tr><td>回调幂等 ⭐</td><td>渠道会重复通知，同一笔回调多次处理必须结果一致</td><td>"回调接口怎么保证幂等？"</td><td>09-api-design</td></tr>
+      <tr><td>钱包与账户</td><td>余额/冻结/流水三件套；充值、消费、提现</td><td>"余额怎么扣才不会出负数？"（乐观锁/流水幂等）</td><td>07-LLD 数字钱包</td></tr>
+      <tr><td>复式记账</td><td>每笔资金变动借贷双方各记一笔，总和必相等</td><td>"记账为什么用复式？账实不平怎么查？"</td><td>本章</td></tr>
+      <tr><td>清分与结算</td><td>清分=算清各方应收应付，结算=实际打款，常见 T+1</td><td>"清结算和支付的区别？" ⭐</td><td>本章</td></tr>
+      <tr><td>分账 / 合单支付</td><td>平台交易分账给多方商家；一次支付覆盖多商户订单</td><td>"二清是什么？合规怎么做？"</td><td>本章</td></tr>
+      <tr><td>对账与差错处理</td><td>渠道对账单 vs 平台账务逐笔核对，长款/短款/差错单流转</td><td>"对账系统怎么设计？" ⭐</td><td>本章</td></tr>
+      <tr><td>风控反欺诈</td><td>规则引擎 + 模型；限频、黑名单、设备指纹、实名 KYC</td><td>"支付风控怎么做？"</td><td>本章</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="local">
+  <h2><span class="no">06</span>本地生活与出行域（8 个场景）—— 归属章节：03</h2>
+  <table>
+    <thead><tr><th>场景</th><th>一句话是什么</th><th>常见考法</th><th>深入在哪</th></tr></thead>
+    <tbody>
+      <tr><td>外卖接单与派单</td><td>商家接单 → 系统派单给骑手（调度：距离/顺路/负载）</td><td>"派单算法考虑什么因素？"</td><td>本章</td></tr>
+      <tr><td>骑手位置与轨迹</td><td>秒级位置上报、地理围栏、ETA 预估</td><td>"高频位置上报怎么扛？"</td><td>08-HLD LBS</td></tr>
+      <tr><td>配送费与超时赔付</td><td>距离/时段/天气计价；超时自动赔付券</td><td>场景题配角</td><td>本章</td></tr>
+      <tr><td>打车派单撮合 ⭐</td><td>乘客-司机匹配：抢单 vs 系统派单 vs 撮合竞价</td><td>"设计 Uber 派单"</td><td>07-LLD / 08-HLD</td></tr>
+      <tr><td>计价与动态调价</td><td>起步价 + 里程时长 + 峰值系数（surge pricing）</td><td>"动态加价怎么实现？"</td><td>本章</td></tr>
+      <tr><td>行程状态与安全</td><td>行程中轨迹持续上传、偏航检测、一键报警</td><td>场景题配角</td><td>本章</td></tr>
+      <tr><td>酒楼房态与预订</td><td>房型房量、担保/取消政策、跨店超售</td><td>"酒店超售了怎么办？"（业务兜底思路）</td><td>本章</td></tr>
+      <tr><td>到店核销</td><td>团购券码生成与验券核销、防重复核销</td><td>场景题配角</td><td>本章</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="content">
+  <h2><span class="no">07</span>内容与社交域（8 个场景）—— 归属章节：04</h2>
+  <table>
+    <thead><tr><th>场景</th><th>一句话是什么</th><th>常见考法</th><th>深入在哪</th></tr></thead>
+    <tbody>
+      <tr><td>发布与审核</td><td>先发后审 vs 先审后发；机审（模型/规则）+ 人审</td><td>"UGC 内容怎么审核？"</td><td>本章</td></tr>
+      <tr><td>Feed 流 ⭐</td><td>推模式（写扩散）/拉模式（读扩散）/推拉结合</td><td>"设计朋友圈/微博 Feed"</td><td>08-HLD</td></tr>
+      <tr><td>点赞与计数</td><td>亿级点赞去重、计数聚合、用户维度状态查询</td><td>"点赞系统怎么设计？"</td><td>08-HLD</td></tr>
+      <tr><td>排行榜</td><td>榜单实时计算与定时快照、防刷榜</td><td>"热搜榜怎么实现？"</td><td>06-sql（Redis ZSet）</td></tr>
+      <tr><td>关系链</td><td>关注/粉丝/互关；大 V 的存储与查询不对称问题</td><td>"关注关系怎么存？"</td><td>本章</td></tr>
+      <tr><td>IM 消息 ⭐</td><td>收发、时序保证、已读回执、撤回、离线消息</td><td>"IM 消息怎么保证有序？"</td><td>08-HLD</td></tr>
+      <tr><td>直播互动</td><td>弹幕、礼物打赏、房间在线人数统计</td><td>"弹幕怎么扛瞬时洪峰？"</td><td>11-kafka</td></tr>
+      <tr><td>内容分发与推荐位</td><td>多买多卖流量分配、投放位管理</td><td>场景题配角</td><td>15-ml</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="platform">
+  <h2><span class="no">08</span>通用平台与运营域（9 个场景）—— 归属章节：05</h2>
+  <table>
+    <thead><tr><th>场景</th><th>一句话是什么</th><th>常见考法</th><th>深入在哪</th></tr></thead>
+    <tbody>
+      <tr><td>会员体系</td><td>等级/成长值/权益/付费会员（88VIP、Prime 模式）</td><td>"会员体系怎么设计？"</td><td>本章</td></tr>
+      <tr><td>用户标签与画像</td><td>打标（规则/模型）、人群圈选、营销应用</td><td>"画像系统怎么设计？"</td><td>15-ml</td></tr>
+      <tr><td>营销触达</td><td>push/短信/邮件、频控疲劳度、触达效果归因</td><td>"怎么避免过度打扰用户？"</td><td>本章</td></tr>
+      <tr><td>工单与客服</td><td>工单流转、SLA 时效、智能客服分流</td><td>场景题配角</td><td>本章</td></tr>
+      <tr><td>增长与裂变</td><td>邀请返现、助力砍价、红包裂变、防薅羊毛</td><td>"裂变活动怎么防刷？" ⭐</td><td>本章</td></tr>
+      <tr><td>开放平台</td><td>OAuth 授权、开放 API、ISV 应用管理、流量管控</td><td>"开放平台怎么设计？"</td><td>09-api-design</td></tr>
+      <tr><td>SaaS 多租户</td><td>租户隔离三档：独立库 / 独立 Schema / 共享表加租户列</td><td>"多租户怎么隔离？怎么选？" ⭐</td><td>06-sql</td></tr>
+      <tr><td>埋点与业务指标</td><td>GMV/UV/PV/留存/转化漏斗；埋点采集与口径</td><td>"GMV 怎么统计才准？"</td><td>15-ml</td></tr>
+      <tr><td>供应链 OMS / WMS</td><td>订单下发仓、出入库、波次拣货、库存同步</td><td>"电商 OMS 是什么？和订单中心什么关系？"</td><td>本章</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="splits">
+  <h2><span class="no">09</span>与其他板块的分工（去重约定）</h2>
+  <p>本板块只讲<strong>业务概念与生命周期</strong>，技术实现一律互链，不整段重复：</p>
+  <ul>
+    <li><strong>秒杀</strong>：架构设计（削峰/预热/降级/排队）→ 08-HLD；本板块只讲"秒杀在业务上是什么、库存语义与玩法规则"。</li>
+    <li><strong>超卖</strong>：并发与锁的实现细节 → 02-concurrency（第 11/13 章）；本板块只定义"超卖/少卖是什么、业务后果"。</li>
+    <li><strong>幂等</strong>：主页 → 09-api-design；本板块在回调/核销场景提"业务上为什么必须幂等"。</li>
+    <li><strong>订单超时关单</strong>：延迟队列技术选型（延迟消息/时间轮/扫表）→ 11-kafka、10-microservices；本板块讲业务规则（为什么是 15 分钟、关单要释放哪些资源）。</li>
+    <li><strong>DDD 方法论</strong>（战略设计/战术设计/限界上下文）→ <a href="../10-microservices/02-DDD领域驱动设计.html">10-microservices/02</a>；本板块讲"领域概念本身"（SPU/SKU 这类名词与状态机），DDD 术语从业务侧引用。</li>
+    <li><strong>打车/外卖/电影票</strong>的 LLD 类建模 → 07-LLD；HLD 版 → 08-HLD；本板块补充"行业黑话与玩法规则"。</li>
+  </ul>
+</section>
+
+<section id="plan">
+  <h2><span class="no">10</span>编写计划（边学边补模式）</h2>
+  <ul>
+    <li><strong>状态</strong>：6 章全部 📐 待写；54 个场景已广撒网罗列，每章内容 = 场景表展开（概念 → 生命周期 → 常见考法 → 行业坑）。</li>
+    <li><strong>节奏</strong>：不集中攻坚——复习或刷面经时<strong>遇到一个业务场景就展开一节</strong>，随学随补；每写完一个场景就在上面对应表里把"深入在哪"细化到节。</li>
+    <li><strong>优先级</strong>：01 电商交易域 &gt; 02 支付域 &gt; 05 通用平台 &gt; 其余（对 Java 后端社招的覆盖率排序）；06 串讲章随面经积累自然长出来。</li>
+    <li><strong>章节结构</strong>：沿用全站章节模板（面试怎么考 → 概念与生命周期 → 场景考点 → 高频追问 → 自查清单），hero 注明取材来源。</li>
+  </ul>
+  <div class="box tip"><p><strong>使用方式</strong>：面试前按行业扫一遍本页表格，凡"一句话是什么"说不利索的条目就是盲区——点开对应章节补；表格本身就是一张<strong>业务盲区自测表</strong>。</p></div>
+</section>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · 17 业务领域知识</footer>
+</div></main>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0px -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+</script>
+</body>
+</html>

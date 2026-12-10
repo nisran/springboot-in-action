@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10 · 微服务与分布式 — Java 后端面试知识地图</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .chapters{list-style:none;padding:0;margin:16px 0}
+  .chapters li{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;margin:8px 0}
+  .chapters .ch-no{display:inline-block;min-width:46px;font-weight:700;color:var(--primary)}
+  .chapters .ch-title{font-weight:600}
+  .chapters .ch-desc{color:var(--muted);font-size:14px;margin-top:2px}
+  .tag{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+  .tag.plan{background:var(--amber-soft);color:var(--amber)}
+  .tag.exist{background:var(--green-soft);color:var(--green)}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="../README.html">⬅ Java 面试知识地图</a></div>
+  <a href="#toc">章节目录</a>
+  <a href="#checklist">面试自查清单</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">相邻板块</div>
+  <a href="../09-api-design/README.html">← 09 API 设计</a>
+  <a href="../11-kafka/README.html">11 消息队列 Kafka →</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>10 · 微服务与分布式</h1>
+    <div class="sub">DDD 拆分方法论 · 服务拆分 · Saga/Outbox · 韧性 · 大厂案例</div>
+    <div class="meta">
+      <span>蓝本：AlgoMaster Microservices · 9 节 71 章</span>
+      <span class="tag exist">已有笔记：Java/微服务&分布式.md ✅ 为底</span>
+      <span class="tag exist">02 章 DDD 已写 ✅</span>
+      <span class="tag plan">其余章节内容待写</span>
+    </div>
+  </div>
+</header>
+
+<div class="box note">
+  <p><strong>关联与去重</strong>：分布式理论（CAP/Raft/一致性模型）的主阵地在 <a href="../08-HLD/README.html">08-HLD/12~13</a>，本板块聚焦工程实践；Spring Cloud 组件用法在 <a href="../04-spring/README.html">04-spring/06</a>；Kakfa 实现在 <a href="../11-kafka/README.html">11-kafka</a>；重试·熔断的<strong>应用主阵地在本板块 06 章</strong>，网络视角见 <a href="../13-networks/README.html">13-networks/11</a>。<strong>DDD 方法论主阵地在本板块 02 章</strong>（战略/战术/分层/贫血充血）；业务领域词汇本身（SPU/SKU、订单状态机这些名词是什么）在 <a href="../17-business/README.html">17-business/01 电商交易域</a>，两边互链不重复。</p>
+</div>
+
+<section id="toc">
+  <h2><span class="no">01</span>章节目录</h2>
+  <ul class="chapters">
+    <li><span class="ch-no">01</span><a class="ch-title" href="01-微服务基础.html">微服务基础</a><div class="ch-desc">单体 vs 微服务 ⭐ / 什么时候不该用 ⭐ / SOA 对比 / 康威定律与团队拓扑</div></li>
+    <li><span class="ch-no">02</span><a class="ch-title" href="02-DDD领域驱动设计.html">DDD 领域驱动设计</a> ⭐⭐ ✅<div class="ch-desc">通用语言 / 子域三分类 ⭐ / 限界上下文 ⭐⭐ / 上下文映射与防腐层 / 实体·值对象·聚合四原则 ⭐⭐ / 领域事件 / Repository vs DAO / 四层架构 ⭐ / 贫血 vs 充血 ⭐⭐ / 落地误区 —— <strong>已写</strong>（2026-11-09）</div></li>
+    <li><span class="ch-no">03</span><a class="ch-title" href="03-服务拆分.html">服务拆分</a> ⭐<div class="ch-desc">以 <a href="02-DDD领域驱动设计.html">02-DDD</a> 为拆分依据 ⭐ / 拆分粒度 / 按业务能力 vs 按子域 / 拆分反模式 / 绞杀者迁移 ⭐</div></li>
+    <li><span class="ch-no">04</span><a class="ch-title" href="04-服务通信.html">服务通信</a><div class="ch-desc">同步 vs 异步选型 ⭐ / REST / gRPC（原理见 <a href="../09-api-design/README.html">09/14</a>）/ 事件驱动 / 编舞 vs 编制 ⭐ / 消息队列选型（实现见 <a href="../11-kafka/README.html">11-kafka</a>）</div></li>
+    <li><span class="ch-no">05</span><a class="ch-title" href="05-数据管理.html">分布式数据管理</a> ⭐⭐<div class="ch-desc">Database-per-Service / Saga ⭐（编排 vs 协同）/ 事件溯源 / CQRS ⭐ / Outbox + CDC ⭐ / 最终一致性的业务处理</div></li>
+    <li><span class="ch-no">06</span><a class="ch-title" href="06-韧性.html">韧性与容错</a> ⭐⭐<div class="ch-desc">超时-重试-指数退避-抖动 ⭐ / 熔断器三态原理 ⭐ / 舱壁隔离 / 级联故障案例 ⭐ / 优雅降级与兜底</div></li>
+    <li><span class="ch-no">07</span><a class="ch-title" href="07-网关与发现.html">网关与服务发现</a><div class="ch-desc">服务发现（自注册 vs 第三方）/ API 网关职责 ⭐ / BFF / 服务网格 / 负载均衡策略对比 ⭐（通用 LB 在 <a href="../08-HLD/README.html">08-HLD/03</a>）</div></li>
+    <li><span class="ch-no">08</span><a class="ch-title" href="08-可观测安全.html">可观测与安全</a><div class="ch-desc">分布式追踪（TraceID 透传）/ 集中日志 / 健康检查 / 服务间认证（mTLS）⭐ / 配置中心 / Feature Flag / 契约测试</div></li>
+    <li><span class="ch-no">09</span><a class="ch-title" href="09-案例与面试.html">大厂案例与面试串讲</a><div class="ch-desc">Netflix 演进 / Uber DOMS / Amazon 两披萨 / 单体→微服务迁移故事怎么讲 ⭐ / 高频面试题清单</div></li>
+  </ul>
+</section>
+
+<section id="sources">
+  <h2><span class="no">03</span>资料来源与每章映射</h2>
+  <p>沿用全站三源策略，本板块来源如下（按章落地时挂到各章来源框）：</p>
+  <table>
+    <tr><th>来源</th><th>用法</th></tr>
+    <tr><td><a href="https://algomaster.io/learn/microservices">AlgoMaster Microservices</a>（蓝本）</td><td>决定覆盖面；hero 注明蓝本</td></tr>
+    <tr><td><a href="https://javaguide.cn/system-design/">JavaGuide 系统设计篇</a>（②）</td><td>面试口径：微服务基础、拆分、分布式事务问法</td></tr>
+    <tr><td><a href="https://pdai.tech/">pdai.tech</a> 架构篇（③）</td><td>方法论深度：DDD 系列、微服务框架原理</td></tr>
+    <tr><td>既有笔记（⑤）</td><td><code>Java/微服务&分布式.md</code>（Spring Cloud/分布式事务/Kafka 为底）、<code>Other.md</code> DDD 节（已并入 02 章）</td></tr>
+    <tr><td>经典书（④）</td><td>Evans《DDD》、Vernon《实现领域驱动设计》、Sam Newman《微服务设计》</td></tr>
+  </table>
+  <p><strong>每章映射</strong>：<code>02-DDD</code> ← Other.md DDD 节 + 微服务&分布式.md 微服务节 + JavaGuide/pdai DDD 口径 + Evans/IDDD；其余章节写时登记。</p>
+</section>
+
+<section id="checklist">
+  <h2><span class="no">02</span>面试自查清单（高频 Top 8）</h2>
+  <ol>
+    <li>微服务怎么拆分边界？拆多细合适？</li>
+    <li>分布式事务有哪几种方案？各自适用场景？（2PC/Saga/TCC/本地消息表）⭐</li>
+    <li>熔断器的工作原理？半开状态干什么？</li>
+    <li>服务雪崩是什么？怎么防止？⭐</li>
+    <li>幂等怎么实现？（和重试的关系）⭐</li>
+    <li>Outbox 模式解决什么问题？</li>
+    <li>服务注册与发现的流程？心跳与剔除？</li>
+    <li>一次线上超时事故，你怎么定位和治理？（超时→重试风暴→熔断→降级）</li>
+  </ol>
+</section>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · 10 微服务与分布式</footer>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0px -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+</script>
+</body>
+</html>

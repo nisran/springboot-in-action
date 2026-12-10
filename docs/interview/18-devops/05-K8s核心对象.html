@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 05 章 · K8s 核心资源对象 — 18 DevOps 与云原生</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  h4{font-size:16px;margin:22px 0 8px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.7;margin:14px 0}
+  pre code{background:none;color:inherit;padding:0;font-size:inherit}
+  pre .cm{color:#94a3b8}
+  pre .tok-c{color:#94a3b8;font-style:italic}
+  pre .tok-k{color:#c084fc}
+  pre .tok-t{color:#7dd3fc}
+  pre .tok-s{color:#7ee787}
+  pre .tok-n{color:#fbbf24}
+  pre .tok-a{color:#fb923c}
+  pre{position:relative}
+  pre .copy-btn{position:absolute;top:8px;right:8px;opacity:.45;transition:opacity .2s;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#cbd5e1;font-size:12px;line-height:1;padding:5px 10px;border-radius:7px;cursor:pointer;user-select:none;font-family:inherit}
+  pre:hover .copy-btn{opacity:1}
+  pre .copy-btn:active{background:rgba(255,255,255,.16)}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .qa{border-left:4px solid var(--primary)}
+  .qa ol{margin:6px 0 0}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  .pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px}
+  .pager a{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;text-decoration:none;color:var(--ink);font-size:14px}
+  .pager a:hover{border-color:var(--primary);color:var(--primary)}
+  .pager .next{text-align:right}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="README.html">⬅ 18 DevOps 与云原生</a></div>
+  <a href="#qa">面试怎么考</a>
+  <a href="#pod">Pod：为什么最小是它 ⭐⭐</a>
+  <a href="#deploy">Deployment→RS→Pod ⭐⭐</a>
+  <a href="#service">Service 与 Ingress ⭐⭐</a>
+  <a href="#config">ConfigMap 与 Secret ⭐</a>
+  <a href="#workload">StatefulSet·DaemonSet·Job</a>
+  <a href="#hpa">HPA 弹性伸缩 ⭐</a>
+  <a href="#yaml">Deployment YAML 逐行精读 ⭐</a>
+  <a href="#followup">高频追问与陷阱</a>
+  <a href="#checklist">自查清单</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">章节导航</div>
+  <a href="04-K8s架构与组件.html">⬅ 上一章：04 架构与组件</a>
+  <a href="06-K8s生产实践.html">下一章：06 生产实践 →</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>第 05 章 · K8s 核心资源对象</h1>
+    <div class="sub">Pod（为什么最小单位是 Pod）· Deployment→ReplicaSet→Pod · Service 四类型与 Ingress · ConfigMap/Secret · StatefulSet/DaemonSet/Job · HPA · 一份完整 YAML 逐行精读 —— 资源对象是"声明式 API"的词汇表</div>
+    <div class="meta">
+      <span>⭐⭐ 必考：Deployment 与 RS/Pod 关系 · Service 类型与 ClusterIP</span>
+      <span>来源：Kubernetes 官方中文文档（章末来源框）</span>
+      <span>生产事故视角（探针/停机/QoS）在 <a href="06-K8s生产实践.html" style="color:#c7d2fe">06 章</a></span>
+    </div>
+  </div>
+</header>
+
+<section id="qa">
+  <h2><span class="no">01</span>面试怎么考</h2>
+  <div class="box note qa">
+    <ol>
+      <li>K8s 最小调度单位为什么是 Pod 不是容器？⭐⭐</li>
+      <li>Deployment、ReplicaSet、Pod 三者什么关系？扩容和发版分别动了谁？⭐⭐</li>
+      <li>Service 有哪几种类型？ClusterIP 是怎么工作的？⭐⭐</li>
+      <li>ConfigMap 怎么注入 Pod？env 和 volume 挂载有什么区别？⭐</li>
+      <li>StatefulSet 和 Deployment 的区别？什么场景必须 StatefulSet？⭐</li>
+      <li>HPA 基于什么伸缩？为什么"扩容易、缩难"？⭐</li>
+      <li>（开放题）给一个 Java 服务，让我写 Deployment YAML，会写哪些字段、为什么？⭐</li>
+    </ol>
+  </div>
+  <p>对象题的答法：<strong>每个对象回答"解决什么问题 → 关键字段 → 与谁配合"</strong>，不要平铺字段清单。所有对象题最后都能落到 04 章那一个调谐循环上—— Deployment 只是"会滚动更新的期望副本数"，Service 只是"随 Pod 漂移的稳定访问入口"。</p>
+</section>
+
+<section id="pod">
+  <h2><span class="no">02</span>Pod：为什么最小单位是它 ⭐⭐</h2>
+  <p>Pod = <strong>一组共享网络与存储命名空间的容器</strong>（1 个或多个），被一起调度、一起生死。</p>
+  <ul>
+    <li><strong>共享网络</strong>：同 Pod 容器共享一个 netns（对应 Docker 的 <code>container:</code> 网络模式，02 章）——同一个 IP、同一组端口空间，容器间用 <code>localhost</code> 互访。实现靠每 Pod 一个 <strong>pause（infra）容器</strong>先占住 netns，业务容器加入它。</li>
+    <li><strong>为什么这么设计</strong>：把"超亲密的多个进程"打包成原子单元——主容器 + 日志收集 sidecar、主容器 + Envoy 代理（Service Mesh 的基础形态）都靠它；反过来，<strong>不该放同一 Pod 的</strong>：两个独立伸缩的服务（各建各的 Deployment）。</li>
+    <li><strong>生命周期要点</strong>：Pod 是<strong>非永久实体</strong>（ cattle 不是 pet）——发版/驱逐/故障都是"换新 Pod"而非"修旧 Pod"；<code>restartPolicy</code> 控制容器级重启（Always/OnFailure/Never）；init 容器按序先跑（常用于"等 DB 就绪"的启动门闩）。</li>
+  </ul>
+  <div class="box tip"><p><strong>答题骨架</strong>："最小单位是 Pod 因为调度和生死都以 Pod 为原子；Pod 内容器共享 netns/IPC，靠 pause 容器实现；这给了 sidecar 模式土壤；但共享也意味着无法独立伸缩，所以独立服务绝不塞同一个 Pod。"四句话层次就出来了。</p></div>
+</section>
+
+<section id="deploy">
+  <h2><span class="no">03</span>Deployment → ReplicaSet → Pod ⭐⭐</h2>
+  <pre><code>Deployment（你写的：replicas=3, image=v2, 滚动策略）
+   └── ReplicaSet RS-v2（Deployment 替你维护：期望 3 个带 template 哈希标签的 Pod）
+         ├── Pod-a（v2）
+         ├── Pod-b（v2）
+         └── Pod-c（v2）
+   └── ReplicaSet RS-v1（历史版本，replicas=0，留着用于回滚，revisionHistoryLimit 默认 10）
+
+扩容 replicas 3→5  ：Deployment 改 spec → RS-v2 扩到 5（同一 RS 加 Pod）
+发布镜像 v2→v3     ：Deployment 改 template → 生成新 RS-v3 → 滚动迁移副本：
+                     RS-v3 +1（等新 Pod Ready）→ RS-v2 −1 → … 直到 RS-v3=5 / RS-v2=0
+回滚 rollout undo  ：把 RS-v2 的 replicas 重新拉起来（回到旧 template 的快照）</code></pre>
+  <table>
+    <thead><tr><th>概念</th><th>职责一句话</th><th>你要记的细节</th></tr></thead>
+    <tbody>
+      <tr><td>Deployment</td><td>声明"跑什么、跑几个、怎么滚动"</td><td>改 replicas 与改 image 走的是<strong>两条不同的控制链</strong>（前者动现役 RS，后者造新 RS）</td></tr>
+      <tr><td>ReplicaSet</td><td>保证"带某 template 标签的 Pod 数 = 期望"</td><td>自愈的实现者；平时不直接操作它</td></tr>
+      <tr><td>Pod</td><td>真正干活的进程组</td><td>名字随机、IP 会变——所以需要 Service</td></tr>
+    </tbody>
+  </table>
+  <p><strong>滚动参数</strong>（07 章部署策略的主角）：<code>maxSurge</code>（滚动时最多超额多少个，如 25%→3 副本最多临时 4 个）与 <code>maxUnavailable</code>（最多不可用多少个）。maxUnavailable=0 + maxSurge&gt;0 = "先添后减"永不缩容可用性（省资源换发布慢则反之）。滚动前进的<strong>闸门是 readiness 探针通过</strong>——这就把 06 章探针挂进来了。</p>
+</section>
+
+<section id="service">
+  <h2><span class="no">04</span>Service 与 Ingress ⭐⭐</h2>
+  <h3>Service：Pod 前面的"稳定壳"</h3>
+  <p>Pod IP 随漂移而变、副本数随伸缩而变——上游不能直连 Pod。Service 提供<strong>稳定的虚拟 IP + DNS 名 + 负载均衡</strong>：</p>
+  <ul>
+    <li>工作原理：<code>selector</code> 选中一组 Pod（健康且 Ready 的），EndpointSlice 控制器维护后端 IP 列表，kube-proxy 在各节点写 iptables/IPVS 规则——访问 ClusterIP 的流量在<strong>节点网络层</strong>就被 DNAT 到某个后端 Pod（04 章）。</li>
+    <li><strong>服务发现 = DNS</strong>：集群 DNS（CoreDNS）为 Service 注册 <code>&lt;service&gt;.&lt;namespace&gt;.svc.cluster.local</code>；同 namespace 直接用服务名（等效 02 章 Docker 网络的容器名互访，只是跨节点、全局生效）。</li>
+    <li>负载均衡语义：默认随机/轮询——<strong>没有熔断、没有慢启动、没有按权重</strong>，这些高级治理要么上 mesh，要么靠注册中心（取舍详见 <a href="../04-spring/06-SpringCloud.html">04-spring/06 §07：K8s Service vs Nacos</a>）。</li>
+  </ul>
+  <table>
+    <thead><tr><th>类型</th><th>暴露方式</th><th>典型用途</th></tr></thead>
+    <tbody>
+      <tr><td><code>ClusterIP</code>（默认）</td><td>集群内虚拟 IP + DNS</td><td>内部服务互调——<strong>绝大多数服务只要这个</strong></td></tr>
+      <tr><td><code>NodePort</code></td><td>在每个节点开一个 30000-32767 端口 → 转发到 Service</td><td>临时暴露/调试；生产直接裸用会端口管理失控</td></tr>
+      <tr><td><code>LoadBalancer</code></td><td>云厂商 LB（NLB/SLB）→ NodePort → Service</td><td>生产南北向入口（LB 的钱）；云上标准姿势</td></tr>
+      <tr><td><code>ExternalName</code></td><td>DNS CNAME 到外部域名</td><td>把外部依赖"伪装"成集群内服务名，好统一治理</td></tr>
+      <tr><td>Headless（clusterIP: None）</td><td>不分配 VIP，DNS 直接解析到各 Pod IP</td><td>StatefulSet 每个 Pod 的稳定标识（下节）；客户端自连</td></tr>
+    </tbody>
+  </table>
+  <h3>Ingress：HTTP 层的统一入口</h3>
+  <ul>
+    <li>Service 工作在四层（IP:Port）；<strong>Ingress 是七层规则</strong>：按域名/路径路由到不同 Service（nginx-ingress / traefik 等 Ingress Controller 实现，规则变化即热更新 nginx 配置）。相当于集群内置的"网关"，TLS 终止、路径重写都在这层。</li>
+    <li>生产拓扑：<code>外部 DNS → 云 LB → Ingress Controller（本身的 Deployment+Service）→ 按规则 → 各业务 Service → Pod</code>。后继标准是 <strong>Gateway API</strong>（角色与路由表达能力更强的 CRD，了解即可）。</li>
+    <li>与 09-api-design 网关的关系：Ingress/Gateway 管"进集群的门"，API 网关（Spring Cloud Gateway/Kong）管"业务 API 的门"（鉴权、限流、聚合）——中小团队常合并一层，大平台两层都要。</li>
+  </ul>
+</section>
+
+<section id="config">
+  <h2><span class="no">05</span>ConfigMap 与 Secret ⭐</h2>
+  <ul>
+    <li><strong>ConfigMap = 配置对象</strong>（非敏感）：properties 片段、JSON、单个键值。12-Factor Ⅲ"配置在环境中"的 K8s 落地。</li>
+    <li><strong>Secret = 敏感配置</strong>：结构同 ConfigMap，值 base64 编码——<strong>编码 ≠ 加密</strong>（etcd 未开加密时可被读出；开 etcd 加密 + RBAC 限读 +（更进一步）外部密钥管理 Vault/KMS 才算闭环）。</li>
+    <li><strong>两种注入姿势</strong>：
+      <ul>
+        <li><code>env</code> 注入：启动时展开为环境变量——简单，但<strong>变更不生效</strong>（env 是进程启动快照），且 key 多了难管理。</li>
+        <li><strong>volume 挂载</strong>：以文件挂到容器里（如 <code>/etc/app/application.yaml</code>）——<strong>变更会滚动更新到文件</strong>（约 1 分钟内的同步周期），Spring 配合 <code>spring.cloud.kubernetes</code>/ConfigMap 热刷新即可近似实现动态配置。</li>
+      </ul>
+    </li>
+    <li>发布纪律：<strong>配置也是部署物</strong>——ConfigMap 变更要么随发布走（改挂载文件名/版本化命名 configmap-v2 原子切换），要么用上面的热刷新，避免"改了配置但没人重启"的漂移。</li>
+  </ul>
+</section>
+
+<section id="workload">
+  <h2><span class="no">06</span>StatefulSet · DaemonSet · Job / CronJob</h2>
+  <table>
+    <thead><tr><th>对象</th><th>语义</th><th>什么时候用（后端视角）</th></tr></thead>
+    <tbody>
+      <tr><td><strong>StatefulSet</strong></td><td>稳定标识（pod-0/pod-1 有序命名 + Headless DNS）+ 稳定存储（每 Pod 专属 PVC）+ 有序启停</td><td>有状态中间件自建时（ES/Kafka/MySQL on K8s）；<strong>业务服务几乎永远不用</strong>——先想到"状态外置"（12-Factor Ⅵ）</td></tr>
+      <tr><td><strong>DaemonSet</strong></td><td>每个节点恰好一个 Pod</td><td>节点级 agent：日志采集（Filebeat/Fluent-bit）、监控（node-exporter）、CNI 组件——06 章日志方案的载体</td></tr>
+      <tr><td><strong>Job</strong></td><td>跑完即退的一次性任务，保证"至少成功一次"（可设次数/并行度）</td><td>批量计算、数据迁移脚本容器化</td></tr>
+      <tr><td><strong>CronJob</strong></td><td>按 cron 表达式定期生成 Job</td><td>对账、清理、报表——<strong>与 xxl-job/ElasticJob 的分工</strong>：CronJob 管"K8s 内单容器定时跑"，分布式调度（分片、失败重试策略、控制台）仍用调度中间件</td></tr>
+    </tbody>
+  </table>
+  <div class="box warn"><p><strong>高频陷阱</strong>："我要每个实例有自己固定的身份和数据"先别急着 StatefulSet——大多数场景是<strong>伪需求</strong>：状态外置到 DB/Redis 后 Deployment + 无状态才是正解。真需要稳定网络标识或本地有序存储（如 Kafka broker ID）才轮到 StatefulSet。面试说出这句判断比背字段高级。</p></div>
+</section>
+
+<section id="hpa">
+  <h2><span class="no">07</span>HPA 弹性伸缩 ⭐</h2>
+  <ul>
+    <li><strong>工作方式</strong>：HPA 控制器周期性对比"当前指标 / 目标值"算期望副本数，改 Deployment 的 replicas（又是调谐循环）。例：CPU 目标 60%，当前 90%（3 副本）→ 期望 = ceil(3 × 90/60) = 5。</li>
+    <li><strong>指标来源</strong>：CPU/内存（<strong>按 requests 的百分比</strong>，所以 requests 必须填！）+ 自定义指标（QPS、队列长度，走 Prometheus Adapter / KEDA）。</li>
+    <li><strong>扩容易、缩难</strong>：扩容相对即时（拉镜像起 Pod，几十秒）；缩容有<strong>稳定窗口</strong>（默认等 5 分钟）且缩掉的是"正在无流量"的 Pod；对突降流量收缩慢是设计选择——保护在途请求。配套：<code>scaleDown stabilizationWindowSeconds</code>、PodDisruptionBudget（缩容/驱逐时保底可用副本数）。</li>
+    <li>局限与搭档：<strong>缩容不能低于 minReplicas、反应有分钟级滞后</strong>——大促前直接预扩（手动改 replicas）+ HPA 兜底是务实做法；VPA（自动调 requests/limits）与 HPA 在同指标上互斥，知道即可。</li>
+  </ul>
+</section>
+
+<section id="yaml">
+  <h2><span class="no">08</span>一份"面试可默写级"的 Deployment YAML ⭐</h2>
+  <pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-svc
+  namespace: trade
+  labels: { app: order-svc }
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5                  # 保留 5 个旧 RS 供回滚
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }   # 只添不减，可用性优先
+  selector:
+    matchLabels: { app: order-svc }        # RS 靠它认领 Pod（模板不可变字段）
+  template:                                # ---- 以下即 Pod 模板（发版改这里）----
+    metadata:
+      labels: { app: order-svc }
+    spec:
+      affinity:
+        podAntiAffinity:                   # 副本尽量散开节点（高可用纪律）
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm: { labelSelector: { matchLabels: { app: order-svc } }, topologyKey: kubernetes.io/hostname }
+      containers:
+        - name: order
+          image: registry.cn-hangzhou.aliyuncs.com/xx/order-svc:1f3a9c2   # 固定 tag（commit SHA）
+          ports: [ { containerPort: 8080 } ]
+          resources:                       # 06 章主角：requests 调度 / limits 限流
+            requests: { cpu: "500m", memory: 1Gi }
+            limits:   { cpu: "1",    memory: 1536Mi }
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: prod
+          envFrom:
+            - configMapRef: { name: order-config }      # 配置注入（05 节）
+          readinessProbe:                  # 未就绪不接流量（06 章详讲）
+            httpGet: { path: /actuator/health/readiness, port: 8080 }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8080 }
+            periodSeconds: 10
+          lifecycle:
+            preStop:                       # 优雅停机窗口（06 章详讲）
+              exec: { command: ["sleep", "10"] }</code></pre>
+  <p>面试官常从这份 YAML 里挑字段追问：image tag 为什么不用 latest（01 章）；requests/limits 区别（06 章）；两个探针区别（06 章）；preStop 为什么 sleep（06 章时序图）；antiAffinity 干嘛的（04 章调度）。<strong>这八个字段就是 05/06 两章的目录索引</strong>，建议真的背下来。</p>
+</section>
+
+<section id="followup">
+  <h2><span class="no">09</span>高频追问与陷阱</h2>
+  <div class="box warn qa">
+    <p><strong>追问链 1：Service → 后端怎么选中 Pod → readiness 的作用</strong></p>
+    <ol>
+      <li>selector 匹配 label 的 Pod 集合（EndpointSlice）。</li>
+      <li>"选中"不等于"接流量"：<strong>只有 readiness 通过的 Pod 才进 endpoints</strong>；滚动发布时旧 Pod 摘流量、新 Pod 过门禁，全靠它（06 章时序）。</li>
+      <li>追问"readiness 一直失败会怎样？"→ Pod 不进 endpoints、收不到流量，但不会被重启（区别于 liveness 的重启）——这本身就是一次灰度摘流。</li>
+    </ol>
+  </div>
+  <div class="box warn qa">
+    <p><strong>追问链 2：K8s 有了 Service 还要 Nacos 吗（架构判断题）</strong></p>
+    <ol>
+      <li>K8s Service 管"实例层发现 + 四层 LB"；Nacos 们还有配置中心、权重/灰度元数据、健康治理面板、多集群/混合云语义——纯单集群 K8s 可精简掉注册中心，复杂治理场景仍并存。完整论证见 <a href="../04-spring/06-SpringCloud.html">04-spring/06 §07</a>（已写）。</li>
+    </ol>
+  </div>
+  <div class="box warn qa">
+    <p><strong>常见陷阱</strong></p>
+    <ol>
+      <li>把 Service 说成进程/中间件——它是 kube-proxy 规则 + DNS 记录。</li>
+      <li>Deployment 直接"包含 Pod"的说法不精确——中间隔着 ReplicaSet；说出 RS 才显得读过实现。</li>
+      <li>Headless Service 不知道——它是 StatefulSet 稳定标识的一半。</li>
+      <li>Secret 当成"加密存储"——base64 只是编码；加密要 etcd encryption/ Vault。</li>
+      <li>HPA 不配 requests → CPU 百分比算不出（除以 0），HPA 罢工。</li>
+    </ol>
+  </div>
+</section>
+
+<section id="checklist">
+  <h2><span class="no">10</span>面试自查清单</h2>
+  <ol>
+    <li>为什么最小单位是 Pod：共享 netns/IPC、pause 容器、sidecar 语义、独立伸缩边界。</li>
+    <li>Deployment/RS/Pod 三层关系 + 扩容与发版各自走哪条链。</li>
+    <li>maxSurge/maxUnavailable 的取舍语义。</li>
+    <li>Service 四类型 + Headless；ClusterIP 的工作原理（无进程，DNAT 规则）。</li>
+    <li>Ingress 的七层职责与生产入口拓扑；与 API 网关的分工。</li>
+    <li>ConfigMap/Secret 两种注入姿势的变更语义（env 快照 vs 卷热更）。</li>
+    <li>StatefulSet 的三个"稳定"；业务服务何时（不）需要它。</li>
+    <li>HPA 的计算公式、指标来源、"扩容易缩难"的原因。</li>
+    <li>能默写 §08 YAML 八个关键字段并解释每个字段存在的理由。</li>
+  </ol>
+  <div class="pager">
+    <a class="prev" href="04-K8s架构与组件.html">⬅ 上一章：04 K8s 架构与组件</a>
+    <a class="next" href="06-K8s生产实践.html">下一章：06 K8s 生产实践 →</a>
+  </div>
+</section>
+
+<div class="box note">
+  <p><strong>本章来源</strong>（2026-11-10 成文）：① <a href="https://kubernetes.io/zh-cn/docs/concepts/workloads/pods/">K8s 官方中文文档 · Pod</a>（pause/infra 容器、生命周期、init 容器）；② <a href="https://kubernetes.io/zh-cn/docs/concepts/workloads/controllers/deployment/">Deployment</a>（滚动策略、revisionHistoryLimit）；③ <a href="https://kubernetes.io/zh-cn/docs/concepts/services-networking/service/">Service</a> 与 <a href="https://kubernetes.io/zh-cn/docs/concepts/services-networking/ingress/">Ingress</a>（类型、EndpointSlice、Gateway API 演进）；④ <a href="https://kubernetes.io/zh-cn/docs/concepts/configuration/configmap/">ConfigMap/Secret</a>（注入方式与热更新语义）；⑤ <a href="https://kubernetes.io/zh-cn/docs/concepts/workloads/controllers/statefulset/">StatefulSet</a> / <a href="https://kubernetes.io/zh-cn/docs/concepts/workloads/controllers/cron-jobs/">CronJob</a>；⑥ <a href="https://kubernetes.io/zh-cn/docs/tasks/run-application/horizontal-pod-autoscale/">HPA 文档</a>（伸缩算法与稳定窗口）。蓝本：无（自建目录）。</p>
+</div>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · <a href="README.html">18 DevOps 与云原生</a> · 第 05 章 K8s 核心资源对象</footer>
+</div></main>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0px -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+// 内联轻量多语言语法高亮（Dockerfile/YAML/Bash/Java，零依赖，保持页面离线自包含）
+(function(){
+  const KW=new Set(('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public record return short static strictfp super switch synchronized this throw throws transient try var void volatile while yield true false null do done then fi esac function export set echo cd ls cp mv rm mkdir apt apk yum sudo').split(' '));
+  const RE=/(\/\*[\s\S]*?(?:\*\/|$))|(\/\/[^\n]*)|(#[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|(@[A-Za-z_]\w*)|(\b\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?[a-zA-Z%]*\b)|([A-Za-z_$][\w$-]*)/g;
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('pre code').forEach(el=>{
+    const src=el.textContent;
+    let out='',last=0,m;RE.lastIndex=0;
+    while((m=RE.exec(src))){
+      out+=esc(src.slice(last,m.index));
+      const t=m[0];
+      if(m[1]||m[2]||m[3])out+='<span class="tok-c">'+esc(t)+'</span>';
+      else if(m[4])out+='<span class="tok-s">'+esc(t)+'</span>';
+      else if(m[5])out+='<span class="tok-a">'+esc(t)+'</span>';
+      else if(m[6])out+='<span class="tok-n">'+esc(t)+'</span>';
+      else if(KW.has(m[7]))out+='<span class="tok-k">'+esc(m[7])+'</span>';
+      else if(/^[A-Z]/.test(m[7]))out+='<span class="tok-t">'+esc(m[7])+'</span>';
+      else out+=esc(t);
+      last=m.index+t.length;
+    }
+    el.innerHTML=out+esc(src.slice(last));
+  });
+})();
+
+// 代码块一键复制（零依赖，保持页面离线自包含）
+(function(){
+  const done=btn=>{btn.textContent='已复制 ✓';setTimeout(()=>btn.textContent='复制',1200);};
+  const fallback=(text,btn)=>{
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done(btn);}catch(e){}
+    ta.remove();
+  };
+  document.querySelectorAll('pre').forEach(pre=>{
+    if(pre.querySelector('.copy-btn'))return;
+    const btn=document.createElement('button');
+    btn.className='copy-btn';btn.type='button';btn.textContent='复制';
+    btn.addEventListener('click',()=>{
+      const code=pre.querySelector('code');
+      const text=(code||pre).innerText;
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(()=>done(btn),()=>fallback(text,btn));
+      else fallback(text,btn);
+    });
+    pre.appendChild(btn);
+  });
+})();
+</script>
+</body>
+</html>

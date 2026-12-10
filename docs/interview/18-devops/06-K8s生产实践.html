@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 06 章 · K8s 生产实践 — 18 DevOps 与云原生</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  h4{font-size:16px;margin:22px 0 8px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.7;margin:14px 0}
+  pre code{background:none;color:inherit;padding:0;font-size:inherit}
+  pre .cm{color:#94a3b8}
+  pre .tok-c{color:#94a3b8;font-style:italic}
+  pre .tok-k{color:#c084fc}
+  pre .tok-t{color:#7dd3fc}
+  pre .tok-s{color:#7ee787}
+  pre .tok-n{color:#fbbf24}
+  pre .tok-a{color:#fb923c}
+  pre{position:relative}
+  pre .copy-btn{position:absolute;top:8px;right:8px;opacity:.45;transition:opacity .2s;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#cbd5e1;font-size:12px;line-height:1;padding:5px 10px;border-radius:7px;cursor:pointer;user-select:none;font-family:inherit}
+  pre:hover .copy-btn{opacity:1}
+  pre .copy-btn:active{background:rgba(255,255,255,.16)}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .qa{border-left:4px solid var(--primary)}
+  .qa ol{margin:6px 0 0}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  .pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px}
+  .pager a{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;text-decoration:none;color:var(--ink);font-size:14px}
+  .pager a:hover{border-color:var(--primary);color:var(--primary)}
+  .pager .next{text-align:right}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="README.html">⬅ 18 DevOps 与云原生</a></div>
+  <a href="#qa">面试怎么考</a>
+  <a href="#probes">三种探针 ⭐⭐</a>
+  <a href="#resources">requests·limits 与 QoS ⭐⭐</a>
+  <a href="#oomthrottle">OOMKilled 与 CPU 节流 ⭐</a>
+  <a href="#shutdown">优雅停机全链路 ⭐⭐</a>
+  <a href="#jvm">JVM 容器感知</a>
+  <a href="#logging">日志采集</a>
+  <a href="#troubleshoot">排障套路与状态表 ⭐⭐</a>
+  <a href="#cases">三则事故复盘</a>
+  <a href="#followup">高频追问与陷阱</a>
+  <a href="#checklist">自查清单</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">章节导航</div>
+  <a href="05-K8s核心对象.html">⬅ 上一章：05 核心对象</a>
+  <a href="07-CICD流水线与部署策略.html">下一章：07 CI/CD →</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>第 06 章 · K8s 生产实践</h1>
+    <div class="sub">三种探针 · requests/limits 与 QoS · OOMKilled 与 CPU 节流 · 优雅停机全链路（preStop→SIGTERM→PID 1→宽限期）· JVM 容器感知 · 日志采集 · kubectl 排障套路 · 三则事故复盘 —— 本板块的 C 位，事故题与"你们怎么发布"的弹药库</div>
+    <div class="meta">
+      <span>⭐⭐ 必考：探针区别 · QoS · 滚动发布不断流</span>
+      <span>联动：<a href="../02-concurrency/06-线程池.html" style="color:#c7d2fe">02-concurrency/06 §12 优雅关闭</a>（JVM 侧上篇）</span>
+      <span>来源：K8s 官方文档 · Spring Boot 官方（章末来源框）</span>
+    </div>
+  </div>
+</header>
+
+<section id="qa">
+  <h2><span class="no">01</span>面试怎么考</h2>
+  <div class="box note qa">
+    <ol>
+      <li>liveness、readiness、startup 三种探针的区别？各自配错了会出什么事故？⭐⭐</li>
+      <li>requests 和 limits 的区别？QoS 三级怎么划分、分别影响什么？⭐⭐</li>
+      <li>Pod 被 OOMKilled（exit 137）怎么排查？CPU limit 设太低有什么隐性伤害？⭐⭐</li>
+      <li>滚动发布时怎么保证流量不断？preStop 里 sleep 是在解决什么问题？⭐⭐（大厂高频）</li>
+      <li>K8s 删 Pod 的完整时序说一遍——SIGTERM 发给谁、宽限期多久、超时怎么办？⭐⭐</li>
+      <li>容器限 2C4G，JVM 该怎么配堆？GC 线程数 JVM 会按几个 CPU 算？⭐</li>
+      <li>Pod 状态 CrashLoopBackOff / Pending / ImagePullBackOff，分别第一步查什么？⭐⭐</li>
+      <li>容器的日志怎么采集？为什么建议打 stdout？⭐</li>
+    </ol>
+  </div>
+  <p>这一章的每道题背后都是一次真实事故。答的时候<strong>带着时序和因果链</strong>：先说机制（谁在什么时候给谁发什么），再说事故形态（什么配置会坏什么事），最后说自己的实践口径。§07 优雅停机是全板块最值得背熟的一节——它同时打通了 02 章（exec 格式/PID 1）、02-concurrency（线程池 drain）与本章（endpoint 摘除时序）。</p>
+</section>
+
+<section id="probes">
+  <h2><span class="no">02</span>三种探针 ⭐⭐</h2>
+  <p>探针由 <strong>kubelet 执行</strong>（04 章），三种身份、三种后果：</p>
+  <table>
+    <thead><tr><th>探针</th><th>语义</th><th>失败后果</th><th>典型实现</th></tr></thead>
+    <tbody>
+      <tr><td><strong>liveness</strong> 存活</td><td>"这个实例<strong>还活着吗</strong>"——进程僵死/死锁/内存耗尽到无法工作时应该失败</td><td><strong>重启容器</strong>（一切归零，在途请求丢）</td><td>仅查进程自身的轻量端点（不查外部依赖！）</td></tr>
+      <tr><td><strong>readiness</strong> 就绪</td><td>"这个实例<strong>现在能接流量吗</strong>"——依赖未就绪/过载保护/预热中应该失败</td><td><strong>从 Service endpoints 摘除</strong>（不重启；恢复后自动回队）</td><td>查关键依赖连通 + 预热完成标志 + 线程池/连接池饱和度</td></tr>
+      <tr><td><strong>startup</strong> 启动</td><td>"应用<strong>启动完了吗</strong>"——慢启动应用（大 JVM）保护期</td><td>通过前<strong>暂停另两种探针</strong>，避免"启动 90s、liveness 60s 超时被杀"的死亡循环</td><td>同一个健康端点，只是给足 failureThreshold×periodSeconds</td></tr>
+    </tbody>
+  </table>
+  <pre><code># Java 服务的实践配置（Spring Boot Actuator 就绪分组）
+readinessProbe:
+  httpGet: { path: /actuator/health/readiness, port: 8080 }
+  periodSeconds: 5
+  failureThreshold: 3          # ~15s 未就绪摘流量：滚动发布的门禁 + 依赖故障自保护
+livenessProbe:
+  httpGet: { path: /actuator/health/liveness, port: 8080 }
+  periodSeconds: 10
+  failureThreshold: 6          # 60s 才判死，避免 GC 停顿/网络抖动误杀（误杀=重启风暴）
+startupProbe:
+  httpGet: { path: /actuator/health/liveness, port: 8080 }
+  periodSeconds: 5
+  failureThreshold: 60         # 给最多 5 分钟启动保护（大应用/镜像冷拉取）</code></pre>
+  <div class="box warn"><p><strong>头号反模式：liveness 里查数据库</strong>。DB 抖 60s → 所有实例 liveness 同时失败 → 全体重启 → 重启潮打崩 DB（重启风暴雪崩）。规则：<strong>liveness 只看自己</strong>（进程活着），<strong>外部依赖交给 readiness</strong>（坏了我先下线，等依赖恢复再回来——摘流而非重启）。这一条能讲出事故链，面试官立刻知道你踩过或见过真坑。</p></div>
+</section>
+
+<section id="resources">
+  <h2><span class="no">03</span>requests / limits 与 QoS ⭐⭐</h2>
+  <ul>
+    <li><strong>requests = 调度与预留依据</strong>（04 章 Scheduler 按它过滤打分；节点按它做超卖记账），同时是 HPA 百分比的分母（05 章）。</li>
+    <li><strong>limits = 运行期硬顶</strong>：CPU 超限被<strong>节流</strong>（不杀）；内存超限被 <strong>OOM Kill</strong>（03 章 cgroup 两类后果）。</li>
+    <li>单位：<code>500m</code> = 0.5 核；<code>1Gi</code> = 2^30。cpu 可超限（可压缩），memory 不可超（杀了才停）。</li>
+  </ul>
+  <h3>QoS 三级（由 requests/limits 的填写方式自动推导）</h3>
+  <table>
+    <thead><tr><th>等级</th><th>条件</th><th>待遇</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Guaranteed</strong></td><td>每个容器 requests == limits（CPU 与内存都设且相等）</td><td>最后被驱逐/限流；核心服务目标等级</td></tr>
+      <tr><td><strong>Burstable</strong></td><td>有设置但不相等（requests &lt; limits）</td><td>中间态；可用可超但先被开刀</td></tr>
+      <tr><td><strong>BestEffort</strong></td><td>什么都没设</td><td>节点压力时<strong>最先被驱逐</strong>——生产禁止裸奔</td></tr>
+    </tbody>
+  </table>
+  <p><strong>QoS 影响两个生死时刻</strong>：① 节点资源不足时 kubelet 按等级+超量程度<strong>驱逐</strong>（Evicted）Pod；② CPU 节流顺序。所以团队口径通常是：<strong>在线核心服务 Guaranteed（requests=limits），离线/工具类 Burstable，坚决消灭 BestEffort</strong>。</p>
+  <div class="box tip"><p><strong>requests 怎么定（7 年经验口径）</strong>：不是拍脑袋——用 08 章的指标看 P95 实际用量（如 CPU 稳态 0.4 核、内存 RSS 900MB），requests 给 P95~P99 留 20-30% 余量，limits 给突发空间（内存要覆盖"堆+堆外+容器开销"并留 JVM 安全边际）。太低→超卖挤兑/调度虚胖；太高→浪费额度、 Deployment 反而 Pending（节点账面放不下）。</p></div>
+</section>
+
+<section id="oomthrottle">
+  <h2><span class="no">04</span>OOMKilled 与 CPU 节流 ⭐</h2>
+  <h3>exit 137（OOMKilled）排查五步</h3>
+  <ol>
+    <li>确认：describe pod 看到 <code>Last State: Terminated, Reason: OOMKilled, Exit Code: 137</code>（=128+SIGKILL(9)，03 章 memory.max 触发）。</li>
+    <li>看用量：监控里容器 memory 用量是否顶到 limit 且呈爬升（泄漏）还是瞬时尖峰（大查询/大报文）。</li>
+    <li>分清是<strong>谁</strong>超了：容器 cgroup 统计含<strong>堆外</strong>——JVM 要核对 -Xmx/MaxRAMPercentage + Metaspace + 线程栈 + DirectBuffer 总账是否本来就超过 limit（配置错，非泄漏）。</li>
+    <li>是泄漏 → jmap/tailer 拿堆快照走 <a href="../03-jvm/README.html">03-jvm/06·07 泄漏排查</a>；是配置 → 调大 limit 或调小堆占比。</li>
+    <li>善后：重启了就真重启（K8s 不保留现场），把 heap dump on OOM 参数（-XX:+HeapDumpOnOutOfMemoryError 配合挂载可写卷）预先配好才是正解。</li>
+  </ol>
+  <h3>CPU 节流：更隐蔽的性能杀手</h3>
+  <ul>
+    <li>现象：CPU 使用率不高、RT 却长尾抖动；容器 <code>cpu.stat</code> 的 <code>nr_throttled</code> 在涨（03 章）。</li>
+    <li>机制：cgroup 配额按周期结算（如 100ms 里最多用 100ms×limit 核数）——突发线程（GC 并行、并行流、Tomcat 线程池尖峰）在一个周期内把配额烧完，<strong>剩下时间全体挂起等下个周期</strong>，表现为周期性卡顿。</li>
+    <li>口径：GC 停顿敏感的服务 limit 别抠太紧（GC 多线程瞬间烧 CPU 的特点与配额模型天生冲突）；观测指标要看 throttling 而不是只看"CPU 使用率 60%"。</li>
+  </ul>
+</section>
+
+<section id="shutdown">
+  <h2><span class="no">05</span>优雅停机全链路 ⭐⭐（本板块最重要的时序）</h2>
+  <p>场景：滚动发布/HPA 缩容/驱逐，都归结为"删一个 Pod"。完整时序（各步并发关系是关键）：</p>
+  <pre><code>kubectl delete pod（或滚动更新替旧 Pod）
+ │
+ ├─① API Server 标记 Pod deletionTimestamp → 宽限期开始计时（terminationGracePeriodSeconds，默认 30s）
+ │
+ ├─② kube-proxy/EndpointSlice 控制器：把该 Pod IP 从 Service 的 endpoints 摘掉  ┐ ①②③是并发的！
+ │    （各节点 iptables/IPVS 规则异步刷新，客户端 DNS/连接池的旧路由也还在消化）│  摘流完成 ≠ 立刻没流量
+ │                                                                        │
+ └─③ kubelet 执行 preStop（如 sleep 10）                                  │
+        └─ 完成后向容器 PID 1 发 SIGTERM                                  │
+              └─④ 应用开始优雅退出（Java：shutdown hook 链启动）          ┘
+                    ├─ Spring Boot 3.3+：server.shutdown=graceful → 不接新请求，
+                    │   等在途请求完成（timeout 可配）
+                    ├─ 先摘注册（readiness 置 false 也可主动做）
+                    ├─ 线程池 shutdown + awaitTermination（→ 02-concurrency/06 §12 的
+                    │   JVM 侧全流程：关闭钩子/两级等待/任务响应中断）
+                    └─ 收尾：flush 日志、关连接池、提交偏移量
+ ├─⑤ 宽限期到，应用还没退 → SIGKILL（exit 137，强杀，在途请求全丢）
+ └─⑥ Pod 对象删除，可写层随之丢弃（02/03 章 overlay upperdir）</code></pre>
+  <h3>三个经典缺口（面试叙事题）</h3>
+  <ul>
+    <li><strong>缺口 A：SIGTERM 收不到</strong>——CMD 是 shell 格式（02 章）：sh 是 PID 1 且不转发信号 → 应用傻等到 SIGKILL。<strong>修法：exec 格式 ENTRYPOINT</strong>。</li>
+    <li><strong>缺口 B：摘流有延迟</strong>——②的 endpoints 刷新与各客户端缓存异步，SIGTERM 已到但旧流量仍打进来的窗口真实存在。<strong>修法：preStop sleep 5~10s</strong>，把"开始退出"推迟到摘流大概率完成之后——sleep 的不是仪式，是等 ② 收敛。</li>
+    <li><strong>缺口 C：应用退出太快/太慢</strong>——太快：长任务被截断（要么让任务可重入+落库续跑，要么调小宽限期）；太慢：宽限期 30s 不够（在途批处理/大 flush），调大 terminationGracePeriodSeconds 而不是硬扛 SIGKILL。</li>
+  </ul>
+  <div class="box tip"><p><strong>与 02-concurrency 的接线</strong>：K8s 只负责"在宽限期内给机会退"，<strong>能不能优雅取决于 JVM 侧接不接得住</strong>——shutdown 钩子里线程池 drain、awaitTermination 分级等待、中断响应，全在 <a href="../02-concurrency/06-线程池.html">02-concurrency/06 §12 优雅关闭</a>（含 Spring 容器代调 shutdownNow 的坑与 @PreDestroy 顺序）。两章合起来才是完整答案，面试时主动说"这条链我分 K8s 侧和 JVM 侧讲"非常加分。</p></div>
+  <div class="box warn"><p><strong>docker stop 与此同构</strong>：先 SIGTERM 后按 -t 宽限期 SIGKILL——单机与集群是同一套协议，差别只在摘流（②）与 preStop（③）是 K8s 给的扩展位。</p></div>
+</section>
+
+<section id="jvm">
+  <h2><span class="no">06</span>JVM 容器感知（Java 侧参数实践）</h2>
+  <ul>
+    <li><strong>历史坑</strong>（03 章讲过机制）：老 JDK 读宿主内存/CPU → 容器限 2G 默认堆按 64G 算 → 启动即 OOMKilled。JDK 8u191+/10+ 默认 <code>-XX:+UseContainerSupport</code>。</li>
+    <li><strong>内存口径（推荐姿势）</strong>：<code>-XX:MaxRAMPercentage=70</code>（堆=容器上限的 70%，留 30% 给堆外：Metaspace、~1MB×线程数的线程栈、DirectBuffer、GC 与 JIT 开销）。比写死 -Xmx 更抗 limit 调整。<strong>内存两边都不该贴满</strong>：堆外合计 &gt; 剩余 30% 仍会 137。</li>
+    <li><strong>CPU 口径</strong>：JVM 按 cgroup 配额换算 availableProcessors（limit=2 → 2），进而影响 GC 并行线程数（ForkJoinPool.commonPool，<a href="../02-concurrency/10-虚拟线程.html">02/10 commonPool 章</a>）、JIT 编译线程。两坑：<strong>limit 给 1 核</strong> → GC 退化近乎串行、停顿暴涨；<strong>requests/limits 悬殊</strong> → 平时按 limit 的并行度建池，被节流时线程全堵——GC 敏感服务建议 CPU 也 Guaranteed。</li>
+    <li>排查工具在容器里缺位时的预案：JDK 镜像/jattach/K8s <code>kubectl debug</code> 临时容器（§08）。</li>
+  </ul>
+</section>
+
+<section id="logging">
+  <h2><span class="no">07</span>日志采集：stdout 是正解</h2>
+  <ul>
+    <li><strong>推荐架构</strong>：应用只打 <strong>stdout/stderr</strong>（12-Factor Ⅺ）→ 容器引擎落到节点 <code>/var/log/containers/*.log</code>（按大小轮转）→ <strong>DaemonSet 采集器</strong>（Filebeat/Fluent-bit，05 章 DaemonSet 的典型应用）→ Kafka/ES/Loki（方案对比在 <a href="08-可观测性.html">08 章</a>）。</li>
+    <li><strong>为什么不爱"容器内写文件"</strong>：Pod 漂移/重建文件就没了（要挂卷）、应用自己管轮转与磁盘（违反"进程不管日志路由"）、采集器要进容器才够得着。</li>
+    <li><strong>格式纪律</strong>：一行一条 JSON（时间、级别、trace_id、业务字段）——采集与检索都依赖结构化；多行异常（stack trace）用采集器的 multiline 规则拼回一条。</li>
+    <li>保留策略与成本：热存 7~30 天 + 关键链路更长；别把日志当审计库（那是 DB 的事）。</li>
+  </ul>
+  <div class="box note"><p>Sidecar 采集（每 Pod 跟一个日志容器）用于特殊场景：文件必须落盘（第三方组件写文件）、需要按 Pod 定制解析。资源开销是 DaemonSet 方案的 N 倍，默认不用。</p></div>
+</section>
+
+<section id="troubleshoot">
+  <h2><span class="no">08</span>排障套路与 Pod 异常状态表 ⭐⭐</h2>
+  <h3>五条命令的肌肉记忆</h3>
+  <pre><code>kubectl get pods -o wide                 # 状态总览：PHASE / 重启数 / 节点
+kubectl describe pod order-7d9f6-xx     # 事件时间线（Events）+ 探针/资源/镜像源全貌
+kubectl logs order-7d9f6-xx --previous  # 上一次被杀实例的日志（CrashLoop 必用）
+kubectl get events --sort-by=.lastTimestamp
+kubectl top pod                          # 实时用量（对账 requests/limits）
+kubectl exec -it order-7d9f6-xx -- sh    # 进容器；没 shell 用 kubectl debug（临时容器）</code></pre>
+  <h3>异常状态速查表（背下来）</h3>
+  <table>
+    <thead><tr><th>状态</th><th>含义</th><th>第一步查什么</th></tr></thead>
+    <tbody>
+      <tr><td><code>Pending</code></td><td>没跑起来——调度失败或等镜像</td><td>describe 看 Events：资源不足（requests 太大/节点满）/污点不容忍/PVC 没绑上</td></tr>
+      <tr><td><code>ContainerCreating</code> 卡住</td><td>镜像拉取/挂载问题</td><td>Events：ImagePullBackOff（tag 错/仓库认证/网络）、卷挂载失败</td></tr>
+      <tr><td><code>CrashLoopBackOff</code></td><td>容器反复启动即退（kubelet 指数退避重启中）</td><td><code>logs --previous</code> 看崩溃原因：配置错连不上依赖、启动异常、OOMKilled（Reason 列）</td></tr>
+      <tr><td><code>OOMKilled</code>（137）</td><td>内存超 limit 被杀</td><td>§04 五步法</td></tr>
+      <tr><td><code>Evicted</code></td><td>节点资源压力被驱逐</td><td>节点 describe（disk/memory pressure）+ 是不是 BestEffort 没设 resources</td></tr>
+      <tr><td>Running 但接不到流量</td><td>readiness 失败/不在 endpoints</td><td>describe 探针失败计数 + <code>kubectl get endpointslices</code> 有没有这个 Pod IP</td></tr>
+    </tbody>
+  </table>
+  <div class="box tip"><p><strong>进容器没 shell</strong>（distroless/JRE 镜像）的姿势：<code>kubectl debug -it pod/xx --image=busybox --target=order</code>（临时容器进 Pod netns，看文件/抓 tcpdump）；要拿 JVM 工具就用装了 JDK 的调试镜像起临时容器跑 jattach。这套说辞在"你们容器怎么排查"追问下很出彩。</p></div>
+</section>
+
+<section id="cases">
+  <h2><span class="no">09</span>三则事故复盘（叙事弹药）</h2>
+  <div class="box warn">
+    <p><strong>案例一：liveness 查 DB → 重启风暴</strong>。某服务 liveness 里 ping 数据库，DB 主从切换抖 30s，30 个实例全部判死重启，重启潮+缓存冷启动反压把 DB 彻底打跪。<strong>教训</strong>：liveness 只查进程自身；依赖故障用 readiness 摘流等待恢复；探针超时/阈值留足 GC 停顿余量。</p>
+  </div>
+  <div class="box warn">
+    <p><strong>案例二：滚动发布偶发 502</strong>。发布必有零星 502，持续约 1~2 秒。链路回放：旧 Pod 收 SIGTERM 立即停端口 → 但网关连接池与部分节点 endpoints 还指向它（§05 缺口 B）。<strong>修复组合拳</strong>：readiness 摘流 + preStop sleep 10 + Spring graceful shutdown + maxUnavailable=0。从此发布零报错——这道题就是"你怎么保证发布不断流"的满分模板。</p>
+  </div>
+  <div class="box warn">
+    <p><strong>案例三：CPU limit 太低 → RT 周期性长尾</strong>。服务 CPU"使用率"才 40%，但 P99 每隔几秒抖一下。容器 <code>cpu.stat</code> 发现 <code>nr_throttled</code> 持续增长：limit=1 核，G1 混发回收的并行线程瞬间烧穿 100ms 配额 → 全线程冻结到下个周期。<strong>修复</strong>：limit 提到 2 核 + requests=limits（Guaranteed）+ 观测面板加 throttling 指标（08 章）。</p>
+  </div>
+</section>
+
+<section id="followup">
+  <h2><span class="no">10</span>高频追问与陷阱</h2>
+  <div class="box warn qa">
+    <p><strong>追问链 1：节点整机关停/驱逐时业务怎么办</strong></p>
+    <ol>
+      <li>正常排空：<code>kubectl drain</code> = 逐个走 §05 优雅停机 + PodDisruptionBudget 保证并发驱逐不超过预算（低于 minAvailable 的驱逐被拒）。</li>
+      <li>非正常失联：心跳超时（分钟级）→ Node 控制器标记 → 控制器别处重建（04 章）。窗口期靠多副本+反亲和扛。</li>
+      <li>运维纪律：实例数 ≥3 且反亲和；核心链路配 PDB；大促前把 HPA minReplicas 抬高。</li>
+    </ol>
+  </div>
+  <div class="box warn qa">
+    <p><strong>追问链 2：requests=limits 万能吗</strong></p>
+    <ol>
+      <li>内存必须设且建议相等（Guaranteed + 防 OOM 目标明确）；CPU 是否相等看场景：在线延迟敏感 → 相等（防节流）；离线批处理 → requests 低 limits 高（Burstable，蹭节点空闲）。</li>
+      <li>全部 Guaranteed 会显著降低集群装箱率（没法超卖）——平台侧要权衡，团队内按服务分级。</li>
+    </ol>
+  </div>
+  <div class="box warn qa">
+    <p><strong>常见陷阱</strong></p>
+    <ol>
+      <li>把 readiness 说成"会重启"——只有 liveness 重启；readiness 是摘流。</li>
+      <li>以为 preStop sleep 是"玄学等待"——它是在补 endpoint 异步摘除的窗口。</li>
+      <li>terminationGracePeriodSeconds 默认 30s 不知道——长任务服务原厂默认上线，首次发版就被 SIGKILL。</li>
+      <li>"容器重启 Pod 就换 IP"——容器原地重启（restartPolicy）IP 不变；<strong>Pod 重建</strong>才换 IP。影响的是"注册什么"的讨论。</li>
+      <li>-Xmx 写死后又调大 memory limit，堆没跟着涨（或反之 137）——用 MaxRAMPercentage 联动。</li>
+    </ol>
+  </div>
+</section>
+
+<section id="checklist">
+  <h2><span class="no">11</span>面试自查清单</h2>
+  <ol>
+    <li>三探针语义 + 各自失败的后果 + "liveness 查 DB"的事故链能完整讲出。</li>
+    <li>requests 与 limits 的三重身份（调度/限流/HPA 分母）；QoS 三级条件与两个生死时刻。</li>
+    <li>OOMKilled 五步排查法；CPU 节流的机制与观测（nr_throttled）。</li>
+    <li>能画出 §05 删除 Pod 六步时序，说清 ①②③ 为什么并发、preStop sleep 补的是哪个窗口。</li>
+    <li>K8s 侧 + JVM 侧（02-concurrency/06 §12）两段拼接成完整优雅停机答案。</li>
+    <li>MaxRAMPercentage 口径 + 堆外预算；CPU limit 与 GC 的关系。</li>
+    <li>日志为什么走 stdout + DaemonSet 采集链路。</li>
+    <li>六种异常状态的第一排查动作；容器没 shell 的两个替代姿势。</li>
+    <li>三则事故复盘至少能完整复述两则（现象→根因→修复）。</li>
+  </ol>
+  <div class="pager">
+    <a class="prev" href="05-K8s核心对象.html">⬅ 上一章：05 K8s 核心资源对象</a>
+    <a class="next" href="07-CICD流水线与部署策略.html">下一章：07 CI/CD 流水线与部署策略 →</a>
+  </div>
+</section>
+
+<div class="box note">
+  <p><strong>本章来源</strong>（2026-11-10 成文）：① <a href="https://kubernetes.io/zh-cn/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/">K8s 官方 · 配置存活/就绪/启动探针</a>；② <a href="https://kubernetes.io/zh-cn/docs/concepts/configuration/manage-resources-containers/">管理容器资源</a> 与 <a href="https://kubernetes.io/zh-cn/docs/concepts/workloads/pods/pod-qos/">Pod 服务质量</a>（QoS 推导与驱逐顺序）；③ <a href="https://kubernetes.io/zh-cn/docs/concepts/workloads/pods/pod-lifecycle/">Pod 生命周期</a>（deletionTimestamp、terminationGracePeriodSeconds、preStop 与 SIGTERM 时序）；④ <a href="https://kubernetes.io/zh-cn/docs/concepts/scheduling-eviction/">调度与驱逐</a>（drain/PDB）；⑤ <a href="https://kubernetes.io/zh-cn/docs/reference/kubectl/quick-reference/">kubectl 速查</a>；⑥ <a href="https://docs.spring.io/spring-boot/reference/web/graceful-shutdown.html">Spring Boot 官方 · Graceful Shutdown</a> 与容器感知（-XX:MaxRAMPercentage）；⑦ cgroup 节流指标（cpu.stat，03 章）。蓝本：无（自建目录）。</p>
+</div>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · <a href="README.html">18 DevOps 与云原生</a> · 第 06 章 K8s 生产实践</footer>
+</div></main>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0px -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+// 内联轻量多语言语法高亮（Dockerfile/YAML/Bash/Java，零依赖，保持页面离线自包含）
+(function(){
+  const KW=new Set(('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public record return short static strictfp super switch synchronized this throw throws transient try var void volatile while yield true false null do done then fi esac function export set echo cd ls cp mv rm mkdir apt apk yum sudo').split(' '));
+  const RE=/(\/\*[\s\S]*?(?:\*\/|$))|(\/\/[^\n]*)|(#[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|(@[A-Za-z_]\w*)|(\b\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?[a-zA-Z%]*\b)|([A-Za-z_$][\w$-]*)/g;
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('pre code').forEach(el=>{
+    const src=el.textContent;
+    let out='',last=0,m;RE.lastIndex=0;
+    while((m=RE.exec(src))){
+      out+=esc(src.slice(last,m.index));
+      const t=m[0];
+      if(m[1]||m[2]||m[3])out+='<span class="tok-c">'+esc(t)+'</span>';
+      else if(m[4])out+='<span class="tok-s">'+esc(t)+'</span>';
+      else if(m[5])out+='<span class="tok-a">'+esc(t)+'</span>';
+      else if(m[6])out+='<span class="tok-n">'+esc(t)+'</span>';
+      else if(KW.has(m[7]))out+='<span class="tok-k">'+esc(m[7])+'</span>';
+      else if(/^[A-Z]/.test(m[7]))out+='<span class="tok-t">'+esc(m[7])+'</span>';
+      else out+=esc(t);
+      last=m.index+t.length;
+    }
+    el.innerHTML=out+esc(src.slice(last));
+  });
+})();
+
+// 代码块一键复制（零依赖，保持页面离线自包含）
+(function(){
+  const done=btn=>{btn.textContent='已复制 ✓';setTimeout(()=>btn.textContent='复制',1200);};
+  const fallback=(text,btn)=>{
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done(btn);}catch(e){}
+    ta.remove();
+  };
+  document.querySelectorAll('pre').forEach(pre=>{
+    if(pre.querySelector('.copy-btn'))return;
+    const btn=document.createElement('button');
+    btn.className='copy-btn';btn.type='button';btn.textContent='复制';
+    btn.addEventListener('click',()=>{
+      const code=pre.querySelector('code');
+      const text=(code||pre).innerText;
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(()=>done(btn),()=>fallback(text,btn));
+      else fallback(text,btn);
+    });
+    pre.appendChild(btn);
+  });
+})();
+</script>
+</body>
+</html>

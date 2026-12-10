@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>05 · 数据结构与算法（DSA）— Java 后端面试知识地图</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .chapters{list-style:none;padding:0;margin:16px 0}
+  .chapters li{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;margin:8px 0}
+  .chapters .ch-no{display:inline-block;min-width:46px;font-weight:700;color:var(--primary)}
+  .chapters .ch-title{font-weight:600}
+  .chapters .ch-desc{color:var(--muted);font-size:14px;margin-top:2px}
+  .tag{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+  .tag.plan{background:var(--amber-soft);color:var(--amber)}
+  .tag.exist{background:var(--green-soft);color:var(--green)}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="../README.html">⬅ Java 面试知识地图</a></div>
+  <a href="#method">学习方法</a>
+  <a href="#toc">章节目录</a>
+  <a href="#plan">刷题计划建议</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">相邻板块</div>
+  <a href="../04-spring/README.html">← 04 Spring 生态</a>
+  <a href="../06-sql/README.html">06 数据库与 SQL →</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>05 · 数据结构与算法（DSA）</h1>
+    <div class="sub">50+ 刷题模式 · 按模式组织 · 一面敲门砖</div>
+    <div class="meta">
+      <span>蓝本：AlgoMaster DSA · 50+ 模式 771 讲</span>
+      <span class="tag exist">已有笔记：Java/数据结构与算法.md ✅ 为底</span>
+      <span class="tag plan">📐 目录已建 · 内容待写</span>
+    </div>
+  </div>
+</header>
+
+<section id="method">
+  <h2><span class="no">01</span>学习方法</h2>
+  <ul>
+    <li>按<strong>模式</strong>刷题，每章：模式识别信号 → 模板代码（Java）→ LeetCode 对应题单 → 变形题</li>
+    <li>⭐ = 面试出现率最高，优先掌握</li>
+  </ul>
+</section>
+
+<section id="toc">
+  <h2><span class="no">02</span>章节目录</h2>
+  <ul class="chapters">
+    <li><span class="ch-no">01</span><a class="ch-title" href="01-复杂度与策略.html">复杂度与面试策略</a><div class="ch-desc">Big O ⭐ / 均摊分析 / 面试沟通四步（澄清→思路→复杂度→编码）</div></li>
+    <li><span class="ch-no">02</span><a class="ch-title" href="02-数学.html">数学与数字</a><div class="ch-desc">数论 / GCD / 素数筛 / 位运算 ⭐（XOR 技巧）/ 快速幂</div></li>
+    <li><span class="ch-no">03</span><a class="ch-title" href="03-排序.html">排序</a><div class="ch-desc">十大排序对比 ⭐ / 手写快排与归并 ⭐ / 桶排与计数 / 外部排序</div></li>
+    <li><span class="ch-no">04</span><a class="ch-title" href="04-数组字符串哈希.html">数组 / 字符串 / 哈希</a> ⭐<div class="ch-desc">遍历技巧 / 频率统计 / 异位词 / 滑动窗口信号题</div></li>
+    <li><span class="ch-no">05</span><a class="ch-title" href="05-双指针与滑窗.html">双指针与滑动窗口</a> ⭐⭐<div class="ch-desc">对撞 / 快慢 / 不定长窗口模板 ⭐ / 最小覆盖子串</div></li>
+    <li><span class="ch-no">06</span><a class="ch-title" href="06-前缀和.html">前缀和与 Kadane</a> ⭐<div class="ch-desc">一维/二维前缀和 / 前缀和+哈希 ⭐ / 最大子数组</div></li>
+    <li><span class="ch-no">07</span><a class="ch-title" href="07-二分.html">二分查找</a> ⭐⭐<div class="ch-desc">标准模板 / 左右边界 / 旋转数组 / 答案空间二分 ⭐ / 矩阵二分</div></li>
+    <li><span class="ch-no">08</span><a class="ch-title" href="08-链表.html">链表</a> ⭐<div class="ch-desc">反转（迭代+递归）⭐ / 快慢指针找环与中点 ⭐ / 合并 / K 组翻转</div></li>
+    <li><span class="ch-no">09</span><a class="ch-title" href="09-栈与队列.html">栈与队列</a><div class="ch-desc">括号匹配 / 单调栈 ⭐⭐（每日温度、柱状图）/ 单调队列（滑动窗口最大值）</div></li>
+    <li><span class="ch-no">10</span><a class="ch-title" href="10-递归与回溯.html">递归与回溯</a> ⭐<div class="ch-desc">子集与排列模板 ⭐ / 组合总和 / N 皇后 / 数独 / 剪枝</div></li>
+    <li><span class="ch-no">11</span><a class="ch-title" href="11-二叉树.html">二叉树</a> ⭐⭐<div class="ch-desc">层序 / 前中后序（递归+迭代）/ 路径问题 / LCA ⭐ / 构造 ⭐ / 序列化</div></li>
+    <li><span class="ch-no">12</span><a class="ch-title" href="12-BST与堆.html">BST / 堆 / Top-K</a> ⭐<div class="ch-desc">BST 性质题 / 验证 BST / 堆的手写实现 ⭐ / Top-K 三种解法 ⭐ / 双堆求中位数</div></li>
+    <li><span class="ch-no">13</span><a class="ch-title" href="13-Trie与并查集.html">字典树与并查集</a><div class="ch-desc">Trie 实现与应用 ⭐ / 并查集 ⭐（路径压缩、按秩合并）</div></li>
+    <li><span class="ch-no">14</span><a class="ch-title" href="14-贪心与区间.html">贪心与区间</a><div class="ch-desc">区间调度 / 跳跃游戏 / 会议安排 / 合并区间 ⭐</div></li>
+    <li><span class="ch-no">15</span><a class="ch-title" href="15-图论.html">图论</a> ⭐<div class="ch-desc">DFS/BFS 遍历 / 多源 BFS / 环检测 / 拓扑排序 ⭐ / 最短路（Dijkstra）/ 网格类问题</div></li>
+    <li><span class="ch-no">16</span><a class="ch-title" href="16-动态规划.html">动态规划</a> ⭐⭐<div class="ch-desc">一维 DP / 0-1 背包与完全背包 ⭐ / LIS ⭐ / 编辑距离 / 网格 DP / 打家劫舍（状态机）⭐ / 股票系列</div></li>
+    <li><span class="ch-no">17</span><a class="ch-title" href="17-设计题.html">数据结构设计题</a><div class="ch-desc">LRU ⭐ / LFU / 设计 Twitter / O(1) 插入删除随机 / 滑窗中位数（对应 LLD 手感）</div></li>
+    <li><span class="ch-no">18</span><a class="ch-title" href="18-高级专题.html">高级专题</a><div class="ch-desc">KMP / Rabin-Karp / 线段树与树状数组 / 扫描线（选学，大厂高频）</div></li>
+  </ul>
+  <div class="box warn">
+    <p><strong>去重约定</strong>：LRU/LFU 的<strong>算法实现归本章 17</strong>；<a href="../07-LLD/README.html">07-LLD 题单</a>里的 LRU 改为链接到此（LLD 面试里它是「算法题混进设计题」）。</p>
+  </div>
+</section>
+
+<section id="plan">
+  <h2><span class="no">03</span>刷题计划建议</h2>
+  <ol>
+    <li><strong>第一轮（基础）</strong>：05/07/08/11 章模式，各 5 题</li>
+    <li><strong>第二轮（核心）</strong>：09/10/12/13/15/16 章，各 5~8 题</li>
+    <li><strong>第三轮（冲刺）</strong>：17 章设计题 + 每日一题保持手感</li>
+  </ol>
+</section>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · 05 数据结构与算法</footer>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0px -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+</script>
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 02 章 · AOP 原理 — Spring 与框架生态</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  h4{font-size:16px;margin:22px 0 8px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.7;margin:14px 0}
+  pre code{background:none;color:inherit;padding:0;font-size:inherit}
+  pre .cm{color:#94a3b8}
+  pre .tok-c{color:#94a3b8;font-style:italic}
+  pre .tok-k{color:#c084fc}
+  pre .tok-t{color:#7dd3fc}
+  pre .tok-s{color:#7ee787}
+  pre .tok-n{color:#fbbf24}
+  pre .tok-a{color:#fb923c}
+  pre{position:relative}
+  pre .copy-btn{position:absolute;top:8px;right:8px;opacity:.45;transition:opacity .2s;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#cbd5e1;font-size:12px;line-height:1;padding:5px 10px;border-radius:7px;cursor:pointer;user-select:none;font-family:inherit}
+  pre:hover .copy-btn{opacity:1}
+  pre .copy-btn:active{background:rgba(255,255,255,.16)}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .qa{border-left:4px solid var(--primary)}
+  .qa ol{margin:6px 0 0}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  .pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px}
+  .pager a{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;text-decoration:none;color:var(--ink);font-size:14px}
+  .pager a:hover{border-color:var(--primary);color:var(--primary)}
+  .pager .next{text-align:right}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="README.html">⬅ 04 Spring 与框架生态</a></div>
+  <a href="#qa">面试怎么考</a>
+  <a href="#concept">思想与术语 ⭐</a>
+  <a href="#proxy">JDK vs CGLIB ⭐</a>
+  <a href="#advice">五种通知与执行顺序</a>
+  <a href="#fail">失效场景 ⭐⭐</a>
+  <a href="#scene">实战场景（笔记八场景）</a>
+  <a href="#followup">高频追问与陷阱</a>
+  <a href="#checklist">自查清单</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">章节导航</div>
+  <a href="01-IoC与Bean.html">⬅ 上一章：01 IoC 容器与 Bean</a>
+  <a href="03-事务.html">下一章：03 Spring 事务 →</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>第 02 章 · AOP 原理</h1>
+    <div class="sub">动态代理选型 · 切面术语 · 五种通知 · 失效场景大全 —— 事务、缓存、日志这些"自动化魔法"的共同底座</div>
+    <div class="meta">
+      <span>⭐⭐ 必考：JDK vs CGLIB · AOP 失效场景（与事务失效连环考）</span>
+      <span>蓝本：AlgoMaster + 面试通行考点</span>
+      <span class="tag exist">四源生成：JavaGuide + pdai + 官网 ✅</span>
+      <span class="tag exist">已合并：Java/Spring.md AOP 节（39-68 行）✅</span>
+    </div>
+  </div>
+</header>
+
+<section id="qa">
+  <h2><span class="no">01</span>面试怎么考</h2>
+  <div class="box note qa">
+    <ol>
+      <li>AOP 是什么？解决什么问题？⭐</li>
+      <li>AOP 的实现原理？JDK 动态代理和 CGLIB 的区别？⭐⭐</li>
+      <li>Spring 怎么在两者之间选？Spring Boot 里默认用哪个？⭐（官网口径）</li>
+      <li>讲一下切面术语：切面、连接点、切入点、通知。</li>
+      <li>五种通知（Advice）？正常的执行顺序？⭐</li>
+      <li>@Transactional 的 AOP 失效场景？（自调用、private…）⭐⭐</li>
+      <li>为什么自调用会导致 AOP 失效？怎么解决？⭐</li>
+      <li>AOP 代理对象是什么时候创建的？（接上一章 Bean 生命周期）</li>
+      <li>Spring AOP 和 AspectJ 有什么区别？</li>
+      <li>你在项目里用 AOP 做过什么？（日志/脱敏/审计，讲自己的案例）</li>
+    </ol>
+  </div>
+  <p>这一章是<strong>"魔法揭秘"章</strong>：@Transactional、@Cacheable、@Async 全是 AOP 代理在干活，所以 <strong>AOP 失效场景题本质都是同一道题</strong>——"什么时候代码没走代理"。把这层想通，第 03 章事务失效可以直接白嫖。</p>
+</section>
+
+<section id="concept">
+  <h2><span class="no">02</span>思想与术语 ⭐（笔记口径并入）</h2>
+  <ul>
+    <li><strong>核心思想（笔记原文）</strong>：把分布在业务代码中重复的<strong>非业务代码</strong>（横切关注点）抽出来集中管理——避免冲突、方便维护、提升效率。</li>
+    <li><strong>实现原理（笔记原文）</strong>：Spring 初始化 Bean 时发现这个类需要被代理，<strong>不会直接把原始类注册进容器，而是注册它的代理对象</strong>——代理在调用目标方法前后插入切面逻辑。<strong>开销都在启动时</strong>，运行时只是多一层方法转发。</li>
+  </ul>
+  <table>
+    <tr><th>术语</th><th>笔记原文口径</th><th>白话</th></tr>
+    <tr><td>Aspect 切面</td><td>封装横切关注点的模块，一个 <code>@Aspect</code> 注解的类</td><td>"要插入的那坨逻辑"的载体</td></tr>
+    <tr><td>Joinpoint 连接点</td><td>Spring AOP 中总是代表<strong>一个方法的执行</strong></td><td>所有可能被插的方法</td></tr>
+    <tr><td>Pointcut 切入点</td><td>匹配表达式（笔记：PointCut）</td><td>真正被选中的那些方法（execution(* com.xx.service.*.*(..))）</td></tr>
+    <tr><td>Advice 通知</td><td>Before / After / AfterReturning / AfterThrowing / Around（笔记五种）</td><td>插入的时机与动作</td></tr>
+    <tr><td>Weaving 织入</td><td>Spring 是运行时代理织入</td><td>把切面"缝"进目标的过程</td></tr>
+  </table>
+  <div class="box tip"><p><strong>一句话答原理</strong>："Spring AOP = <strong>运行时动态代理</strong> + 把代理对象注册进容器。调用方拿到的是代理，方法调用先经过切面链再进目标方法。"——这句同时是后面所有失效场景的解释钥匙。</p></div>
+</section>
+
+<section id="proxy">
+  <h2><span class="no">03</span>JDK vs CGLIB 动态代理 ⭐⭐</h2>
+  <table>
+    <tr><th></th><th>JDK 动态代理</th><th>CGLIB</th></tr>
+    <tr><td>前提（笔记原文）</td><td>目标对象<strong>实现了接口</strong></td><td>目标对象<strong>没有接口</strong>（或强制指定）</td></tr>
+    <tr><td>机制</td><td>运行时实现目标的<strong>接口</strong>生成代理类（java.lang.reflect.Proxy + InvocationHandler）</td><td>运行时<strong>继承目标类</strong>生成子类，重写方法插入切面（字节码库 ASM）</td></tr>
+    <tr><td>限制</td><td>只能代理接口方法</td><td>不能代理 <strong>final 类 / final 方法 / private 方法</strong>（子类无法重写）；构造器会被调用两次的误区注意（Spring 用 Objenesis 绕开）</td></tr>
+    <tr><td>性能</td><td>JDK 17 后增强明显；历史上互有胜负</td><td>生成快、历史上调用略快；JDK 版本演进差距已很小</td></tr>
+  </table>
+  <pre><code>// JDK 动态代理最小实现（原理示意，基础篇见 01-java/12 注解与反射）
+public Object createProxy(Object target) {
+    return Proxy.newProxyInstance(
+        target.getClass().getClassLoader(),
+        target.getClass().getInterfaces(),          // ⭐ 必须有接口
+        (proxy, method, args) -> {
+            before();                               // 切面前置
+            Object result = method.invoke(target, args);  // 反射调用目标
+            after();
+            return result;
+        });
+}
+// CGLIB：Enhancer.setSuperclass(targetClass) + setCallback(MethodInterceptor)
+// —— 生成的代理是 target 的【子类】，this 辟谣：代理持有目标引用（Spring 4+）</code></pre>
+  <h3>Spring 怎么选（含官网口径）</h3>
+  <ul>
+    <li><strong>Spring Framework 默认</strong>：有接口走 JDK，没接口走 CGLIB（笔记原文口径）。</li>
+    <li><strong>Spring Boot 2.x 起默认全部 CGLIB</strong>（AopAutoConfiguration 的 <code>proxyTargetClass=true</code>）——官网/Reference 明确：为了避免"注入具体类型报错"（JDK 代理只认接口，注入实现类会 BeanNotOfRequiredTypeException），Boot 干脆统一 CGLIB。能说出这条<strong>版本差异</strong>就是加分层。</li>
+    <li>可强制回 JDK：<code>spring.aop.proxy-target-class=false</code> + 接口注入。</li>
+  </ul>
+</section>
+
+<section id="advice">
+  <h2><span class="no">04</span>五种通知与执行顺序</h2>
+  <pre><code>@Around（前半） → @Before → 目标方法 → @AfterReturning（正常返回）
+                                              ↘ @AfterThrowing（抛异常时）
+                            → @After（无论成败，finally 语义）→ @Around（后半）
+
+// Spring 5.2.7+ 的官方顺序（旧版本 After 在 Returning 前后有过调整——
+// 答"以 5.2.7+ 为准：Around → Before → 方法 → After → AfterReturning/Throwing"）</code></pre>
+  <ul>
+    <li><strong>@Around 最全能</strong>（笔记：事务就是 around 通知）：能改参数、改返回值、吞异常、控制是否执行目标方法——TransactionInterceptor 正是一个 Around。</li>
+    <li><strong>@After = finally</strong>：资源清理用；<strong>@AfterThrowing 只管异常日志</strong>，别在业务上依赖它（笔记：过时，仅日志切面用）。</li>
+    <li>多切面排序：@Order 小的在外层（洋葱模型）；事务切面默认 Ordered.LOWEST_PRECEDENCE 最内层。</li>
+  </ul>
+</section>
+
+<section id="fail">
+  <h2><span class="no">05</span>失效场景大全 ⭐⭐（一把钥匙开所有锁）</h2>
+  <p>所有失效都指向一句话：<strong>切面逻辑在代理对象上，自调用走的是 this（原始对象），没经过代理</strong>。</p>
+  <table>
+    <tr><th>#</th><th>场景</th><th>为什么失效</th><th>解法</th></tr>
+    <tr><td>①</td><td><strong>自调用</strong> this.methodB()</td><td>this 是原始对象，方法 B 的调用不经过代理</td><td>注入自身（self）/ AopContext.currentProxy() / 拆到另一个 Bean</td></tr>
+    <tr><td>②</td><td><strong>非 public 方法</strong>（笔记：private 失效）</td><td>官方文档明确：Spring AOP 代理<strong>只拦截 public 方法</strong>（protected/package 在某些代理下也不行）</td><td>改 public；或把逻辑移到可代理方法</td></tr>
+    <tr><td>③</td><td><strong>final / static 方法</strong></td><td>CGLIB 靠子类重写，final 重写不了；static 属于类不属于实例</td><td>去掉 final / 改实例方法</td></tr>
+    <tr><td>④</td><td>类内部 new 出来的对象</td><td>不是容器管理的 Bean，根本没有代理</td><td>交给容器管理</td></tr>
+    <tr><td>⑤</td><td>catch 住异常继续抛错的对象（事务连环坑）</td><td>对 AOP 无碍，但对事务通知改变了异常传播（链第 03 章）</td><td>见事务章</td></tr>
+  </table>
+  <div class="box warn"><p><strong>陷阱（高频）</strong>：同一个类里方法 A 调方法 B，B 上的 @Transactional/@Cacheable/@Async 全部失效——这就是自调用。追问"为什么注入自己不算循环依赖"：三级缓存兜得住 setter/字段注入（第 01 章），注入的是自己的早期代理引用。</p></div>
+</section>
+
+<section id="scene">
+  <h2><span class="no">06</span>实战场景（笔记八场景全收）</h2>
+  <table>
+    <tr><th>场景</th><th>怎么用（笔记口径）</th><th>对应产品</th></tr>
+    <tr><td><strong>事务</strong></td><td>@Transactional = Around：开事务、提交/回滚、关连接（笔记：TransactionInterceptor 管传播行为）</td><td>下一章主角</td></tr>
+    <tr><td><strong>日志/审计 changelog</strong></td><td>Around 记录入参出参耗时；审计用 @TransactionalEventListener（笔记）</td><td>自研切面</td></tr>
+    <tr><td><strong>安全</strong></td><td>方法级权限校验（笔记：Spring Security 方法级 @Before 思路）</td><td>@PreAuthorize（第 09 章）</td></tr>
+    <tr><td><strong>缓存</strong></td><td>@Cacheable / @CacheEvict（笔记原文）</td><td>Spring Cache</td></tr>
+    <tr><td><strong>性能监控</strong></td><td>Around + 耗时打点 / 慢调用告警</td><td>Micrometer @Timed</td></tr>
+    <tr><td><strong>数据脱敏</strong></td><td>返回值序列化前掩码手机号/身份证（笔记：data mask）</td><td>自研切面</td></tr>
+    <tr><td><strong>异常统一处理</strong></td><td>笔记归到 @RestControllerAdvice（更适合），AOP @AfterThrowing 仅日志</td><td>第 05 章</td></tr>
+    <tr><td><strong>限流</strong></td><td>Around + 令牌桶/滑动窗口计数</td><td>自研 / Sentinel 注解</td></tr>
+  </table>
+</section>
+
+<section id="followup">
+  <h2><span class="no">07</span>高频追问与陷阱</h2>
+  <ul>
+    <li><strong>追问链：AOP 代理什么时候生成 →</strong>→ Bean 初始化完成后、BeanPostProcessor 后置处理（第 01 章第 ⑦ 步）→ 循环依赖时才会在三级缓存的 getEarlyBeanReference 提前生成——两章知识在这里合流。</li>
+    <li><strong>追问链：Spring AOP vs AspectJ →</strong>→ Spring AOP：运行时、只方法级、只 Bean、无织入器；AspectJ：编译期/类加载期织入，支持字段/构造器级、性能更好 → Spring 只是"借用了 AspectJ 的注解和切点语法"，实现是自己代理。</li>
+    <li><strong>追问：CGLIB 代理 final 方法会怎样 →</strong>→ 不报错但<strong>静默失效</strong>（子类重写不了，调用直接走父类原方法）——比报错更可怕，答"静默失效"是细节分。</li>
+    <li><strong>追问：@Async 也是 AOP？为什么线程池里拿不到上下文 →</strong>→ 是（代理提交任务到线程池）；上下文问题链 <a href="09-SpringSecurity.html">第 09 章 SecurityContext 传播</a>。</li>
+    <li><strong>场景题：日志切面拿不到真实 IP / traceId 断了 →</strong>→ 切面本身没问题，查 MDC 是否跨线程传递（@Async 场景要装饰执行器）——AOP 场景题一半在考"跨线程上下文"。</li>
+  </ul>
+</section>
+
+<section id="checklist">
+  <h2><span class="no">08</span>面试自查清单</h2>
+  <ol>
+    <li>一句话原理：运行时动态代理 + 容器里注册的是代理对象，开销在启动时。</li>
+    <li>五术语能对照笔记口径解释；JDK（接口/Proxy+InvocationHandler）vs CGLIB（继承/ASM）表能默写。</li>
+    <li>Spring 默认选型 + Boot 2.x 起默认 CGLIB 的原因（注入具体类型不出错）——官网口径。</li>
+    <li>五种通知与 5.2.7+ 的执行顺序（Around→Before→方法→After→Returning/Throwing）。</li>
+    <li>失效场景"一把钥匙"：自调用走 this 不过代理；private/final/static 各自失效原因。</li>
+    <li>笔记八个实战场景能任举三个，且能说清各自的 Advice 类型。</li>
+    <li>Spring AOP 与 AspectJ 的区别（织入时机 / 能力范围 / 语法借用）。</li>
+  </ol>
+  <div class="pager">
+    <a href="01-IoC与Bean.html">⬅ 上一章：IoC 容器与 Bean</a>
+    <a class="next" href="03-事务.html">下一章：Spring 事务 →</a>
+  </div>
+</section>
+
+<div class="box note">
+  <p><strong>本章来源</strong>（2026-10-21 四源交叉生成）：① 蓝本 AlgoMaster + 通行考点；② <a href="https://javaguide.cn/system-design/framework/spring">JavaGuide Spring 专题</a>（IoC&amp;AOP 详解：JDK vs CGLIB、AOP 失效）；③ <a href="https://pdai.tech/md/spring/spring-x-framework-aop.html">pdai.tech · Spring 核心之 AOP</a>（AOP 源码篇）；④ <a href="https://docs.spring.io/spring-framework/reference/core/aop.html">Spring 官方文档 · AOP</a>（代理只拦 public、Boot 默认 CGLIB、通知顺序 5.2.7+ 口径）；既有笔记 Java/Spring.md AOP 节（39-68 行：实现原理、术语、八实战场景全量并入）。</p>
+</div>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · <a href="README.html">04 Spring 与框架生态</a> · 第 02 章 AOP 原理</footer>
+</div></main>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0% -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+// 内联轻量 Java 语法高亮（零依赖，保持页面离线自包含）
+(function(){
+  const KW=new Set('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public record return short static strictfp super switch synchronized this throw throws transient try var void volatile while yield true false null'.split(' '));
+  const RE=/(\/\*[\s\S]*?(?:\*\/|$))|(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])')|(@[A-Za-z_]\w*)|(\b0[xXbB][0-9a-fA-F_]+\b|\b\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?[fFdDlL]?\b|\.\d[\d_]*(?:[eE][+-]?\d+)?[fFdDlL]?\b)|([A-Za-z_$][\w$]*)/g;
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('pre code').forEach(el=>{
+    const src=el.textContent;
+    let out='',last=0,m;RE.lastIndex=0;
+    while((m=RE.exec(src))){
+      out+=esc(src.slice(last,m.index));
+      const t=m[0];
+      if(m[1]||m[2])out+='<span class="tok-c">'+esc(t)+'</span>';
+      else if(m[3])out+='<span class="tok-s">'+esc(t)+'</span>';
+      else if(m[4])out+='<span class="tok-a">'+esc(t)+'</span>';
+      else if(m[5])out+='<span class="tok-n">'+esc(t)+'</span>';
+      else if(KW.has(m[6]))out+='<span class="tok-k">'+esc(m[6])+'</span>';
+      else if(/^[A-Z]/.test(m[6]))out+='<span class="tok-t">'+esc(m[6])+'</span>';
+      else out+=esc(t);
+      last=m.index+t.length;
+    }
+    el.innerHTML=out+esc(src.slice(last));
+  });
+})();
+
+// 代码块一键复制（零依赖，保持页面离线自包含）
+(function(){
+  const done=btn=>{btn.textContent='已复制 ✓';setTimeout(()=>btn.textContent='复制',1200);};
+  const fallback=(text,btn)=>{
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done(btn);}catch(e){}
+    ta.remove();
+  };
+  document.querySelectorAll('pre').forEach(pre=>{
+    if(pre.querySelector('.copy-btn'))return;
+    const btn=document.createElement('button');
+    btn.className='copy-btn';btn.type='button';btn.textContent='复制';
+    btn.addEventListener('click',()=>{
+      const code=pre.querySelector('code');
+      const text=(code||pre).innerText;
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(()=>done(btn),()=>fallback(text,btn));
+      else fallback(text,btn);
+    });
+    pre.appendChild(btn);
+  });
+})();
+</script>
+</body>
+</html>

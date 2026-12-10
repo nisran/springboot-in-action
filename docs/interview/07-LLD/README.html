@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>07 · LLD 低阶设计完全教程 — Java 后端面试知识地图</title>
+<style>
+  :root{--bg:#f6f7fb;--paper:#fff;--ink:#1f2430;--muted:#6b7280;--line:#e5e7eb;--primary:#4f46e5;--primary-soft:#eef2ff;--accent:#7c3aed;--green:#059669;--green-soft:#ecfdf5;--amber:#b45309;--amber-soft:#fffbeb;--blue:#1d4ed8;--blue-soft:#eff6ff;--purple:#6d28d9;--purple-soft:#f5f3ff;--sidebar-w:264px;--radius:12px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.85}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));z-index:99}
+  nav.toc{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:24px 16px 48px;z-index:10}
+  nav.toc .brand{font-weight:700;font-size:14px;margin-bottom:10px}
+  nav.toc .brand a{color:var(--primary);text-decoration:none}
+  nav.toc a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:#4b5563;text-decoration:none;font-size:13.5px;line-height:1.5}
+  nav.toc a:hover{background:var(--primary-soft);color:var(--primary)}
+  nav.toc a.lvl2{padding-left:24px;font-size:12.5px;color:#6b7280}
+  nav.toc a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  nav.toc .sep{border-top:1px solid var(--line);margin:12px 0}
+  main{margin-left:var(--sidebar-w);padding:0 32px 80px}
+  .container{max-width:880px;margin:0 auto}
+  header.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border-radius:0 0 20px 20px;padding:52px 40px 40px;margin:0 -32px 40px}
+  header.hero .inner{max-width:880px;margin:0 auto}
+  header.hero h1{margin:0 0 12px;font-size:30px;line-height:1.35}
+  header.hero .sub{font-size:15.5px;opacity:.92;margin-bottom:20px}
+  header.hero .meta{display:flex;flex-wrap:wrap;gap:10px}
+  header.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  section{margin:48px 0}
+  h2{font-size:24px;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  h2 .no{display:inline-block;background:var(--primary);color:#fff;font-size:14px;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:4px}
+  h3{font-size:19px;margin:32px 0 10px;color:#111827}
+  p{margin:10px 0}ul,ol{padding-left:26px}li{margin:6px 0}
+  strong{color:#111827}a{color:var(--primary)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  th{background:#f3f4f6;text-align:left;padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}tbody tr:nth-child(even){background:#fafafa}
+  code{font-family:"SF Mono",Menlo,Consolas,"JetBrains Mono",monospace;background:#eef2ff;color:#3730a3;padding:1.5px 6px;border-radius:6px;font-size:.88em}
+  .box{border-radius:var(--radius);padding:14px 20px;margin:18px 0;border:1px solid var(--line);background:var(--paper)}
+  .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+  .note{background:var(--primary-soft);border-color:#c7d2fe}
+  .tip{background:var(--green-soft);border-color:#a7f3d0}
+  .warn{background:var(--amber-soft);border-color:#fde68a}
+  .chapters{list-style:none;padding:0;margin:16px 0}
+  .chapters li{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 18px;margin:8px 0}
+  .chapters .ch-no{display:inline-block;min-width:46px;font-weight:700;color:var(--primary)}
+  .chapters .ch-title{font-weight:600}
+  .chapters .ch-desc{color:var(--muted);font-size:14px;margin-top:2px}
+  .tag{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+  .tag.plan{background:var(--amber-soft);color:var(--amber)}
+  .tag.exist{background:var(--green-soft);color:var(--green)}
+  footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+  @media (max-width:900px){nav.toc{display:none}main{margin-left:0;padding:0 18px 60px}header.hero{margin:0 -18px 30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="toc">
+  <div class="brand"><a href="../README.html">⬅ Java 面试知识地图</a></div>
+  <a href="#route">学习路线</a>
+  <a href="#p1">一 基础篇</a>
+  <a href="#p2">二 设计模式篇</a>
+  <a href="#p3">三 并发篇</a>
+  <a href="#p4">四 实战篇（33 题）</a>
+  <a href="#p5">五 面试技巧篇</a>
+  <a href="#ref">参考资料</a>
+  <div class="sep"></div>
+  <div class="brand" style="font-size:12.5px;color:#6b7280">相邻板块</div>
+  <a href="../06-sql/README.html">← 06 数据库与 SQL</a>
+  <a href="../08-HLD/README.html">08 HLD 系统设计 →</a>
+</nav>
+<main><div class="container">
+
+<header class="hero">
+  <div class="inner">
+    <h1>07 · LLD 低阶设计完全教程</h1>
+    <div class="sub">OOP → SOLID → UML → 23 种设计模式 → 并发 → 33 道分级实战题</div>
+    <div class="meta">
+      <span>蓝本：awesome-low-level-design + AlgoMaster LLD · 80 知识点</span>
+      <span>33 道实战题 · ⭐ 为必刷高频</span>
+      <span class="tag plan">📐 目录已建 · 内容待写</span>
+    </div>
+  </div>
+</header>
+
+<section id="route">
+  <h2><span class="no">00</span>学习路线</h2>
+  <ul>
+    <li><strong>时间紧（1~2 周）</strong>：只刷 ⭐ 高频题（停车场、电梯、Splitwise、发布订阅、打车），重点掌握 Strategy / Observer / Factory / Singleton / State 五个模式</li>
+    <li><strong>时间充裕（4~8 周）</strong>：按目录顺序完整过一遍，每道题先自己设计再对照复盘</li>
+  </ul>
+  <div class="box warn">
+    <p><strong>去重约定</strong>：OOP 语言机制详见 <a href="../01-java/README.html">01-java</a>（本教程 02 章只讲设计视角）；并发题主实现归 <a href="../02-concurrency/README.html">02-concurrency/12~15</a>（本教程 09 章只保留考点速查）；LRU 算法实现归 <a href="../05-dsa/README.html">05-dsa/17</a>；同名产品的架构层设计见 <a href="../08-HLD/README.html">08-HLD 题单</a>（Uber、Amazon、Spotify 等 9 组互链）。</p>
+  </div>
+</section>
+
+<section id="p1">
+  <h2><span class="no">一</span>基础篇</h2>
+  <ul class="chapters">
+    <li><span class="ch-no">01</span><a class="ch-title" href="01-LLD概述与方法论.html">LLD 概述与方法论</a><div class="ch-desc">LLD vs HLD / 考察维度与评分标准 / 答题七步框架 / 45 分钟时间分配</div></li>
+    <li><span class="ch-no">02</span><a class="ch-title" href="02-OOP基础.html">OOP 基础</a><div class="ch-desc">封装·抽象·继承·多态（设计视角）/ 接口 vs 抽象类 / 枚举状态机 / 组合优于继承 / 类关系四件套（依赖·关联·聚合·组合）</div></li>
+    <li><span class="ch-no">03</span><a class="ch-title" href="03-设计原则.html">设计原则</a><div class="ch-desc">SOLID 五原则 / DRY / KISS / YAGNI / 迪米特法则 —— 每节：定义 → Java 反例 → 重构 → 用在哪道题</div></li>
+    <li><span class="ch-no">04</span><a class="ch-title" href="04-UML建模.html">UML 建模</a><div class="ch-desc">类图三段式与可见性 / 关系箭头速查 / 用例图·时序图·活动图·状态机图 / 白板排版技巧</div></li>
+  </ul>
+</section>
+
+<section id="p2">
+  <h2><span class="no">二</span>设计模式篇（23 种 GoF，Java 实现）</h2>
+  <p>每个模式统一结构：<strong>意图 → 结构图 → Java 实现 → 在哪些 LLD 题里出现 → 面试常见追问</strong>。⭐ = LLD 面试高频。</p>
+  <ul class="chapters">
+    <li><span class="ch-no">05</span><a class="ch-title" href="05-创建型设计模式.html">创建型模式（5 种）</a><div class="ch-desc">单例 ⭐（线程安全 5 种写法）/ 工厂方法 ⭐ / 抽象工厂 / 建造者 ⭐ / 原型（clone 与深拷贝陷阱）</div></li>
+    <li><span class="ch-no">06</span><a class="ch-title" href="06-结构型设计模式.html">结构型模式（7 种）</a><div class="ch-desc">适配器 / 桥接（支付渠道×方式）/ 组合（目录树·评论树）/ 装饰器（Java IO 祖传案例）/ 外观 / 享元（棋子）/ 代理（静态·动态·与装饰器的区别）</div></li>
+    <li><span class="ch-no">07</span><a class="ch-title" href="07-行为型设计模式.html">行为型模式（11 种）</a><div class="ch-desc">策略 ⭐⭐ / 观察者 ⭐⭐ / 命令 ⭐（撤销重做）/ 状态 ⭐（电梯·售货机）/ 责任链 ⭐（审批流）/ 模板方法 / 迭代器 / 中介者 / 备忘录 / 访问者 / 解释器（了解即可）</div></li>
+  </ul>
+</section>
+
+<section id="p3">
+  <h2><span class="no">三</span>并发篇</h2>
+  <ul class="chapters">
+    <li><span class="ch-no">08</span><a class="ch-title" href="08-并发设计.html">并发设计（LLD 视角）</a><div class="ch-desc">锁与锁粒度 / CAS / 死锁 / 线程池 / 生产者-消费者 / 读写锁 —— 只讲「LLD 面试里什么时候要考虑并发」，原理详见 <a href="../02-concurrency/README.html">02-concurrency</a></div></li>
+    <li><span class="ch-no">09</span><a class="ch-title" href="09-经典并发题速查.html">经典并发题速查</a><div class="ch-desc">FooBar / ZeroEvenOdd / TTL 缓存 / 阻塞队列 / 多线程爬虫等 —— 题解与实现统一在 <a href="../02-concurrency/README.html">02-concurrency/12~15</a>，本章为考点速查表</div></li>
+  </ul>
+</section>
+
+<section id="p4">
+  <h2><span class="no">四</span>实战篇（33 题）</h2>
+  <p>每题固定结构：<strong>需求澄清 → 用例与核心流程 → 实体识别 → 类图 → Java 核心代码 → 设计模式复盘 → 并发与扩展 → 面试官高频追问</strong>。</p>
+
+  <h3>入门 Easy（10 题）— problems/easy/</h3>
+  <table>
+    <thead><tr><th>#</th><th>题目</th><th>核心考点</th><th>高频模式</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><a href="problems/easy/parking-lot.html">停车场 Parking Lot ⭐</a></td><td>车位分配策略、费用计算、多入口</td><td>Strategy / Factory / Singleton</td></tr>
+      <tr><td>2</td><td><a href="problems/easy/tic-tac-toe.html">井字棋 Tic-Tac-Toe</a></td><td>棋盘抽象、胜负判定</td><td>—</td></tr>
+      <tr><td>3</td><td><a href="problems/easy/snake-and-ladder.html">蛇梯棋 Snake &amp; Ladder</a></td><td>骰子、回合制、跳跃表</td><td>State</td></tr>
+      <tr><td>4</td><td><a href="../05-dsa/17-设计题.html">LRU 缓存 ⭐（→ 05-dsa/17）</a></td><td>HashMap + 双向链表、O(1)</td><td>—（算法题）</td></tr>
+      <tr><td>5</td><td><a href="problems/easy/vending-machine.html">自动售货机 Vending Machine</a></td><td>投币-出货状态流转</td><td>State</td></tr>
+      <tr><td>6</td><td><a href="problems/easy/logging-framework.html">日志框架 Logging Framework</a></td><td>多级别、可插拔 Appender</td><td>Chain of Responsibility / Observer</td></tr>
+      <tr><td>7</td><td><a href="problems/easy/traffic-signal.html">红绿灯控制 Traffic Signal</a></td><td>定时状态流转</td><td>State / Singleton</td></tr>
+      <tr><td>8</td><td><a href="problems/easy/coffee-machine.html">咖啡机 Coffee Machine</a></td><td>状态流转 + 配料加价</td><td>State / Decorator</td></tr>
+      <tr><td>9</td><td><a href="problems/easy/task-management.html">任务管理系统 Task Management</a></td><td>状态、优先级、通知</td><td>Observer / Factory</td></tr>
+      <tr><td>10</td><td><a href="problems/easy/stack-overflow.html">Stack Overflow 论坛</a></td><td>提问、投票、评论树、标签</td><td>Composite</td></tr>
+    </tbody>
+  </table>
+
+  <h3>进阶 Medium（15 题）— problems/medium/</h3>
+  <table>
+    <thead><tr><th>#</th><th>题目</th><th>核心考点</th><th>高频模式</th></tr></thead>
+    <tbody>
+      <tr><td>11</td><td><a href="problems/medium/atm.html">ATM 机</a></td><td>取款流程、交易状态机</td><td>State / Chain of Responsibility</td></tr>
+      <tr><td>12</td><td><a href="problems/medium/linkedin.html">LinkedIn</a></td><td>个人资料、连接关系、动态</td><td>—</td></tr>
+      <tr><td>13</td><td><a href="problems/medium/pub-sub.html">发布订阅系统 Pub/Sub ⭐</a></td><td>Topic / 订阅者、投递策略（HLD 版：<a href="../08-HLD/README.html">消息队列</a>）</td><td>Observer / Strategy</td></tr>
+      <tr><td>14</td><td><a href="problems/medium/elevator.html">电梯系统 Elevator ⭐</a></td><td>调度算法（SCAN）、请求队列</td><td>State / Strategy / Mediator</td></tr>
+      <tr><td>15</td><td><a href="problems/medium/car-rental.html">租车系统 Car Rental</a></td><td>预约冲突、按类型计费</td><td>Strategy / Factory</td></tr>
+      <tr><td>16</td><td><a href="problems/medium/auction.html">在线拍卖 Auction</a></td><td>竞价并发、倒计时结拍（HLD 版：<a href="../08-HLD/README.html">在线拍卖</a>）</td><td>Observer / State</td></tr>
+      <tr><td>17</td><td><a href="problems/medium/hotel-management.html">酒店管理 Hotel Management</a></td><td>房态管理、预订日历</td><td>—</td></tr>
+      <tr><td>18</td><td><a href="problems/medium/digital-wallet.html">数字钱包 Digital Wallet</a></td><td>交易账本、并发扣款（HLD 版：<a href="../08-HLD/README.html">数字钱包</a>）</td><td>—</td></tr>
+      <tr><td>19</td><td><a href="problems/medium/airline.html">航空管理系统 Airline</a></td><td>航班、座位图、订票</td><td>—</td></tr>
+      <tr><td>20</td><td><a href="problems/medium/library.html">图书馆管理 Library</a></td><td>借还、预约、罚款计算</td><td>Observer</td></tr>
+      <tr><td>21</td><td><a href="problems/medium/social-network.html">社交网络 Social Network</a></td><td>关注关系、Feed 流（HLD 版：<a href="../08-HLD/README.html">Instagram/News Feed</a>）</td><td>Observer</td></tr>
+      <tr><td>22</td><td><a href="problems/medium/restaurant.html">餐厅管理 Restaurant</a></td><td>菜单、订单流转、桌台</td><td>State / Observer</td></tr>
+      <tr><td>23</td><td><a href="problems/medium/concert-ticketing.html">演唱会抢票 Concert Ticketing</a></td><td>并发扣库存（HLD 版：<a href="../08-HLD/README.html">秒杀系统</a>）</td><td>Singleton / 锁</td></tr>
+      <tr><td>24</td><td><a href="problems/medium/cricinfo.html">CricInfo 板球计分</a></td><td>比赛事件流、比分订阅</td><td>Observer</td></tr>
+      <tr><td>25</td><td><a href="problems/medium/splitwise.html">Splitwise 分账 ⭐</a></td><td>多种分账策略、债务简化算法</td><td>Strategy / Graph</td></tr>
+    </tbody>
+  </table>
+
+  <h3>困难 Hard（8 题）— problems/hard/</h3>
+  <table>
+    <thead><tr><th>#</th><th>题目</th><th>核心考点</th><th>高频模式</th></tr></thead>
+    <tbody>
+      <tr><td>26</td><td><a href="problems/hard/chess.html">国际象棋 Chess</a></td><td>走法校验、将军判断</td><td>Strategy / Factory</td></tr>
+      <tr><td>27</td><td><a href="problems/hard/uber.html">打车系统 Uber ⭐</a></td><td>司机匹配、动态计价、行程状态（HLD 版：<a href="../08-HLD/README.html">Uber</a>）</td><td>State / Strategy / Mediator</td></tr>
+      <tr><td>28</td><td><a href="problems/hard/course-registration.html">选课系统 Course Registration</a></td><td>容量并发控制、等待队列</td><td>—</td></tr>
+      <tr><td>29</td><td><a href="problems/hard/movie-booking.html">电影购票 Movie Booking</a></td><td>座位锁、并发选座（HLD 版：<a href="../08-HLD/README.html">电影购票</a>）</td><td>—</td></tr>
+      <tr><td>30</td><td><a href="problems/hard/amazon.html">电商系统 Amazon</a></td><td>购物车、订单、支付、库存（HLD 版：<a href="../08-HLD/README.html">Amazon</a>）</td><td>Composite / Strategy / Observer</td></tr>
+      <tr><td>31</td><td><a href="problems/hard/stock-brokerage.html">在线券商 Stock Brokerage</a></td><td>撮合引擎、订单簿（HLD 版：<a href="../08-HLD/README.html">证券交易所</a>）</td><td>Observer / Command</td></tr>
+      <tr><td>32</td><td><a href="problems/hard/spotify.html">音乐流媒体 Spotify</a></td><td>播放列表、缓存、推荐（HLD 版：<a href="../08-HLD/README.html">Spotify</a>）</td><td>—</td></tr>
+      <tr><td>33</td><td><a href="problems/hard/food-delivery.html">在线外卖 Food Delivery</a></td><td>订单流转、骑手调度、地理匹配（HLD 版：<a href="../08-HLD/README.html">外卖配送</a>）</td><td>State / Observer / Strategy</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="p5">
+  <h2><span class="no">五</span>面试技巧篇</h2>
+  <ul class="chapters">
+    <li><span class="ch-no">10</span><a class="ch-title" href="10-面试技巧.html">面试技巧与高频追问</a><div class="ch-desc">45 分钟时间分配 / 需求澄清问什么 / 高频追问 Top 20 / 常见减分项 / 简历项目怎么体现 LLD 能力</div></li>
+  </ul>
+</section>
+
+<section id="ref">
+  <h2><span class="no">附</span>参考资料</h2>
+  <ul>
+    <li><a href="https://github.com/ashishps1/awesome-low-level-design">awesome-low-level-design（ashishps1，GitHub）</a> — 题目清单主要来源</li>
+    <li><a href="https://algomaster.io/learn/lld/course-introduction">AlgoMaster：Low Level Design</a> — 80 知识点学习路径</li>
+    <li><a href="https://www.hellointerview.com/learn/low-level-design/in-a-hurry/introduction">Hello Interview：LLD in a Hurry</a> — 面试官视角</li>
+  </ul>
+  <p><strong>推荐书目</strong>：《Head First Design Patterns》《Clean Code》《Refactoring》</p>
+</section>
+
+<footer><a href="../README.html">Java 面试知识地图</a> · 07 LLD 低阶设计</footer>
+<script>
+const p=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0px -55% 0px'});
+secs.forEach(s=>ob.observe(s));
+</script>
+</body>
+</html>
