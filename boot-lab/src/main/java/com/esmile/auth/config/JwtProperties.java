@@ -3,6 +3,7 @@ package com.esmile.auth.config;
 import java.time.Duration;
 import java.util.Base64;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
  * jwt.* 配置；绑定即校验，坏配置直接拒绝启动（jwt.md §2.2）。
@@ -13,7 +14,8 @@ public record JwtProperties(
         String secret,
         String issuer,
         Duration accessTokenTtl,
-        Duration refreshTokenTtl) {
+        Duration refreshTokenTtl,
+        @DefaultValue("5s") Duration blacklistCacheTtl) {
 
     private static final int MIN_KEY_BYTES = 32; // HS256 要求 ≥256 bit
 
@@ -22,6 +24,7 @@ public record JwtProperties(
         requireText(issuer, "jwt.issuer");
         requireTtl(accessTokenTtl, "jwt.access-token-ttl");
         requireTtl(refreshTokenTtl, "jwt.refresh-token-ttl");
+        requireTtl(blacklistCacheTtl, "jwt.blacklist-cache-ttl");
         int keyBytes;
         try {
             keyBytes = Base64.getDecoder().decode(secret).length;

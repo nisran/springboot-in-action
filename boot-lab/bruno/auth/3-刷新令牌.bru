@@ -1,0 +1,40 @@
+meta {
+  name: 刷新令牌
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/auth/refresh
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "refreshToken": "{{refreshToken}}"
+  }
+}
+
+script:pre-request {
+  bru.setEnvVar("oldAccessToken", bru.getEnvVar("accessToken"));
+}
+
+script:post-response {
+  bru.setEnvVar("accessToken", res.getBody().accessToken);
+  bru.setEnvVar("refreshToken", res.getBody().refreshToken);
+}
+
+docs {
+  POST /api/auth/refresh：旧 RT 单次使用（登记已用表）→ 旋转签发新 AT + 新 RT。
+  再拿旧 RT 刷第二次 = 盗用信号 → 401 REFRESH_REUSE_DETECTED，并链撤销该用户全部 token。
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("旋转出新 accessToken", function() {
+    expect(res.getBody().accessToken).to.not.equal(bru.getEnvVar("oldAccessToken"));
+  });
+}

@@ -9,6 +9,10 @@ get {
   auth: none
 }
 
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
 docs {
   GET /api/users/{id} 返回 UserVO。种子 admin id=1（13800000001 / 110101199001011234）。
   MaskAspect（@AfterReturning）就地掩码：手机号 138****0001、身份证 110101********1234。

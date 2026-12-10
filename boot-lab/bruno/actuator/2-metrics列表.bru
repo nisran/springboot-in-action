@@ -10,6 +10,10 @@ get {
   auth: none
 }
 
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
 docs {
   返回全部可用指标名；找 jvm.memory.*、jvm.gc.* 开头的即是 JVM 内存与 GC 指标。
 }

@@ -26,7 +26,8 @@ public class TokenService {
 
     static final String CLAIM_USERNAME = "username";
     static final String CLAIM_ROLES = "roles";
-    static final String CLAIM_TOKEN_TYPE = "token_type";
+    /** Filter 需要据此区分 TOKEN_TYPE_MISMATCH，故公开。 */
+    public static final String CLAIM_TOKEN_TYPE = "token_type";
     static final String TYPE_ACCESS = "access";
     static final String TYPE_REFRESH = "refresh";
 

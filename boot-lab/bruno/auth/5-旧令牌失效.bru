@@ -1,0 +1,29 @@
+meta {
+  name: 登出后旧 token 失效
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/auth/me
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+docs {
+  承接 4-登出：同一个 AT 再访问受保护接口，Filter 命中登出黑名单
+  → 401 TOKEN_REVOKED（即便 token 本身未过期）。
+  旧 RT 再刷新则 401 REFRESH_INVALID（已用表）。
+}
+
+tests {
+  test("status 401", function() {
+    expect(res.getStatus()).to.equal(401);
+  });
+  test("TOKEN_REVOKED", function() {
+    expect(res.getBody().code).to.equal("TOKEN_REVOKED");
+  });
+}

@@ -18,6 +18,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
 
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -64,6 +65,10 @@ public class UserEntity {
     @Column(nullable = false)
     @ColumnDefault("0")
     private int points;
+
+    /** token 纪元：链撤销后 iat 早于该时刻的 token 全部拒绝（jwt.md §3.3）。 */
+    @Column(name = "tokens_valid_after")
+    private Instant tokensValidAfter;
 
     public UserEntity(String username, String password, Set<AppRole> roles, String phone, String idCard) {
         this.username = username;

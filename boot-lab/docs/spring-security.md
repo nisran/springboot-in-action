@@ -108,27 +108,39 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
             throws ServletException, IOException {
         String token = resolveBearerToken(req);       // "Authorization: Bearer xxx"，无则 null
-        if (token != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            try {
-                AccessClaims claims = tokenService.parseAccessToken(token);   // 验签/过期/类型
-                if (blacklist.isRevoked(claims.jti())                        // ① 登出黑名单
-                        || blacklist.revokedBefore(claims.userId(), claims.iat())) { // ② 链撤销
-                    req.setAttribute(AuthErrorAttributes.ATTR, "TOKEN_REVOKED");
-                    SecurityContextHolder.clearContext();
-                } else {
-                    var authorities = claims.roles().stream()
-                            .map(SimpleGrantedAuthority::new).toList();
-                    var authentication = new UsernamePasswordAuthenticationToken(
-                            claims.toLoginUser(), null, authorities);
-                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(req));
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
-                }
-            } catch (JwtException | IllegalArgumentException e) {
-                req.setAttribute(AuthErrorAttributes.ATTR, resolveErrorCode(e));  // TOKEN_EXPIRED 等
-                SecurityContextHolder.clearContext();
-            }
+        if (token == null || SecurityContextHolder.getContext().getAuthentication() != null) {
+            chain.doFilter(req, res);                 // 无 token 或已有认证：直接过
+            return;
+        }
+        try {
+            authenticate(req, token);
+        } catch (JwtException | IllegalArgumentException e) {
+            reject(req, resolveErrorCode(e));         // TOKEN_EXPIRED 等
         }
         chain.doFilter(req, res);   // 永远继续走链
+    }
+
+    /** 解析 → 黑名单 → 建认证；失败只抛出，由调用方统一降级 */
+    private void authenticate(HttpServletRequest req, String token)
+            throws JwtException, IllegalArgumentException {
+        AccessClaims claims = tokenService.parseAccessToken(token);   // 验签/过期/类型
+        if (blacklist.isRevoked(claims.jti())                        // ① 登出黑名单
+                || blacklist.revokedBefore(claims.userId(), claims.iat())) { // ② 链撤销
+            reject(req, "TOKEN_REVOKED");
+            return;
+        }
+        var authorities = claims.roles().stream()
+                .map(SimpleGrantedAuthority::new).toList();
+        var authentication = new UsernamePasswordAuthenticationToken(
+                claims.toLoginUser(), null, authorities);
+        authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(req));
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+    }
+
+    /** 失败只塞错误码 + 清上下文，不写响应 */
+    private static void reject(HttpServletRequest req, String code) {
+        req.setAttribute(AuthErrorAttributes.ATTR, code);
+        SecurityContextHolder.clearContext();
     }
 }
 ```
@@ -148,20 +160,27 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 登录**不走** JwtAuthenticationFilter——登录是"用密码换凭证"，Filter 是"验凭证"，方向相反。
 
 ```java
+// Controller：只做 HTTP 映射
 @PostMapping("/api/auth/login")
 public TokenResponse login(@Valid @RequestBody LoginRequest req) {
+    return authService.login(req.username(), req.password());
+}
+
+// AuthService：认证编排
+public TokenResponse login(String username, String password) {
     try {
-        var authToken = new UsernamePasswordAuthenticationToken(req.username(), req.password());
-        Authentication auth = authenticationManager.authenticate(authToken);   // ↓ §1 认证链
-        LoginUser user = (LoginUser) auth.getPrincipal();
-        return authService.issueTokens(user);                                  // 签发双 token（jwt.md §2.3）
+        Authentication auth = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(username, password));  // ↓ §1 认证链
+        return issueTokens((LoginUser) auth.getPrincipal());                   // 签发双 token（jwt.md §2.3）
     } catch (BadCredentialsException e) {
-        throw new AuthApiException(HttpStatus.UNAUTHORIZED, "BAD_CREDENTIALS", "用户名或密码错误");
+        throw new AuthApiException(HttpStatus.UNAUTHORIZED, AuthErrorCode.BAD_CREDENTIALS);
     } catch (DisabledException e) {
-        throw new AuthApiException(HttpStatus.UNAUTHORIZED, "USER_DISABLED", "账号已禁用");
+        throw new AuthApiException(HttpStatus.UNAUTHORIZED, AuthErrorCode.USER_DISABLED);
     }
 }
 ```
+
+登录/刷新/登出的业务编排统一在 `AuthService`（Controller 保持薄）；刷新与登出的黑名单/复用检测/重载用户也在那里。
 
 不在 Controller 手写"查库 + 比对密码"：框架路径免费附带 enabled/锁定检查、密码编码器抽象、防用户枚举（`DaoAuthenticationProvider` 默认把 `UsernameNotFoundException` 转成 `BadCredentialsException`，报文无"用户不存在 vs 密码错误"差异——错误码里**故意没有 USER_NOT_FOUND**）。
 
@@ -270,6 +289,6 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
 改了本文覆盖的内容，按 [README 路由表](README.md#3-同步路由表改了什么--必须同步哪些文档) 同步：
 
 - 白名单 URL / 错误码产生逻辑 / 401·403 行为 → **PRD**（异常场景表、API 契约）
-- 黑名单三张表与策略变化 → **jwt.md** §3（机制归属在那里，本文只写接入点）
+- 黑名单三类记录与策略变化 → **jwt.md** §3（机制归属在那里，本文只写接入点）
 - LoginUser 映射来源变化 → **jpa.md** §3
 - 新增接口 → **PRD API 契约** + 本文对应鉴权注解说明

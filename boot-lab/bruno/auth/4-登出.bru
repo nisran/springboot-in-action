@@ -1,0 +1,32 @@
+meta {
+  name: 登出
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/auth/logout
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "refreshToken": "{{refreshToken}}"
+  }
+}
+
+docs {
+  POST /api/auth/logout：AT/RT 的 jti 写入黑名单（TTL=各自剩余寿命）+ RT 登记已用，
+  返回 204。服务端真失效，不依赖客户端删 token。
+}
+
+tests {
+  test("status 204", function() {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

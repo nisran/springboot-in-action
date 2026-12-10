@@ -10,6 +10,10 @@ get {
   auth: none
 }
 
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
 docs {
   跑 oom/1-触发泄漏 期间请求它：能看到 Tomcat 工作线程卡在
   OomDemoController.leak 的 Thread.sleep 上，无需重启即可取证。

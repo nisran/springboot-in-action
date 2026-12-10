@@ -82,7 +82,7 @@
             <version>0.13.0</version>
             <scope>runtime</scope>
         </dependency>
-        <!--黑名单本地缓存（jwt.md §3；多实例时只换 TokenBlacklistService 实现）-->
+        <!--黑名单读缓存（jwt.md §3.3）：只做 PG 前的 read-through，真相在库，可随时替换-->
         <dependency>
             <groupId>com.github.ben-manes.caffeine</groupId>
             <artifactId>caffeine</artifactId>
@@ -110,10 +110,10 @@
             <artifactId>spring-boot-starter-webmvc-test</artifactId>
             <scope>test</scope>
         </dependency>
-        <!--@WithMockUser（M4 起保护既有接口后，shop 测试需要）-->
+        <!--@WithMockUser 等安全测试支持（Boot 4 从 starter-test 拆出；替代 spring-security-test 裸依赖）-->
         <dependency>
-            <groupId>org.springframework.security</groupId>
-            <artifactId>spring-security-test</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-test</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

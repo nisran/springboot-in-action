@@ -15,6 +15,7 @@ jwt:
   issuer: springboot-in-action
   access-token-ttl: 30m
   refresh-token-ttl: 7d
+  blacklist-cache-ttl: 5s        # 读缓存 TTL：跨实例不一致的有界窗口（jwt.md §3.3）
 
 # AOP 切面开关（启动期生效，@ConditionalOnProperty；默认全开，rate-limit 例外默认关）
 app:

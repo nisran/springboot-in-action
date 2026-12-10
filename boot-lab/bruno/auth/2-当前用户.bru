@@ -1,0 +1,31 @@
+meta {
+  name: 当前用户
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/auth/me
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+docs {
+  GET /api/auth/me：JwtAuthenticationFilter 验签 + 黑名单检查 → SecurityContext
+  → @AuthenticationPrincipal LoginUser，业务代码零侵入。
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("username admin", function() {
+    expect(res.getBody().username).to.equal("admin");
+  });
+  test("roles 含 ROLE_ADMIN", function() {
+    expect(res.getBody().roles).to.include("ROLE_ADMIN");
+  });
+}

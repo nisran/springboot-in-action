@@ -9,6 +9,10 @@ get {
   auth: none
 }
 
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
 docs {
   GET /shop/products 返回种子商品（iPhone 17 Pro 库存 100、机械键盘 K870 库存 200）。
   SlowCallAspect 的 execution() 切入点覆盖全部 com.esmile..service.. 方法。

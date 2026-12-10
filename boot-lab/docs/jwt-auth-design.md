@@ -1,6 +1,6 @@
 # Spring Boot 模块 JWT 认证方案（PRD 总纲）
 
-> 状态：**✅ 已确认（2026-11-16 评审通过，按 M1→M5 实施）** · v2.1（2026-12-07 增量决策：jjwt 0.13.0 · Q9 保护范围 · Q10 错误体）
+> 状态：**✅ 已确认（2026-11-16 评审通过，按 M1→M5 实施）** · v2.4（2026-12-09 黑名单读缓存 Caffeine read-through；2026-12-08 Q7 修订：RT 改走请求体 · Q3 修订：黑名单持久化改 PG；2026-12-07：jjwt 0.13.0 · Q9 保护范围 · Q10 错误体）
 > 文档地图：**[README.md](README.md)** —— 本文只回答 **Why 与范围**；实现细节在三份专题文档：
 > Token 层 → [jwt.md](jwt.md) · 认证授权层 → [spring-security.md](spring-security.md) · 数据层 → [jpa.md](jpa.md)
 
@@ -29,14 +29,14 @@
 
 | # | 目标 | 说明 |
 |---|------|------|
-| G1 | 标准 JWT 双令牌机制 | Access（短效）+ Refresh（长效），均通过 **HTTP Header** 传输 |
+| G1 | 标准 JWT 双令牌机制 | Access（短效）+ Refresh（长效）；AT 走 `Authorization` 头，RT 走请求体 |
 | G2 | 全局接入 Spring Security | 认证逻辑挂在 Security 过滤器链上，对**所有**请求统一生效，业务代码零侵入 |
 | G3 | 全局可获取用户与权限 | 任意层级（Controller / Service / 异步线程等）都能拿到当前登录用户和权限 |
 | G4 | 无状态（Stateless） | 不使用 HttpSession，水平扩展不需要 Session 共享 |
 | G5 | 统一的 401/403 JSON 响应 | 认证失败、权限不足返回结构一致的 JSON + 错误码 |
-| G6 | 服务端真失效 | 登出即失效 + Refresh 复用检测（盗用撤销整条链），基于 **Caffeine 本地缓存**；未来引入 Redis 无缝切换（接口已预留） |
+| G6 | 服务端真失效 | 登出即失效 + Refresh 复用检测（盗用撤销整条链），黑名单**落 PG**——重启不丢、多实例天然共享（Q3 2026-12-08 修订） |
 
-**非目标（本期不做）**：OAuth2 授权服务器 / 第三方登录 / SSO；多租户；细粒度数据权限；**Redis 本期不引入**（黑名单先 Caffeine，多实例部署时切换）。
+**非目标（本期不做）**：OAuth2 授权服务器 / 第三方登录 / SSO；多租户；细粒度数据权限；**Redis 本期不引入**（黑名单复用既有 PG 落库，Q3 修订；黑名单只有单一消费方，不值得为此新增中间件）。
 
 ---
 
@@ -47,7 +47,7 @@
 | 安全框架 | Spring Security | 随 Boot 4.1.3 → 7.0.x | SecurityFilterChain + Lambda DSL |
 | JWT 库 | **jjwt**（api/impl/jackson） | **0.13.0** | ✅ 决策 Q1（2026-12-07 由 0.11.5 修订） |
 | 签名算法 | **HS256**，密钥 ≥ 256 bit | — | ✅ 决策 Q5 |
-| 黑名单缓存 | **Caffeine**（本期）/ Redis（未来） | 随 Boot 管理 | ✅ 决策 Q3 |
+| 黑名单存储 | **PG**（`users.tokens_valid_after` 列 + `token_blacklist` 表） | — | ✅ 决策 Q3（2026-12-08 修订，原 Caffeine 本地缓存） |
 | 用户存储 | **JPA + PostgreSQL** | 随 Boot 管理 | ✅ 决策 Q4（本期引入数据库） |
 | 测试数据库 | H2（PG 兼容模式，test scope） | 随 Boot 管理 | [jpa.md §6](jpa.md#6-测试h2-替身) |
 | 密码存储 | BCrypt | — | Spring Security 事实标准 |
@@ -67,16 +67,16 @@
                               │                                            │
  GET /api/xxx                 │  ┌─ JwtAuthenticationFilter                │
  Authorization: Bearer <at> ─▶│  │  1. 解析 Bearer token（验签/过期/类型）  │
-                              │  │  2. 黑名单检查 jti + 用户级链撤销         │──▶ Caffeine
-                              │  │  3. 构造 Authentication(含权限)           │
-                              │  │  4. 写入 SecurityContextHolder            │
-                              │  └─▶ 业务 Controller（@PreAuthorize 可用） │
-                              │                                            │
+      │  │  2. 黑名单检查 jti + 用户级链撤销         │──▶ Caffeine→PG
+      │  │  3. 构造 Authentication(含权限)           │
+      │  │  4. 写入 SecurityContextHolder            │
+      │  └─▶ 业务 Controller（@PreAuthorize 可用） │
+      │                                            │
  POST /api/auth/refresh       │  AuthController → TokenService             │
- Refresh-Token: <rt>    ─────▶│  验 type=refresh → 复用检测 → 签发新 token │──▶ Caffeine
+ {"refreshToken":"<rt>"}─────▶│  验 type=refresh → 复用检测 → 签发新 token │──▶ Caffeine→PG
  ◀──── 新 accessToken(+rt)    │                                            │
                               │        ↕ JPA                               │
-                              │  PostgreSQL（users / user_roles 表）       │
+                              │  PostgreSQL（users / user_roles / token_blacklist）│
                               └────────────────────────────────────────────┘
 ```
 
@@ -86,13 +86,13 @@
 
 ## 3. Token 设计摘要
 
-> 机制详解（claims 表、签名密钥、签发/解析代码、旋转/复用检测/黑名单三张表）→ **[jwt.md](jwt.md)**
+> 机制详解（claims 表、签名密钥、签发/解析代码、旋转/复用检测/黑名单三类记录）→ **[jwt.md](jwt.md)**
 
 | | Access Token | Refresh Token |
 |---|---|---|
 | 用途 | 访问业务接口 | 仅换新令牌 |
 | 有效期 | **30 分钟**（`jwt.access-token-ttl`） | **7 天**（`jwt.refresh-token-ttl`） |
-| 传输 | `Authorization: Bearer <accessToken>` | `Refresh-Token: <refreshToken>`（自定义头） |
+| 传输 | `Authorization: Bearer <accessToken>` | 请求体 `{ "refreshToken": "…" }`（仅 refresh / logout 使用） |
 | 携带 roles | ✅（签发时刻快照） | ❌（刷新时从 PG 重载最新角色） |
 
 刷新策略（✅ 决策 Q2）：**旋转 + 复用检测 + 链撤销** —— 每次刷新双双换新；RT 单次使用；旧 RT 再现 = 盗用信号 → 用户级链撤销。机制见 [jwt.md §3](jwt.md#3-生命周期刷新撤销与黑名单)。
@@ -131,9 +131,9 @@ sequenceDiagram
     participant C as 客户端
     participant A as AuthController
     participant T as TokenService
-    participant B as 黑名单(Caffeine)
+    participant B as 黑名单(PG)
     participant U as UserRepository(PG)
-    C->>A: POST /api/auth/refresh (Refresh-Token)
+    C->>A: POST /api/auth/refresh {refreshToken}
     A->>T: parseRefreshToken(验签/过期/token_type)
     alt 校验失败
         A-->>C: 401 REFRESH_INVALID
@@ -150,7 +150,7 @@ sequenceDiagram
 
 ### 4.4 登出（服务端真失效）
 
-客户端携 `Authorization`（AT）+ `Refresh-Token`（RT）调 `POST /api/auth/logout` → 两个 `jti` 写入 Caffeine 黑名单（TTL = 各自剩余寿命）+ RT 登记已用 → 旧 AT `401 TOKEN_REVOKED`、旧 RT `401 REFRESH_INVALID`，**即刻生效**。机制与调用链 → [jwt.md §3.4](jwt.md#34-登出调用链)。
+客户端携 `Authorization`（AT）头 + 请求体 `{refreshToken}` 调 `POST /api/auth/logout` → 两个 `jti` 写入 PG `token_blacklist` 表（expires_at = 各自到期时刻）+ RT 登记已用 → 旧 AT `401 TOKEN_REVOKED`、旧 RT `401 REFRESH_INVALID`，**即刻生效，重启后依然生效**（Q3 修订）。机制与调用链 → [jwt.md §3.4](jwt.md#34-登出调用链)。
 
 ---
 
@@ -165,10 +165,11 @@ sequenceDiagram
 | 签名不合法 / 格式错误 | 401 | `TOKEN_INVALID` | Filter → EntryPoint |
 | 用 Refresh Token 访问业务接口 | 401 | `TOKEN_TYPE_MISMATCH` | Filter（token_type 校验） |
 | 已登出 / 被链撤销的 token | 401 | `TOKEN_REVOKED` | Filter（黑名单检查） |
-| 用户名/密码错误 | 401 | `BAD_CREDENTIALS` | AuthController |
-| 账号已禁用 | 401 | `USER_DISABLED` | AuthController（DisabledException） |
-| Refresh Token 无效/过期/类型错 | 401 | `REFRESH_INVALID` | AuthController |
-| Refresh Token 复用（盗用信号） | 401 | `REFRESH_REUSE_DETECTED` | AuthController → 链撤销 |
+| 用户名/密码错误 | 401 | `BAD_CREDENTIALS` | AuthService |
+| 账号已禁用 | 401 | `USER_DISABLED` | AuthService（DisabledException） |
+| Refresh Token 无效/过期/类型错 | 401 | `REFRESH_INVALID` | AuthService |
+| Refresh Token 复用（盗用信号） | 401 | `REFRESH_REUSE_DETECTED` | AuthService → 链撤销 |
+| refresh/logout 请求体缺失或 refreshToken 空白 | 400 | `VALIDATION_FAILED` | AuthExceptionHandler（`@NotBlank`） |
 | 已认证但权限不足 | 403 | `ACCESS_DENIED` | AccessDeniedHandler |
 
 统一响应体（Q10，与业务错误同形）：`{ "code": "TOKEN_EXPIRED", "message": "..." }` —— `code` 为大写错误码字符串，HTTP 状态码单独表达 401/403。旧五字段样例（数字 code + `error`/`path`/`timestamp`）已废弃。
@@ -190,8 +191,11 @@ com.esmile.auth/
 ├── handler/   RestAuthenticationEntryPoint · RestAccessDeniedHandler   # spring-security.md §8
 │             AuthExceptionHandler        # auth 专属 @RestControllerAdvice（不扩 shop advice 包范围）
 ├── model/     LoginUser · AccessClaims   # LoginUser 映射来源 jpa.md §3
+├── entity/    TokenBlacklistEntity        # token_blacklist 表（jti 级黑名单，Q3 修订）
+├── repository/ TokenBlacklistRepository
 ├── service/   AuthService · TokenService(jwt.md §2)
-│             TokenBlacklistService · CaffeineTokenBlacklist(jwt.md §3)
+│             TokenBlacklistService · PgTokenBlacklist(jwt.md §3)
+│               # cutoff 落 shop.UserEntity.tokens_valid_after（users 表归 shop，Q8 桥接不搬移）
 ├── user/      DatabaseUserDetailsService # 桥接 shop.UserRepository，jpa.md §3
 └── support/   AuthContext(spring-security.md §7) · AuthErrorCode · AuthApiException
                AuthErrorAttributes · AuthErrorResponseWriter
@@ -219,6 +223,7 @@ jwt:
   issuer: springboot-in-action
   access-token-ttl: 30m
   refresh-token-ttl: 7d
+  blacklist-cache-ttl: 5s        # 读缓存 TTL（跨实例不一致窗口上限）
 ```
 
 字段详解：datasource / ddl-auto / OSIV → [jpa.md §5](jpa.md#5-配置详解)；secret 校验与密钥管理 → [jwt.md §2.2](jwt.md#22-密钥管理)。
@@ -235,7 +240,7 @@ jwt:
 
 ### 8.2 刷新 `POST /api/auth/refresh`（permitAll）
 
-请求头 `Refresh-Token: <refreshToken>`（无请求体）→
+请求体 `{ "refreshToken": "<rt>" }`（缺失/空白 → 400 `VALIDATION_FAILED`）→
 成功 200：同 8.1 结构（两个 token 均新签发）；失败 401：`REFRESH_INVALID` / `REFRESH_REUSE_DETECTED`（前端跳登录页）。
 
 ### 8.3 当前用户 `GET /api/auth/me`（需认证）
@@ -244,7 +249,7 @@ jwt:
 
 ### 8.4 登出 `POST /api/auth/logout`（需认证）
 
-请求头同时携带 `Authorization`（AT）+ `Refresh-Token`（RT）→ `204 No Content`；此后旧 AT → `TOKEN_REVOKED`、旧 RT → `REFRESH_INVALID`。
+请求头 `Authorization: Bearer <at>` + 请求体 `{ "refreshToken": "<rt>" }` → `204 No Content`；此后旧 AT → `TOKEN_REVOKED`、旧 RT → `REFRESH_INVALID`。
 
 ### 8.5 权限演示 `GET /api/admin/dashboard`（`@PreAuthorize("hasRole('ADMIN')")`）
 
@@ -266,7 +271,7 @@ jwt:
 | S8 | 时钟偏移 | 60 秒 clock skew |
 | S9 | 暴力破解登录 | 本期不处理；生产网关限流 + 失败锁定 |
 | S10 | 登出残留 | ✅ 已解决：jti 黑名单登出即失效；RT 复用触发链撤销 |
-| S11 | 多实例黑名单不共享 | Caffeine 单机缓存；接口已预留，多实例时切 Redis |
+| S11 | 黑名单随重启/多实例失效 | ✅ Q3 修订（2026-12-08）解决：黑名单落 PG，重启不丢、多实例天然共享；**读缓存（2026-12-09）**：`CachedTokenBlacklist` 在 PG 前做 Caffeine read-through（TTL 5s 可配），单实例写穿即时，跨实例 ≤TTL 有界窗口 |
 
 ---
 
@@ -283,7 +288,7 @@ jwt:
 | T5 | 有效 AT 访问 /me | 200 · 用户角色正确 | T13 | ROLE_USER 访问 admin 接口 | 403 · ACCESS_DENIED |
 | T6 | 篡改签名 token | 401 · TOKEN_INVALID | T14 | ROLE_ADMIN 访问同一接口 | 200 |
 | T7 | 过期 Access Token | 401 · TOKEN_EXPIRED | T15 | Service 层 AuthContext 取值 | 与登录用户一致 |
-| T8 | 用 RT 调业务接口 | 401 · TOKEN_TYPE_MISMATCH | | 黑名单淘汰行为 | CaffeineTokenBlacklist 单测覆盖 |
+| T8 | 用 RT 调业务接口 | 401 · TOKEN_TYPE_MISMATCH | | 黑名单持久化行为 | PgTokenBlacklist 单测覆盖（H2）；「重启后旧 token 仍失效」8081 手工验证 |
 
 ---
 
@@ -296,9 +301,11 @@ jwt:
 |---|---|---|---|---|
 | **M1 依赖与配置** | pom 加 `starter-security` / jjwt 0.13.0 三件套 / `caffeine` / `spring-security-test`(test)；`JwtProperties`（绑定期校验 secret Base64 解码 ≥32 字节）；application.yml 增 `jwt:` 段；主类补 `@ConfigurationPropertiesScan`；**同块落最小 SecurityConfig（STATELESS + CSRF off + 全 permitAll），否则 starter-security 默认链会让既有测试全红**（锁紧推迟到 M4） | `auth/config/JwtProperties`、`auth/config/SecurityConfig`（临时全放行） | `mvn test` 全绿；应用启动连上 PG | review → commit |
 | **M2 用户体系** | `LoginUser`（implements UserDetails，userId 字符串化进 sub）+ `DatabaseUserDetailsService`（桥接 `shop.UserRepository`，查无抛 `UsernameNotFoundException`）；`DataInitializer` 追加 disabled 种子（enabled=false，密码同 123456，幂等） | `auth/model/LoginUser`、`auth/user/DatabaseUserDetailsService` | H2 集成测试：admin 加载角色/密码正确；disabled 账号 `isEnabled=false` | review → commit |
-| **M3 Token 与黑名单** | `TokenService`（**全模块唯一直接依赖 jjwt 的类**）+ `AccessClaims`；`TokenBlacklistService` 接口 + `CaffeineTokenBlacklist` 三张表（revokedJti / usedRefresh 按剩余寿命淘汰、userCutoff 固定 8 天、maximumSize 100_000） | `auth/model/AccessClaims`、`auth/service/TokenService`、`auth/service/TokenBlacklistService`、`auth/service/CaffeineTokenBlacklist` | 单测：往返一致、过期（负 TTL 构造不 sleep）、篡改、token_type、iss；黑名单淘汰（注入假 Ticker） | review → commit |
-| **M4 安全链路与接口** | SecurityConfig 完整版（Q9 白名单 + `anyRequest().authenticated()` + `addFilterBefore(UsernamePasswordAuthenticationFilter.class)` + `@EnableWebSecurity` + `@EnableMethodSecurity` + AuthenticationManager bean）；`JwtAuthenticationFilter`（只翻译不拦截）；两个 401/403 Handler 输出 `{code,message}`；`AuthController` 四接口 + `AuthExceptionHandler`；既有 shop 测试补 `@WithMockUser`；Bruno 新增 `auth/` 文件夹 + `environments/Lab.bru`（baseUrl=8081） | `auth/filter/JwtAuthenticationFilter`、`auth/handler/RestAuthenticationEntryPoint`、`auth/handler/RestAccessDeniedHandler`、`auth/handler/AuthExceptionHandler`、`auth/AuthController`、`auth/controller/dto/*`、`auth/support/AuthErrorCode`、`auth/support/AuthApiException`、`auth/support/AuthErrorAttributes`、`auth/support/AuthErrorResponseWriter` | `mvn test` 全绿；8081 实例 + `bruno run auth --env Lab` 全链路（登录→访问→刷新→复用检测→登出→旧 token 全灭），完事停实例 | review → commit（太大可拆 4a 链路 / 4b 接口两个 commit） |
+| **M3 Token 与黑名单** | `TokenService`（**全模块唯一直接依赖 jjwt 的类**）+ `AccessClaims`；`TokenBlacklistService` 接口 + `CaffeineTokenBlacklist` 三张表（revokedJti / usedRefresh 按剩余寿命淘汰、userCutoff 固定 8 天、maximumSize 100_000；**M4 已由 PG 版替换，见下**） | `auth/model/AccessClaims`、`auth/service/TokenService`、`auth/service/TokenBlacklistService`、`auth/service/CaffeineTokenBlacklist` | 单测：往返一致、过期（负 TTL 构造不 sleep）、篡改、token_type、iss；黑名单淘汰（注入假 Ticker） | review → commit |
+| **M4 安全链路与接口** | SecurityConfig 完整版（Q9 白名单 + `anyRequest().authenticated()` + `addFilterBefore(UsernamePasswordAuthenticationFilter.class)` + `@EnableWebSecurity` + `@EnableMethodSecurity` + AuthenticationManager bean）；`JwtAuthenticationFilter`（只翻译不拦截）；两个 401/403 Handler 输出 `{code,message}`；`AuthController` 四接口 + `AuthExceptionHandler`；既有 shop 测试补 `@WithMockUser`；Bruno 新增 `auth/` 文件夹 + `environments/Lab.bru`（baseUrl=8081）；**黑名单持久化 PG（Q3 修订，2026-12-08）**：`shop.UserEntity` 加 `tokensValidAfter` 列（cutoff）+ `TokenBlacklistEntity`/`TokenBlacklistRepository`（jti 级）+ `PgTokenBlacklist`（读时惰性忽略过期行 + `@Scheduled` 每小时清理）替换 `CaffeineTokenBlacklist`（连同其单测与 caffeine 依赖一并删除）；主类补 `@EnableScheduling` | `auth/filter/JwtAuthenticationFilter`、`auth/handler/RestAuthenticationEntryPoint`、`auth/handler/RestAccessDeniedHandler`、`auth/handler/AuthExceptionHandler`、`auth/AuthController`、`auth/controller/dto/*`、`auth/support/AuthErrorCode`、`auth/support/AuthApiException`、`auth/support/AuthErrorAttributes`、`auth/support/AuthErrorResponseWriter`、`auth/entity/TokenBlacklistEntity`、`auth/repository/TokenBlacklistRepository`、`auth/service/PgTokenBlacklist` | `mvn test` 全绿；8081 实例 + `bruno run auth --env Lab` 全链路（登录→访问→刷新→复用检测→登出→旧 token 全灭）；**重启 8081 实例后旧 AT/RT 仍 401**；完事停实例 | review → commit（太大可拆 4a 链路 / 4b 接口 / 4c 黑名单 PG 三个 commit） |
 | **M5 全局权限与测试** | `/api/admin/dashboard` `@PreAuthorize("hasRole('ADMIN')")` 演示；`AuthContext` 工具类；异步取用户（`DelegatingSecurityContextAsyncTaskExecutor` 包装）；T1–T15 落齐 | `auth/support/AuthContext`、测试类 | T1–T15 全绿；Bruno auth 文件夹全绿；shop/jvm 行为不回退 | review → commit |
+
+> **4d 读缓存（2026-12-09 追加，随 4c 一起评审）**：`CachedTokenBlacklist`（`@Primary`，Caffeine read-through + 写穿）替换注入点，TTL = `jwt.blacklist-cache-ttl`（默认 5s）；6 条单测（命中/过期回源/写穿/链撤销整清）；跨实例 ≤TTL 有界窗口记入 [jwt.md §3.3](jwt.md#33-黑名单三类记录pg-落库)。
 
 ---
 
@@ -307,12 +314,12 @@ jwt:
 | # | 决策点 | 结论 | 备注 |
 |---|---|---|---|
 | Q1 | JWT 库 | **jjwt 0.13.0** | 2026-12-07 修订（原 0.11.5）；0.12+ 新 API，生成/解析透明，适合教学仓库 |
-| Q2 | 刷新策略 | **旋转 + 复用检测 + 链撤销** | Caffeine 支撑，完整方案 |
-| Q3 | 登出黑名单 | **本期就做，Caffeine 本地缓存** | 未来引入 Redis，接口已预留 |
+| Q2 | 刷新策略 | **旋转 + 复用检测 + 链撤销** | PG 持久化黑名单支撑，完整方案 |
+| Q3 | 登出黑名单 | **本期就做；存储 2026-12-08 修订：Caffeine 本地缓存 → PG 落库** | 动因：Caffeine 随重启丢失 = 登出/链撤销语义塌；黑名单只有单一消费方，不值得为它引 Redis；接口 `TokenBlacklistService` 不变，只换实现类。**备选已否**：users 表存单 RT（白名单式）——仅支持单会话（后登录踢前者）、登出后 AT 仍有 ≤30m 真空、刷新增写与业务同抢 users 行 |
 | Q4 | 用户数据源 | **JPA + PostgreSQL（本期引入）** | 种子账号 admin/user；测试 H2 替身 |
 | Q5 | 签名算法 | **HS256** | 密钥 ≥256bit，环境变量注入 |
 | Q6 | 错误码风格 | 大写字符串枚举 | 按推荐执行 |
-| Q7 | Refresh 头名 | `Refresh-Token` | 按推荐执行 |
+| Q7 | Refresh Token 传输 | **请求体 `{refreshToken}`**（2026-12-08 修订，原 `Refresh-Token` 自定义头） | 贴 OAuth2 主流（RFC 6749 §6 `refresh_token` 走 body）；字段缺失/空白 → 400 `VALIDATION_FAILED`，与 login `@NotBlank` 同口径 |
 | Q8 | users 表落地时机 | **随业务骨架提前落地（2026-11-28），扩列 phone/id_card** | 脱敏切面素材；M1 直接复用，详见 shop.md |
 | Q9 | 既有接口保护范围 | **业务全锁 + 排查现场白名单**（2026-12-07） | `anyRequest().authenticated()`；白名单仅 `/api/auth/login`、`/api/auth/refresh`、`/oom/**`、`/cpu/**`、`/aop/**`、`/actuator/health`；既有 shop 测试补 `@WithMockUser` |
 | Q10 | 401/403 错误体 | **统一 `{code,message}`**（2026-12-07） | `code` 存大写错误码字符串；废弃旧五字段样例（`error`/`path`/`timestamp`/数字 code） |

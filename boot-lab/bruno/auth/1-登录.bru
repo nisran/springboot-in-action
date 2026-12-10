@@ -1,0 +1,43 @@
+meta {
+  name: 登录
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "admin",
+    "password": "123456"
+  }
+}
+
+script:post-response {
+  bru.setEnvVar("accessToken", res.getBody().accessToken);
+  bru.setEnvVar("refreshToken", res.getBody().refreshToken);
+}
+
+docs {
+  POST /api/auth/login：admin/123456 走 AuthenticationManager → DaoAuthenticationProvider
+  → DatabaseUserDetailsService（users 表）→ BCrypt 校验，返回双 token。
+  响应脚本把 accessToken / refreshToken 存进环境变量，供后续请求与 shop/actuator 文件夹复用。
+  失败：401 BAD_CREDENTIALS；禁用账号（disabled/123456）：401 USER_DISABLED。
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("双 token", function() {
+    expect(res.getBody().accessToken).to.be.a("string").and.not.empty;
+    expect(res.getBody().refreshToken).to.be.a("string").and.not.empty;
+  });
+  test("expiresIn 1800", function() {
+    expect(res.getBody().expiresIn).to.equal(1800);
+  });
+}

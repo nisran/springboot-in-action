@@ -3,8 +3,8 @@ package com.esmile.auth.service;
 import java.time.Instant;
 
 /**
- * 黑名单接口（jwt.md §3.3）：三张表 —— 登出 jti、已用 refresh、用户级链撤销。
- * 本期 Caffeine 单机实现；多实例时新增 Redis 实现即可，调用方零改动。
+ * 黑名单接口（jwt.md §3.3）：三类记录 —— 登出 jti、已用 refresh、用户级链撤销。
+ * 实现为 PgTokenBlacklist（重启不丢、多实例共享）；调用方只依赖接口。
  */
 public interface TokenBlacklistService {
 

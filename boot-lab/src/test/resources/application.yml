@@ -14,3 +14,4 @@ jwt:
   issuer: springboot-in-action-test
   access-token-ttl: 30m
   refresh-token-ttl: 7d
+  blacklist-cache-ttl: 5s

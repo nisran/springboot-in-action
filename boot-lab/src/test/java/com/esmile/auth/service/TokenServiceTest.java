@@ -30,8 +30,8 @@ class TokenServiceTest {
     private static final String ISSUER = "test-issuer";
     private static final SecretKey KEY = Keys.hmacShaKeyFor(Decoders.BASE64.decode(SECRET));
 
-    private final JwtProperties props =
-            new JwtProperties(SECRET, ISSUER, Duration.ofMinutes(30), Duration.ofDays(7));
+    private final JwtProperties props = new JwtProperties(
+            SECRET, ISSUER, Duration.ofMinutes(30), Duration.ofDays(7), Duration.ofSeconds(5));
     private final TokenService tokenService = new TokenService(props);
     private final LoginUser user =
             LoginUser.of("1002", "admin", "hash", true, Set.of(AppRole.ROLE_ADMIN));

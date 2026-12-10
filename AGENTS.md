@@ -35,6 +35,8 @@
 
 - **Boot 4 无 starter-aop**：`org.aspectj:aspectjweaver` 直接依赖，scope 必须 compile（runtime 会把 AspectJ API 挡在编译类路径外）；AopAutoConfiguration 仍在 spring-boot-autoconfigure。
 - **Boot 4 升级史坑**（原 agent.md 内容救回）：Security 7 的 pattern 必须 `/` 开头；Batch 6 包名大挪移 + JobOperator；starter-batch 不带 jdbc；R2DBC 表名要加引号；MockMvc 测试注解换新包（`org.springframework.boot.webmvc.test.autoconfigure`）；Jackson 3 包名 `tools.jackson`；JDK 23+ 编译需 `<proc>full</proc>`（否则 lombok 全项目"找不到符号"）。
+- **Boot 4 安全测试独立 starter**：`@WithMockUser` + MockMvc 的安全上下文自动配置不再随 `starter-test`，必须单独加 `spring-boot-starter-security-test`（test scope）；只加裸 `spring-security-test` 会 401。
+- **测试 yml 整体覆盖主配置**：`src/test/resources/application.yml` 与主配置同名时测试类路径优先、**整份替换**（不是合并），主 yml 的 `jwt:` 等自定义段必须在测试 yml 再写一遍。
 - **搬包/删类后必须 `mvn clean`**：增量编译不删源码已搬走的孤儿 .class，会报 ConflictingBeanDefinitionException 全测试挂；IDEA 对应动作是 Rebuild Project。
-- **Bruno**：只能在集合根（`boot-lab/bruno`）跑、且按文件夹跑（`run shop --env Local`）——**绝不能跑全集合**，`jvm/` 的 OOM 请求会把应用打到挂住；`res.getBody()` 对 JSON 返回**已解析对象**，断言按字段取；测试块名是 `tests` 不是 `test`（写错→解析失败只显示 File Info）；新增端点同步加 .bru，别另起 curl/Postman。
+- **Bruno**：只能在集合根（`boot-lab/bruno`）跑、且按文件夹跑（`run shop --env Local`）——**绝不能跑全集合**，`jvm/` 的 OOM 请求会把应用打到挂住；`res.getBody()` 对 JSON 返回**已解析对象**，断言按字段取；测试块名是 `tests` 不是 `test`（写错→解析失败只显示 File Info）；新增端点同步加 .bru，别另起 curl/Postman。**JWT 上线后**：先跑 `auth/1-登录`（脚本把双 token 存进环境变量），再跑 shop/actuator；这两个文件夹的请求已引用 `{{accessToken}}`。
 - **OOM 纪律**：`/oom/heap` 绝不能进自动化测试或全集合跑（会把 JVM 打到 OOM）；练习实例建议挂 `-XX:+ExitOnOutOfMemoryError`。

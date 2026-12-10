@@ -8,7 +8,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,6 +30,16 @@ public interface UserRepository extends JpaRepository<UserEntity, Long>,
     @Modifying
     @Query("update UserEntity u set u.points = u.points + :points where u.id = :userId")
     int incrementPoints(@Param("userId") Long userId, @Param("points") int points);
+
+    /** 链撤销：把该用户的 token 纪元推进到 cutoff（jwt.md §3.3）；调用方无事务，故事务声明在仓库层。 */
+    @Transactional
+    @Modifying
+    @Query("update UserEntity u set u.tokensValidAfter = :cutoff where u.id = :userId")
+    int updateTokensValidAfter(@Param("userId") Long userId, @Param("cutoff") Instant cutoff);
+
+    /** 无值/无此用户 → empty，均表示未撤销。 */
+    @Query("select u.tokensValidAfter from UserEntity u where u.id = :userId")
+    Optional<Instant> findTokensValidAfterById(@Param("userId") Long userId);
 
     /** 接口投影：SQL 只 select 三列，列表页不查 password/idCard/roles */
     List<UserSummaryView> findByUsernameContaining(String keyword);
