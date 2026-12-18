@@ -12,7 +12,9 @@ import org.springframework.stereotype.Component;
 
 /**
  * 黑名单读缓存（jwt.md §3.3）：Caffeine read-through 垫在 PG 前，真相永远在库里。
- * 写穿保证本实例即时生效；跨实例的已知代价 = 最多 TTL 内可能放行刚被吊销的 token。
+ * 写穿保证本实例即时生效。已知问题（2026-12-18 拍板不修，详见 jwt.md §3.3）：
+ * put/invalidateAll 只生效于本实例，其他实例的旧值要等 TTL 才回源——窗口内刚吊销的
+ * token 可能被放行、RT 复用检测可被绕过（跨实例并发 refresh 双双成功，链撤销不触发）。
  */
 @Primary
 @Component

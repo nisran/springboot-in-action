@@ -1,6 +1,6 @@
 # JWT 专题：令牌设计、签发与生命周期
 
-> 归属：`boot-lab/docs` · 类型：实现规格 · 更新：2026-12-09 · v2.3（黑名单落 PG + 读缓存）
+> 归属：`boot-lab/docs` · 类型：实现规格 · 更新：2026-12-18 · v2.4（读缓存已知问题拍板记录）
 > 上游：[PRD 总纲](jwt-auth-design.md) · 文档地图：[README.md](README.md)
 > **本文职责**：Token 层 —— claims、签名密钥、签发/解析、TTL、旋转+复用检测、黑名单三类记录、实现约束。
 > Filter 如何消费 token → [spring-security.md](spring-security.md)；roles 数据从哪来 → [jpa.md](jpa.md)。
@@ -176,6 +176,7 @@ public AccessClaims parseAccessToken(String token) {
 - **`userCutoff` 从 8 天 TTL 改为持久列**：cutoff 是用户属性（「token 纪元」），每用户一行、语义永久；旧 Caffeine 版 8 天过期只是内存实现的近似（保护对象最长是 7d 的 RT）；
 - **接口化**：`TokenBlacklistService` 接口 + `PgTokenBlacklist` 实现 + `CachedTokenBlacklist` 装饰器；Filter/AuthService 零改动。
 - **读缓存（2026-12-09 加）**：`CachedTokenBlacklist`（`@Primary`）垫在 PG 前做 Caffeine read-through，TTL = `jwt.blacklist-cache-ttl`（默认 5s）。**写穿**：本实例登出/复用登记即时生效；链撤销触发整清 cutoff 缓存。**跨实例已知窗口：≤TTL 内可能放行刚被吊销的 token**（有界不一致，接受该代价换读性能）；缓存只是加速层，清空/重启不影响任何正确性——真相永远在 PG。
+- **已知问题、拍板不修（2026-12-18）**：put 与 `invalidateAll` 只生效于本实例，其他实例缓存里的旧值要等 TTL 才回源。窗口内后果：① 刚被吊销/标记已用的 token 可能被放行；② RT 复用检测可被绕过——受害者在 A 实例登记后，同一 RT 在 B 实例 ≤TTL 内 refresh 仍成功，盗用链撤销不触发；③ 链撤销后其他实例 ≤TTL 内仍可能放行 cutoff 之前的 token。**拍板：接受该有界窗口，不修改**；备选（缩短 TTL / 安全读路径 bypass / 换共享 Redis 删缓存）均未采用。
 
 ### 3.4 登出调用链
 
