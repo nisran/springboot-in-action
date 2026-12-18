@@ -11,12 +11,13 @@ get {
 }
 
 docs {
-  show-details: always，能看到各组件（diskSpace/ping 等）明细。
+  show-details: always，能看到各组件（db/redis/diskSpace/ping 等）明细。
 }
 
 tests {
   test("health UP", function() {
     expect(res.getStatus()).to.equal(200);
     expect(res.getBody().status).to.eql("UP");
+    expect(res.getBody().components.redis.status).to.eql("UP");
   });
 }

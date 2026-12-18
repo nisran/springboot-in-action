@@ -15,6 +15,7 @@
 | [jpa.md](jpa.md) | **JPA 专题** | **数据层 How**：users/user_roles 模型、Repository、用户加载、种子数据、ddl-auto、H2 测试替身、实现约束 | 动用户表、角色模型、DB 配置 |
 | [jpa-lab.md](jpa-lab.md) | **JPA 实验记录** | **08 章实现线**：按笔记 §02 逐块实现，每块 = 代码 + 测试 + 记录（独立 commit） | 查某教学块的实现与结论 |
 | [shop.md](shop.md) | **Shop 专题** | **业务骨架 How**：products/orders 模型、下单主链路、API 契约、种子数据、实现约束 | 动业务实体、下单流程、shop 接口 |
+| [redis.md](redis.md) | **Redis 专题** | **缓存层 How**：客户端选型、连接配置、Cache-Aside 编排与实现约束 | 接 Redis、动缓存、加缓存场景 |
 | [data-model.md](data-model.md) | **数据模型速查** | **七张表 ER 图与关键字段口径**：关系（物理/逻辑）、易错字段、建表约定 | 看表、加表、理表间关系 |
 | [mvc.md](mvc.md) | **MVC 专题** | **请求级拦截器 How**：requestId、访问日志、注册顺序、边界与 MUST | 动拦截器、加请求上下文 |
 
@@ -45,6 +46,7 @@
 | 换 Redis（未来） | 黑名单策略不变，换实现类 | 无需改 | | | ✅ 决策记录补记 |
 
 > **MVC 拦截器线（2026-12-01 新增）**：requestId / 访问日志 / 注册顺序 / 路径排除变化 → [mvc.md](mvc.md)；涉及接口契约（幂等 header、409）时同时改 [shop.md](shop.md)。
+> **Redis 缓存线（2026-12-18 新增）**：Redis 接入 / 连接配置 / 缓存编排变化 → [redis.md](redis.md)；涉及业务接口契约时同步对应业务文档（shop.md 等）。
 > **表结构变更（新表 / 新列 / 关系变化）** → 先改 JPA 实体（真源），再同步 [data-model.md](data-model.md) 的 ER 图与字段口径，以及对应专题。
 
 ## 4. 变更铁律

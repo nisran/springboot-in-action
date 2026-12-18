@@ -1,0 +1,56 @@
+# Redis 接入与缓存层
+
+> 归属：`boot-lab/docs` · 类型：专题 How · 维护起点：2026-12-18
+> **本文职责**：Redis 接入（客户端、连接、验证）与缓存层编排（Cache-Aside）的 How 与实现约束。
+> Redis 线没有独立 PRD——决策记录（为什么这么做）也记在本文。
+
+## 1. 客户端选型（决策记录）
+
+| 项 | 决定 | 理由 |
+|---|---|---|
+| 客户端 | **Lettuce**（starter 自带，Boot 默认） | Netty 底座、连接共享线程安全、同步/异步一体；Jedis 同步简单、Redisson 偏分布式锁与成套工具——教学线只要连接与数据结构，选默认即可 |
+| starter | `spring-boot-starter-data-redis` | Boot 4.1.3 BOM 仍叫原名（不像 web→webmvc 那批改名），已在本地 BOM 核实 |
+
+不引 Jedis / Redisson：无对应需求（无连接池调优、无分布式锁），多一个客户端就多一份序列化与配置分叉。
+
+## 2. 连接配置
+
+`application.yml` → `spring.data.redis`（Boot 3+ 前缀；老的 `spring.redis` 已不存在）：
+
+| 配置 | 值 | 说明 |
+|---|---|---|
+| `spring.data.redis.host` | `${REDIS_HOST:localhost}` | 与 PG 同款环境变量覆盖风格 |
+| `spring.data.redis.port` | `${REDIS_PORT:6379}` | |
+
+本机基线：brew `redis 8.6.2` 常驻服务，`redis-cli ping` → `PONG`。
+连接池：Lettuce 单连接共享即可支撑教学量级，不配池。
+已知无害告警：启动/测试日志出现 `Can not find io.netty.resolver.dns.macos...`（Netty 缺原生 DNS 解析器，回退系统默认；本地 localhost 直连不走 DNS，不补依赖消音）。
+
+## 3. 验证方式（怎么知道接上了）
+
+starter 自动装配 `RedisHealthIndicator`，本块**零业务代码**，验证走健康检查：
+
+```
+GET /actuator/health → components.redis.status = "UP"
+```
+
+bruno：`actuator/1-health` 已断言 redis 组件 UP——Redis 没起或没接上，该请求会红。
+
+## 4. 实现约束（MUST）
+
+1. **测试不碰真实 Redis**：缓存组件必须可注入假实现（沿用 `CachedTokenBlacklist` 的构造注入模式），与 jpa.md §6「测试用 H2 替身」同一条纪律；
+2. **缓存只是加速层，真相永远在 DB**——缓存清空 / 重启 / 整体失效不允许影响任何正确性；
+3. key 命名 = `业务名:{id}`；value = JSON 字符串（StringRedisTemplate + Jackson），**禁 JDK 序列化**（二进制 redis-cli 不可读、类版本脆）；
+4. Cache-Aside 写路径顺序固定：**先更新 DB，再删缓存**（写「更新」而非「删除」会被并发读的旧值回填盖掉——那是延迟双删要修的洞，本线不采用）。
+
+## 5. 缓存线计划（决策记录 · 待落地）
+
+- 2026-12-18 拍板：Cache-Aside 落在**新造业务场景**（不挂 shop 商品详情）；实现用**手写 StringRedisTemplate 编排**，不用 `@Cacheable` 声明式——先把 get→miss 回源→set、先更 DB 再 DEL 的每一步看清。
+- 明确不塞进第一个场景（每个都是后续独立块）：穿透 / 击穿 / 雪崩、延迟双删、binlog/Canal 同步、`@Cacheable` 声明式对比、分布式锁、JWT 黑名单迁 Redis。
+- JWT 黑名单**不迁** Redis：jwt.md §3.3 Q3 决策不变；README.md §3 的「换 Redis（未来）」行只在真换实现类那天生效。
+
+## 改动同步提醒
+
+- 改连接配置 / 客户端 / starter → 本文 §1–§3；
+- 缓存编排（Cache-Aside 代码）变化 → 本文 §4 + 对应业务专题文档；
+- 涉及业务接口契约变化 → 同步对应业务文档（shop.md 等）。
