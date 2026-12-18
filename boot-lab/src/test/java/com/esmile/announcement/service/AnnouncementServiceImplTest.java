@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.esmile.announcement.cache.AnnouncementCache;
+import com.esmile.announcement.cache.AnnouncementEvictStrategy;
 import com.esmile.announcement.entity.AnnouncementEntity;
 import com.esmile.announcement.model.UpdateAnnouncementRequest;
 import com.esmile.announcement.repository.AnnouncementRepository;
@@ -36,6 +37,8 @@ class AnnouncementServiceImplTest {
     private AnnouncementRepository announcementRepository;
     @Mock
     private AnnouncementCache announcementCache;
+    @Mock
+    private AnnouncementEvictStrategy evictStrategy;
     @InjectMocks
     private AnnouncementServiceImpl announcementService;
 
@@ -75,7 +78,7 @@ class AnnouncementServiceImplTest {
     }
 
     @Test
-    void updateSavesDbThenEvictsCache() {
+    void updateSavesDbThenRunsEvictStrategy() {
         AnnouncementEntity existing = entity(1L, "旧标题", "旧内容", true);
         when(announcementRepository.findById(1L)).thenReturn(Optional.of(existing));
         when(announcementRepository.save(existing)).thenReturn(existing);
@@ -85,9 +88,9 @@ class AnnouncementServiceImplTest {
 
         assertThat(result.getTitle()).isEqualTo("新标题");
         assertThat(result.isEnabled()).isFalse();
-        InOrder inOrder = inOrder(announcementRepository, announcementCache);
+        InOrder inOrder = inOrder(announcementRepository, evictStrategy);
         inOrder.verify(announcementRepository).save(existing);   // 先更新 DB
-        inOrder.verify(announcementCache).evict(1L);            // 再删缓存
+        inOrder.verify(evictStrategy).afterDbUpdate(1L);        // 再跑写策略（aside=删一次 / double-delete=双删）
     }
 
     @Test
@@ -99,6 +102,7 @@ class AnnouncementServiceImplTest {
 
         verify(announcementRepository, never()).save(any());
         verifyNoInteractions(announcementCache);
+        verifyNoInteractions(evictStrategy);
     }
 
     private AnnouncementEntity entity(Long id, String title, String content, boolean enabled) {

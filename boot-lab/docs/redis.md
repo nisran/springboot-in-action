@@ -74,6 +74,21 @@ bruno：`actuator/1-health` 已断言 redis 组件 UP——Redis 没起或没接
 | 测试 | Mockito 单测（mock repo/cache 验编排顺序；mock StringRedisTemplate 验 key/TTL/JSON 往返），**不碰真实 Redis**（§4-1） |
 | bruno | `bruno/announcement/` 三连：详情连跑看 MISS→HIT → 更新看 EVICT → 再查看重建 |
 
+## 7. 延迟双删（V2 写策略，2026-12-18）
+
+修的洞 = miss 回填竞态：读线程「DB 读到旧值 → put 回填」的缝里卡进写线程的 save+evict，回填发生在删除之后，旧值脏到 TTL。写路径抽成策略接口 `AnnouncementEvictStrategy`（只接管 save 之后的缓存动作；读路径与缓存原语 get/put/evict 两版完全一致——原语不动，策略换编排）：
+
+| 策略 | 写路径动作 | 生效条件（`app.announcement.write-strategy`） |
+|---|---|---|
+| `ImmediateEvictStrategy`（默认） | evict 一次 = Cache-Aside 现状 | `aside`（缺省同） |
+| `DelayedDoubleEvictStrategy` | evict → 调度 Δ 后第二次 evict | `double-delete`（调度器 bean 同条件装配，`ann-evict-` 线程） |
+
+- Δ = `app.announcement.double-delete-delay`（默认 500ms）：经验值，覆盖一次回源耗时即可，非精确科学；
+- **只减窗不消除**：第二删也可能丢（进程重启/调度丢失）——binlog/CDC（Change Data Capture，变更数据捕获）才是终态方案；
+- 二次删幂等无害：删的是 key，回填永远来自 DB 当前值，最坏多一次 miss；
+- 切换 = 改 yml 重启（同 aop 开关流）；控制台指纹：double-delete 下一条 PUT 两条 `EVICT`（间隔 Δ）；
+- Framework 7 坑：`TaskScheduler.schedule(Runnable, Duration)` 重载已删，只能 `Instant`/`Trigger`。
+
 ## 改动同步提醒
 
 - 改连接配置 / 客户端 / starter → 本文 §1–§3；

@@ -20,7 +20,7 @@
 | 接口 | 鉴权 | 说明 |
 |---|---|---|
 | `GET /api/announcements/{id}` | 登录 | 读路径：Cache-Aside miss 回源回填（[redis.md §6](redis.md#6-cache-aside-编排落地站点公告-2026-12-18)） |
-| `PUT /api/announcements/{id}` | `@PreAuthorize("hasRole('ADMIN')")`，否则 403 | 全量替换 title/content/enabled；写路径：**先更新 DB 再删缓存** |
+| `PUT /api/announcements/{id}` | `@PreAuthorize("hasRole('ADMIN')")`，否则 403 | 全量替换 title/content/enabled；写路径：**先更新 DB 再删缓存**（V2 延迟双删可选策略 → [redis.md §7](redis.md)） |
 
 错误体统一 `{code,message}`：
 

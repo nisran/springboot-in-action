@@ -26,6 +26,8 @@ jwt:
 app:
   announcement:
     cache-ttl: 30m             # 公告缓存 TTL（redis.md §6）
+    write-strategy: aside      # aside=删一次（默认）| double-delete=延迟双删（redis.md §7）
+    double-delete-delay: 500ms # 二次删除延迟：经验值，覆盖一次回源耗时即可
   aop:
     log:
       enabled: true           # 日志切面（@Loggable）

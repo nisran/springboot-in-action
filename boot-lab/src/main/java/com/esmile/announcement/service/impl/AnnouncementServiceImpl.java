@@ -1,6 +1,7 @@
 package com.esmile.announcement.service.impl;
 
 import com.esmile.announcement.cache.AnnouncementCache;
+import com.esmile.announcement.cache.AnnouncementEvictStrategy;
 import com.esmile.announcement.entity.AnnouncementEntity;
 import com.esmile.announcement.model.UpdateAnnouncementRequest;
 import com.esmile.announcement.repository.AnnouncementRepository;
@@ -22,6 +23,7 @@ public class AnnouncementServiceImpl implements AnnouncementService {
 
     private final AnnouncementRepository announcementRepository;
     private final AnnouncementCache announcementCache;
+    private final AnnouncementEvictStrategy evictStrategy;
 
     @Override
     public AnnouncementEntity get(Long id) {
@@ -45,7 +47,7 @@ public class AnnouncementServiceImpl implements AnnouncementService {
         existing.setContent(request.content());
         existing.setEnabled(request.enabled());
         AnnouncementEntity saved = announcementRepository.save(existing);
-        announcementCache.evict(id);   // Cache-Aside：save 返回即已提交（自事务），先 DB 后删缓存
+        evictStrategy.afterDbUpdate(id);   // 写策略接管：aside=删一次；double-delete=延迟双删（redis.md §7）
         return saved;
     }
 }
