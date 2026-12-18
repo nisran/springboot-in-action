@@ -1,0 +1,37 @@
+meta {
+  name: 更新公告（先更 DB 再删缓存）
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/api/announcements/1
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "title": "系统升级维护公告（更新）",
+    "content": "维护窗口调整：本周日 02:00-06:00，期间服务暂不可用。",
+    "enabled": true
+  }
+}
+
+docs {
+  ADMIN 专属（token 须为 admin 登录；user token 403）。
+  Cache-Aside 写路径：先 UPDATE PG，再 DEL announcement:1——控制台打 `EVICT announcement:1`。
+  执行后 redis-cli GET announcement:1 应为 (nil)。
+  异常面：400 = title/content 空白或 enabled 缺失；404 = id 不存在。
+}
+
+tests {
+  test("status 200 + 新值", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().title).to.equal("系统升级维护公告（更新）");
+  });
+}

@@ -1,0 +1,30 @@
+meta {
+  name: 公告详情（连跑两次看缓存）
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/announcements/1
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+docs {
+  先跑 auth/1-登录（admin/123456）拿 token。本请求连跑两次：
+  第一次控制台打 `MISS  announcement:1`（回源 PG 回填），第二次打 `HIT   announcement:1`（不碰库）。
+  配合 redis-cli 现场看：`GET announcement:1` 是 JSON 原文（StringRedisTemplate + Jackson，非二进制）；
+  `TTL announcement:1` 看剩余存活秒数（默认 1800）。
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().id).to.equal(1);
+    expect(res.getBody().title).to.be.a("string").and.not.empty;
+  });
+}

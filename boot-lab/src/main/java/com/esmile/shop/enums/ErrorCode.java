@@ -8,6 +8,7 @@ package com.esmile.shop.enums;
 public enum ErrorCode {
     USER_NOT_FOUND,
     PRODUCT_NOT_FOUND,
+    ANNOUNCEMENT_NOT_FOUND,
     OUT_OF_STOCK,
     RATE_LIMITED,
     VALIDATION_FAILED,

@@ -1,0 +1,27 @@
+meta {
+  name: 更新后详情（缓存重建）
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/announcements/1
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+docs {
+  上一步删了缓存 → 本请求必 `MISS` 重新回源，返回更新后的新内容。
+  若返回旧标题，说明「更新后删缓存」没生效——脏缓存会一直留到 TTL 过期（就是延迟双删要修的洞）。
+}
+
+tests {
+  test("status 200 + 已重建为新值", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().title).to.equal("系统升级维护公告（更新）");
+  });
+}

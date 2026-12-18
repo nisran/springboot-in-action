@@ -43,14 +43,39 @@ bruno：`actuator/1-health` 已断言 redis 组件 UP——Redis 没起或没接
 3. key 命名 = `业务名:{id}`；value = JSON 字符串（StringRedisTemplate + Jackson），**禁 JDK 序列化**（二进制 redis-cli 不可读、类版本脆）；
 4. Cache-Aside 写路径顺序固定：**先更新 DB，再删缓存**（写「更新」而非「删除」会被并发读的旧值回填盖掉——那是延迟双删要修的洞，本线不采用）。
 
-## 5. 缓存线计划（决策记录 · 待落地）
+## 5. 决策记录
 
-- 2026-12-18 拍板：Cache-Aside 落在**新造业务场景**（不挂 shop 商品详情）；实现用**手写 StringRedisTemplate 编排**，不用 `@Cacheable` 声明式——先把 get→miss 回源→set、先更 DB 再 DEL 的每一步看清。
+- 2026-12-18 拍板：Cache-Aside 落在**站点公告**（`com.esmile.announcement`，新造业务不挂 shop 商品）；实现用**手写 StringRedisTemplate 编排**，不用 `@Cacheable` 声明式——先把 get→miss 回源→set、先更 DB 再 DEL 的每一步看清。公告域模型/接口/鉴权 → [announcement.md](announcement.md)。
 - 明确不塞进第一个场景（每个都是后续独立块）：穿透 / 击穿 / 雪崩、延迟双删、binlog/Canal 同步、`@Cacheable` 声明式对比、分布式锁、JWT 黑名单迁 Redis。
 - JWT 黑名单**不迁** Redis：jwt.md §3.3 Q3 决策不变；README.md §3 的「换 Redis（未来）」行只在真换实现类那天生效。
+
+## 6. Cache-Aside 编排落地（站点公告，2026-12-18）
+
+```text
+读  GET /api/announcements/{id}
+    cache.get(announcement:{id}) ──HIT──▶ 直接返回
+        │ MISS
+        ▼
+    repo.findById ──命中──▶ cache.put(JSON, TTL) ──▶ 返回
+        │ 未命中
+        ▼ 404，不缓存（穿透是后续块）
+
+写  PUT /api/announcements/{id}
+    repo.save（自事务，返回即已提交）──▶ cache.evict ──▶ 返回
+    （顺序 = 先更新 DB 再删缓存；下次读自动重建）
+```
+
+| 件 | 落点 |
+|---|---|
+| 编排 | `AnnouncementServiceImpl`：读 miss 回源回填 / 404 不缓存；写先 DB 后 DEL（InOrder 单测锁死顺序） |
+| 原语 | `AnnouncementCache` 接口 → `RedisAnnouncementCache`：key=`announcement:{id}`，value=JSON，TTL=`app.announcement.cache-ttl`（默认 30m） |
+| 日志 | `MISS` / `HIT` / `EVICT` 三行 INFO，带 requestId，跑 bruno 时控制台直接看缓存行为 |
+| 序列化 | 注入 Spring 容器的 `ObjectMapper`（**Jackson 3 包名 = `tools.jackson`**，异常是 unchecked 的 `JacksonException`）；`redis-cli GET announcement:1` 直接可读 |
+| 测试 | Mockito 单测（mock repo/cache 验编排顺序；mock StringRedisTemplate 验 key/TTL/JSON 往返），**不碰真实 Redis**（§4-1） |
+| bruno | `bruno/announcement/` 三连：详情连跑看 MISS→HIT → 更新看 EVICT → 再查看重建 |
 
 ## 改动同步提醒
 
 - 改连接配置 / 客户端 / starter → 本文 §1–§3；
-- 缓存编排（Cache-Aside 代码）变化 → 本文 §4 + 对应业务专题文档；
-- 涉及业务接口契约变化 → 同步对应业务文档（shop.md 等）。
+- 缓存编排（Cache-Aside 代码）变化 → 本文 §6 + [announcement.md](announcement.md)（公告域）；
+- 涉及业务接口契约变化 → 同步对应业务文档（[announcement.md](announcement.md) 等）。

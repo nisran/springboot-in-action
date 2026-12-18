@@ -24,6 +24,8 @@ jwt:
 
 # AOP 切面开关（启动期生效，@ConditionalOnProperty；默认全开，rate-limit 例外默认关）
 app:
+  announcement:
+    cache-ttl: 30m             # 公告缓存 TTL（redis.md §6）
   aop:
     log:
       enabled: true           # 日志切面（@Loggable）
