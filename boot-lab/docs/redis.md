@@ -113,8 +113,47 @@ bruno：`actuator/1-health` 已断言 redis 组件 UP——Redis 没起或没接
 三个反模式：Pub/Sub 当队列（不持久离线丢）、裸线程异步写 DB（fire-and-forget 进程挂即丢）、省掉对账。
 教学归属：四种缓存策略完整版（含 Write-Behind）→ 08-HLD/06-缓存页（未产出，属笔记线）；秒杀 demo 可用 shop 商品库存做后续块。
 
+## 9. 分布式锁·手工版（秒杀演示场，2026-12-19）
+
+**定位**：`synchronized`/`ReentrantLock` 只管单 JVM 内线程互斥，多实例部署要把锁放到 Redis 里争抢。本块 = 手工版三件套的演示场；**生产秒杀仍按 §8 闸门链路（DECR + MQ + 对账），锁不是它的替代**。接口契约 → [shop.md](shop.md) §3。
+
+### 9.1 三件套与坑对照
+
+```java
+// 加锁：SET key token NX EX 一条命令原子（拆 SETNX + EXPIRE 两条 = 崩溃留永久死锁）
+Boolean ok = redis.opsForValue().setIfAbsent(key, token, ttl);
+// 解锁：GET + 比对 + DEL 用 Lua 一次执行（拆开 = check-then-delete 竞态删掉后来者的锁）
+```
+
+| 坑 | 现象 | 本仓库的解法 |
+|---|---|---|
+| ① SETNX/EXPIRE 分两条 | SETNX 后进程崩 → 永久死锁 | `setIfAbsent(key, token, ttl)` 一条原子 |
+| ② value 不唯一 + 裸 DEL | 自己锁过期被 B 拿走，释放时删掉 B 的锁 → C 再进来 | token=UUID 每次新生成，Lua 比对一致才 DEL，不一致 WARN `LOCK-SKIP` |
+| ③ 不设过期 | 持有者崩溃 → 死锁 | TTL 必带（`app.seckill.lock-ttl`，默认 3s） |
+| ④ 本质缺口：业务 > TTL → 双持锁 | 互斥被打破 | **手工版无解**（watchdog 续期自己写全是新坑）→ 这正是引 Redisson 的理由（§1/§5 不引 Redisson 口径不变，真要上单开一块） |
+
+### 9.2 落地件
+
+| 件 | 落点 |
+|---|---|
+| 原语 | `shop/lock/DistributedLock` 接口 + `RedisDistributedLock`（可注假实现，§4-1）；日志指纹 `LOCK-ACQ` / `LOCK-REL` / `LOCK-SKIP` |
+| 编排 | `SeckillServiceImpl`：tryLock → 404/库存校验 → `sleep(delayMs)` → 扣库存 → **finally unlock**；抢锁失败 `BizException(LOCK_BUSY, 409)` 短路（不 unlock 不查库） |
+| 端点 | `POST /api/products/{id}/seckill?delayMs=0`：`delayMs`=教学旋钮（0~5000ms），拖长临界区用；DB 兜底 = 扣减走读-改-存，`@Version` 乐观锁拦双持后的丢失更新 |
+| 测试 | `RedisDistributedLockTest`（key/token/TTL/Lua）、`SeckillServiceImplTest`（409 短路不 unlock、finally 释放、tryLock→save→unlock 顺序+同 token），mock 不碰真实 Redis |
+| bruno | `bruno/shop/4-秒杀抢锁.bru`（引 `{{accessToken}}`） |
+
+### 9.3 双持锁演示剧本（改 TTL=1s 后跑）
+
+1. 终端 A：`seckill?delayMs=3000` → `LOCK-ACQ`，睡 3s，**1s 时锁已静默过期**；
+2. 终端 B（约 1.5s 时）：同样请求 → `LOCK-ACQ` 成功 = **双持锁现场**；
+3. B 完成 `LOCK-REL`；A 醒来 save → **@Version 抛乐观锁异常（500）= DB 层兜底当场拦下丢失更新**；
+4. A 的 unlock → `LOCK-SKIP` WARN = 防误删（坑②解法）生效，没删 B 的锁。
+
+三层分工口诀：**锁挡进程并发（会失效），@Version 挡 DB 丢更新（兜底），生产秒杀用 §8 闸门（正解）**。
+
 ## 改动同步提醒
 
 - 改连接配置 / 客户端 / starter → 本文 §1–§3；
 - 缓存编排（Cache-Aside 代码）变化 → 本文 §6 + [announcement.md](announcement.md)（公告域）；
-- 涉及业务接口契约变化 → 同步对应业务文档（[announcement.md](announcement.md) 等）。
+- 分布式锁原语/秒杀编排变化 → 本文 §9；
+- 涉及业务接口契约变化 → 同步对应业务文档（[announcement.md](announcement.md)、[shop.md](shop.md) 等）。

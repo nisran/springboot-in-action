@@ -1,0 +1,36 @@
+meta {
+  name: 秒杀抢锁
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/products/2/seckill?delayMs=0
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+docs {
+  POST /api/products/{id}/seckill（redis.md §9）：分布式锁保护扣库存临界区。
+  控制台指纹：LOCK-ACQ（拿锁带 TTL）→ 扣库存 → LOCK-REL。
+  并发抢同一商品：第二个请求 409 LOCK_BUSY（等第一个 LOCK-REL 后再发才成功）。
+  双持锁演示剧本（redis.md §9）：
+    1. application.yml 临时改 app.seckill.lock-ttl: 1s，重启；
+    2. 终端 A：seckill?delayMs=3000（拿锁后睡 3s，1s 时锁已过期）；
+    3. 终端 B：约 1.5s 时同样请求 → 成功拿锁 = 双持锁现场；
+    4. A 醒来保存 → @Version 乐观锁拦住（500，DB 层兜底）；A 的 unlock →
+       WARN「LOCK-SKIP 锁已过期或被接管」= 唯一 token 防误删生效，没删 B 的锁。
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("剩余库存字段存在", function() {
+    expect(res.getBody().remainingStock).to.be.a("number");
+  });
+}

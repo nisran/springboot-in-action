@@ -84,6 +84,9 @@ public OrderVO placeOrder(Long userId, Long productId, int quantity)
 | GET | `/api/products` | — | 200 `List<ProductEntity>` | — |
 | GET | `/api/products/{id}` | 路径 id | 200 `ProductEntity` | 404 `PRODUCT_NOT_FOUND` |
 | POST | `/api/orders` | `{userId, productId, quantity}`（`@Valid`，quantity≥1） | **201** `OrderVO` | 404 `USER_NOT_FOUND`/`PRODUCT_NOT_FOUND`；400 `OUT_OF_STOCK` / `VALIDATION_FAILED` |
+| POST | `/api/products/{id}/seckill?delayMs=0` | 路径 id + `delayMs`（0~5000，教学旋钮） | 200 `SeckillVO`（剩余库存） | 404 `PRODUCT_NOT_FOUND`；400 `OUT_OF_STOCK`/`INVALID_REQUEST`；409 `LOCK_BUSY` |
+
+> 秒杀端点 = redis.md §9 分布式锁教学演示场（锁保护扣库存临界区）；生产秒杀走 §8 闸门链路，不靠锁。
 
 所有响应带 `X-Request-Id`；错误体维持 `{code,message}`，不重复放 requestId（2026-12-01 定）。
 
@@ -123,6 +126,7 @@ PG 连接 / ddl-auto / OSIV：见 [jpa.md §5](jpa.md#5-配置详解)，本模�
 ## 7. 改动同步提醒
 
 - 实体/下单流程/API 契约变化 → 本文 + PRD（API 契约如与认证相关）
+- 秒杀端点/分布式锁编排变化 → 本文 §3 + [redis.md](redis.md) §9
 - 下单链路上的切面变化 → [aop.md](aop.md)
 - 积分规则/表结构变化 → 本文 §1/§2 + [jpa.md](jpa.md)（users.points）
 - 积分触发时机/异步配置变化 → 本文 §2/§6

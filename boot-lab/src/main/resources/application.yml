@@ -24,6 +24,8 @@ jwt:
 
 # AOP 切面开关（启动期生效，@ConditionalOnProperty；默认全开，rate-limit 例外默认关）
 app:
+  seckill:
+    lock-ttl: 3s               # 秒杀分布式锁 TTL（redis.md §9）；演示双持锁临时改 1s + 请求带 delayMs=3000
   announcement:
     cache-ttl: 30m             # 公告缓存 TTL（redis.md §6）
     write-strategy: aside      # aside=删一次（默认）| double-delete=延迟双删（redis.md §7）
