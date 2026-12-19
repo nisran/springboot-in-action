@@ -20,6 +20,7 @@
 | 接口 | 鉴权 | 说明 |
 |---|---|---|
 | `GET /api/announcements/{id}` | 登录 | 读路径：Cache-Aside miss 回源回填（[redis.md §6](redis.md#6-cache-aside-编排落地站点公告-2026-12-18)） |
+| `GET /api/announcements/{id}/breakdown` | 登录 | 教学演示：击穿互斥锁重建读路径（redis.md §10），业务读请走上面普通 GET |
 | `PUT /api/announcements/{id}` | `@PreAuthorize("hasRole('ADMIN')")`，否则 403 | 全量替换 title/content/enabled；写路径：**先更新 DB 再删缓存**（V2 延迟双删可选策略 → [redis.md §7](redis.md)） |
 
 错误体统一 `{code,message}`：
@@ -32,7 +33,7 @@
 ## 3. 种子与 bruno
 
 - 种子 2 条（`DataInitializer`，`existsByTitle` 幂等，重启不重复插）。
-- `bruno/announcement/` **按文件夹跑**：1 详情（连跑两次看 MISS→HIT）→ 2 更新（EVICT）→ 3 再查（重建）。跑前先 `auth/1-登录`（admin/123456；PUT 要 ADMIN，user token 403）。
+- `bruno/announcement/` **按文件夹跑**：1 详情（连跑两次看 MISS→HIT）→ 2 更新（EVICT）→ 3 再查（重建）→ 4 击穿互斥锁（DEL 后并发打，看单人回源）。跑前先 `auth/1-登录`（admin/123456；PUT 要 ADMIN，user token 403）。
 - 现场三件套：`redis-cli GET announcement:1`（JSON 原文）、`redis-cli TTL announcement:1`（剩余秒数）、控制台 `MISS/HIT/EVICT` 日志行。
 
 ## 改动同步提醒

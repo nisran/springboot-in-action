@@ -28,6 +28,12 @@ public class AnnouncementController {
         return announcementService.get(id);
     }
 
+    /** 教学演示：击穿互斥锁重建读路径，与上面普通 GET 的 Cache-Aside 对比（redis.md §10） */
+    @GetMapping("/api/announcements/{id}/breakdown")
+    public AnnouncementEntity getWithMutex(@PathVariable Long id) {
+        return announcementService.getWithMutex(id);
+    }
+
     @PutMapping("/api/announcements/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public AnnouncementEntity update(@PathVariable Long id, @Valid @RequestBody UpdateAnnouncementRequest request) {

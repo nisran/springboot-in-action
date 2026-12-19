@@ -151,9 +151,24 @@ Boolean ok = redis.opsForValue().setIfAbsent(key, token, ttl);
 
 三层分工口诀：**锁挡进程并发（会失效），@Version 挡 DB 丢更新（兜底），生产秒杀用 §8 闸门（正解）**。
 
+## 10. 击穿·互斥锁重建（读路径演示，2026-12-19）
+
+**定位**：与 §9 同一把锁原语、不同用法——分布式锁拿不到就走（防超卖，正确性），击穿锁拿不到就等（防重复回源，性能）。触发现场 = 热点 key 过期瞬间高并发全 miss、全打 DB。
+
+| 拿锁结果 | 动作 |
+|---|---|
+| 抢到 | **double check** 再读缓存（排队期间可能已被回填）→ 仍 miss 才查 DB + 回填 → finally 释放 |
+| 没抢到 | `BREAKDOWN-WAIT`：50ms × 10 轮重读缓存，捡到回填直接返回（全程不碰 DB）；等不到 `BREAKDOWN-GIVEUP` 兜底直查（不回填，回填归锁持有者） |
+
+- 落点：`AnnouncementServiceImpl.getWithMutex`，端点 `GET /api/announcements/{id}/breakdown`（普通 GET 仍是无锁 Cache-Aside，同 key 对比跑）；锁 TTL = `app.announcement.breakdown-lock-ttl`（默认 10s，须 ≥ 最坏回源耗时）；
+- 三个口答细节：**double check 是灵魂**——不做则 N 线程排队、前一个刚回填完下一个又直查 DB，锁白加；锁 TTL 必带（坑③同款，防持锁线程挂=死锁）；等待方必须限次+兜底（锁持有者死了不能吊死读请求）；
+- 备选方案 = 逻辑过期（value 里塞过期时间、物理永不过期、抢到锁的异步重建，短期返回旧值）——「宁可旧不可停」场景用它，与互斥锁是击穿的标准二选一；
+- 演示剧本：`redis-cli DEL announcement:1` 后并发打 breakdown 端点 → 一条 `LOCK-ACQ`+回源+N 条 `BREAKDOWN-WAIT`/`HIT`；同场景打普通 GET 则 N 条全回源（对照）。
+
 ## 改动同步提醒
 
 - 改连接配置 / 客户端 / starter → 本文 §1–§3；
 - 缓存编排（Cache-Aside 代码）变化 → 本文 §6 + [announcement.md](announcement.md)（公告域）；
 - 分布式锁原语/秒杀编排变化 → 本文 §9；
+- 击穿互斥锁读路径变化 → 本文 §10 + [announcement.md](announcement.md)；
 - 涉及业务接口契约变化 → 同步对应业务文档（[announcement.md](announcement.md)、[shop.md](shop.md) 等）。

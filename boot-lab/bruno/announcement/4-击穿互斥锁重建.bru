@@ -1,0 +1,31 @@
+meta {
+  name: 击穿互斥锁重建（并发围观单人回源）
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/announcements/1/breakdown
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+docs {
+  演示剧本（redis.md §10）：先 `redis-cli DEL announcement:1` 清缓存，再并发打本请求：
+  第一个到达者 `LOCK-ACQ lock:announcement:1` → double check MISS → 回源 PG → put → `LOCK-REL`；
+  其余全部 `BREAKDOWN-WAIT` → 捡到回填 `HIT` 返回，全程不碰 PG。
+  等待上限 500ms（50ms×10 轮），超时 `BREAKDOWN-GIVEUP` 兜底直查 DB。
+  与 1-公告详情对比：普通 GET 在 DEL 后并发 = 每个请求都回源。
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().id).to.equal(1);
+    expect(res.getBody().title).to.be.a("string").and.not.empty;
+  });
+}

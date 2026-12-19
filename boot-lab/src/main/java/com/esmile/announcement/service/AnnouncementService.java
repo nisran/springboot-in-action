@@ -12,5 +12,8 @@ public interface AnnouncementService {
 
     AnnouncementEntity get(Long id);
 
+    /** 互斥锁重建读路径：miss 后抢 per-key 锁，单人回源、旁人等待（击穿防护，redis.md §10） */
+    AnnouncementEntity getWithMutex(Long id);
+
     AnnouncementEntity update(Long id, UpdateAnnouncementRequest request);
 }
